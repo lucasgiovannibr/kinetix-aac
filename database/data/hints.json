@@ -1,0 +1,582 @@
+[
+  {
+    "title": "Genesis",
+    "summary": "To this day, nobody knows precisely what it was that caused it. Perhaps the power that had been spent lured another entity out of the void, or it might be that it simply awoke another divine entity from its slumber. Some even claim that in some mysterious way the power that had been spent by Uman and Fardos actually created a new entity.",
+    "image": "images/hints/rh_lore.png"
+  },
+  {
+    "title": "Genesis",
+    "summary": "A new goddess stepped out of the void like a new-born mermaid from her shell.\nThe amazed elder gods watched her divine beauty in awed admiration, for everything in her was perfect harmony. They agreed to call her Tibiasula.",
+    "image": "images/hints/rh_lore.png"
+  },
+  {
+    "title": "Genesis",
+    "summary": "Uman and Fardos decided to create something new from the elements, something that would resemble Tibiasula or at the very least honour her memory.",
+    "image": "images/hints/rh_lore.png"
+  },
+  {
+    "title": "Genesis",
+    "summary": "Zathroth flattered Fafnar with compliments and before long he succeeded in seducing her. Thus Brog the Raging Titan was conceived. An exceedingly ugly abomination that had only one eye in its huge head.",
+    "image": "images/hints/rh_lore.png"
+  },
+  {
+    "title": "Genesis",
+    "summary": "For centuries they had propagated and expanded in silence, largely unnoticed by all other creatures. But now as Garsharak, the very first and strongest of their race, sent them into the world, the dragons knew neither restraint nor mercy.",
+    "image": "images/hints/rh_lore.png"
+  },
+  {
+    "title": "Genesis",
+    "summary": "Uman introduced the race into the arcane art of magic, and many a human followed his vocation to become a powerful sorcerer.",
+    "image": "images/hints/rh_lore.png"
+  },
+  {
+    "title": "Genesis",
+    "summary": "Fafnar and Suon chose to live in the sky. Therefore, it came to pass that two suns rose above creation to shed their light on it. Unfortunately, they were quite different in character. While Suon was calm and considerate, his sister was reckless and wild.",
+    "image": "images/hints/rh_lore.png"
+  },
+  {
+    "title": "Genesis",
+    "summary": "Fardos and Uman created a race marked by far more flexibility than any other race before. Banor, the Divine Warrior, and with him the humans were born.",
+    "image": "images/hints/rh_lore.png"
+  },
+  {
+    "title": "Genesis",
+    "summary": "Uman introduced those who were willing into the art of magic, thus shaping the vocation of sorcerers. Crunor the Lord of the Trees offered to teach the secrets of life and many humans followed his call to become a druid.",
+    "image": "images/hints/rh_lore.png"
+  },
+  {
+    "title": "Genesis",
+    "summary": "From the searing fire mixed with Brog's rage rose Garsharak, the very first dragon, who later sired a whole race of intelligent, giant lizards, a race that would eventually bring terror and chaos into Tibia.",
+    "image": "images/hints/rh_lore.png"
+  },
+  {
+    "title": "Genesis",
+    "summary": "Tibia, the living core of all creation, derived from the element of the earth, whereas Sula, the mighty sea lapping gently against Tibia's shores, was created from the element of water.",
+    "image": "images/hints/rh_lore.png"
+  },
+  {
+    "title": "Optional PvP",
+    "summary": "On Optional PvP game worlds, player killing is only possible within the scope of a guild war.\nTherefore, only characters who are involved in a war can attack or inflict damage on each other.",
+    "image": "images/hints/optionalpvp.gif"
+  },
+  {
+    "title": "Open PvP",
+    "summary": "On Open PvP game worlds a limited amount of player killing is allowed and kills are divided into 2 categories, in ok kills, i.e. kills of marked characters, and in unjustified kills, i.e. kills of unmarked characters.",
+    "image": "images/hints/open_pvp.gif"
+  },
+  {
+    "title": "Hardcore PvP",
+    "summary": "On Hardcore PvP worlds there are no restrictions whatsoever on player killing. As you cannot walk through other characters on Hardcore PvP game worlds, blocking is not rated as an attack on another character.",
+    "image": "images/hints/option_server_pvp_type_hardcore.gif"
+  },
+  {
+    "title": "Retro Open PvP",
+    "summary": "On Retro Open PvP game worlds, the PvP blessing 'Twist of Fate' is not available. Only 2 characters will be identified and punished as killer of a character: the one which dealt the most damage and the one which dealt the fatal hit.",
+    "image": "images/hints/retropvpicon.png"
+  },
+  {
+    "title": "Retro Hardcore PvP",
+    "summary": "On Retro Hardcore PvP game worlds, there is no skull system and you will receive XP for player killing. There are no fair fight rules and the PvP blessing 'Twist of Fate' is not available. Also, there is a harsher death penalty and blessings protect you less than on other game worlds.",
+    "image": "images/hints/retrohardcorepvpicon.png"
+  },
+  {
+    "title": "XP Boost",
+    "summary": "XP boosts increase your experience points your character gains from hunting for a certain time limit. Similar to stamina, the duration of the XP boost will only be reduced while you are hunting.",
+    "image": "images/hints/motd_xpboost.png"
+  },
+  {
+    "title": "Express Character World Transfer",
+    "summary": "If you have already transferred your character to another game world in the last six months but would like to transfer it again, you can do that with an Express Character World Transfer.",
+    "image": "images/hints/motd_worldcex.png"
+  },
+  {
+    "title": "Gold Pouch",
+    "summary": "In a Gold Pouch you can carry as many gold, platinum or crystal coins as your capacity allows.\nThe Gold Pouch can only be stored in the depot or the first place of the Store inbox of the character who has completed the purchase.",
+    "image": "images/hints/motd_purse.png"
+  },
+  {
+    "title": "Gold Converter",
+    "summary": "A Gold Converter comes in handy when you need capacity and your bags are packed with gold.\nOnce you have used the Gold Converter for the 500th time, it will break and vanish into thin air.",
+    "image": "images/hints/motd_coincon.png"
+  },
+  {
+    "title": "Temple Teleport",
+    "summary": "If you buy a temple teleport in the Store, your character will be teleported to its home temple instantly.",
+    "image": "images/hints/templeteleport.png"
+  },
+  {
+    "title": "Prey Wildcard",
+    "summary": "Use Prey Wildcards to lock your active prey, to reroll the bonus of an active prey, to use the feature Automatic Bonus Reroll or to select a prey of your choice.",
+    "image": "images/hints/preywildcard.png"
+  },
+  {
+    "title": "Magic Gold Converter",
+    "summary": "Activate the Magic Gold Converter to automatically change either a stack of 100 gold pieces into 1 platinum coin, or a stack of 100 platinum coins into 1 crystal coin. It comes with 500 charges.",
+    "image": "images/hints/magicgoldconverter.png"
+  },
+  {
+    "title": "Character Sex Change",
+    "summary": "If you are playing a male character, but would rather play a female one - or vice versa, you can purchase a Character Sex Change.",
+    "image": "images/hints/motd_sexchange.png"
+  },
+  {
+    "title": "Tibia Coins",
+    "summary": "Tibia Coins are a special currency in Tibia, which you can buy in the Webshop. They are available in packages of different sizes and can be used to buy character-based Extra Services, Mounts, Outfits, Blessings, XP Boosts, House Equipment, Premium Time and other Useful Things.",
+    "image": "images/hints/motd_tc.png"
+  },
+  {
+    "title": "Blessings",
+    "summary": "There are 7 regular blessings a character can own. Depending on how many blessings a character owns, the chance to lose any items upon death can be reduced up to 100%, a character's skill and experience loss can be reduced up to 56%.",
+    "image": "images/hints/product_blessing_all.png"
+  },
+  {
+    "title": "Store Categories",
+    "summary": "There are various categories in the Store from which players can choose: Premium Time, Consumables, Cosmetics, Boosts and Extras. Some categories contain further subcategories as well. Recently added products are displayed in the Home section of the Store.",
+    "image": "images/hints/category_newproducts.png"
+  },
+  {
+    "title": "Twist of Fate",
+    "summary": "Characters that die in a PvP fight but own the 'Twist of Fate' blessing will not lose any charges of their regular blessings or a possible 'Amulet of Loss' - only a charge of the PvP blessing.",
+    "image": "images/hints/motd_tof.png"
+  },
+  {
+    "title": "Death Redemption",
+    "summary": "In case your character is not protected by all available regular blessings at the time of death, you can purchase the Death Redemption in the Store.\nDeath Redemption will restore all skill and XP points you would not have lost if you had been protected by all available regular blessings.",
+    "image": "images/hints/product_blessing_death_red.png"
+  },
+  {
+    "title": "Potion Casks",
+    "summary": "Potion casks can be purchased in the Store and placed in your house afterwards. They contain enough magical liquid to refill 1,000 of your empty potion flasks.\nDepending on your needs, there is a cask for each size of mana, health and spirit potion available.",
+    "image": "images/hints/ultimatemanapotioncask.png"
+  },
+  {
+    "title": "Potion Kegs",
+    "summary": "Potion kegs can be purchased in the Store and contain enough magical liquid to refill 500 of your empty potion flasks.\nDepending on your needs, there is a keg for each size of mana, health and spirit potion available.",
+    "image": "images/hints/ultimatemanapotionkeg.png"
+  },
+  {
+    "title": "Store Inbox",
+    "summary": "All portable items you have bought in the Store will be sent to your Store inbox.\nMost of the items you have picked up from your 'Daily Rewards' will be directly delivered to your Store Inbox as well.",
+    "image": "images/hints/randomhint_storeinbox.png"
+  },
+  {
+    "title": "Security Hint",
+    "summary": "Your password should contain a mix of upper and lower case letters, numbers and special characters.\nNever choose your account name as your password and do not use common words because hackers can guess them easily.",
+    "image": "images/hints/rh_security.png"
+  },
+  {
+    "title": "Security Hint",
+    "summary": "An authenticator offers players an additional layer of security since you will be asked to enter a valid authenticator token in addition to your account name and password whenever you try to log into the game or the Tibia website.",
+    "image": "images/hints/rh_security.png"
+  },
+  {
+    "title": "Security Hint",
+    "summary": "As a registered user you can request a new recovery key via postal mail for a small fee. Make sure to enter your correct and complete address and keep your registration data up to date, as our letter may not reach you if you have not given your correct postal address.",
+    "image": "images/hints/rh_security.png"
+  },
+  {
+    "title": "Security Hint",
+    "summary": "There are websites which claim to do surveys, promise you free items or offer cheat tools etc.\nYou are usually asked to enter your password there, but the only goal of the website is to steal your account.",
+    "image": "images/hints/rh_security.png"
+  },
+  {
+    "title": "Security Hint",
+    "summary": "Tibians, who have registered a valid mobile phone number to their account, will receive a recovery TAN via SMS when they order a new Recovery Key. This recovery TAN can be used to change the email address of an account. The actual Recovery Key will still be sent via postal services.",
+    "image": "images/hints/rh_security.png"
+  },
+  {
+    "title": "Security Hint",
+    "summary": "Old versions of your operating system or other software frequently contains security holes that have been removed in newer versions. Ideally, all programs on your computer should be updated to the latest available version.",
+    "image": "images/hints/rh_security.png"
+  },
+  {
+    "title": "Security Hint",
+    "summary": "People pretending to be members of the CipSoft Team might contact you and ask for your password, or your recovery key. Please always keep in mind that members of the CipSoft Team will never ask you for your password or your recovery key.",
+    "image": "images/hints/rh_security.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "The widget for unjustified points in the Tibia client gives an overview of unjustified PvP kills, the remaining time of red and black skulls, as well as the number of open PvP situations you have participated in.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "You can 'hide' your character via your account management page. Other players will then only see basic information about your character, and all other characters on your account will not be displayed along with the information.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "All characters except for those who are on Dawnport or Rookgaard must be citizens of one of Tibia's cities. Once characters are citizens they are teleported back to the temple of their home city whenever they die.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "In the guild activity log, each guild member can view important data of the last 30 days such as the date when characters have applied or joined a guild, have been promoted or degraded, or who deposited to or withdrew money from the guild bank account.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "If you enable antialiasing in your graphics options, the Tibia graphics will appear in smoother look. However, if you are a fan of retro-games, you should disable antialiasing and enjoy a pixelated old-school look.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Any administrative action such as founding, editing or joining guilds is done through the guild section of the official website www.tibia.com.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "In order to fish, you need to have some worms in your inventory and a fishing rod, which has to be 'used' on water. Your chances to catch a fish will increase with the fishing skill. Each time you catch a fish, a worm will disappear from your inventory.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Magic shops provide adepts of magic with everything they need to carry out their trade. From magical equipment such as spellbooks or all kinds of runes including blank runes to potions and spells, you can get it all at your local magic shop.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Characters that have died often enough to have their level reduced to 5 will be completely reset.\nThey will only keep all their achievements, as well as items stored in depots. Reset characters are taken back to Dawnport.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Wheat is cultivated in many areas on Tibia. Once it is ripe, it can be harvested by using a scythe. A bunch of wheat can be used to bake the delicious Tibia bread.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "If you are on a ship and happen to arrive in a large crowd of Tibia adventurers, most captains can bring you to a random nearby place outside their ship. Just greet them and ask for a 'kick'.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Nobody can survive without breathing fresh air! Think about that if you try walking underwater in Tibia's underwater areas.\nThe only chance to survive there is to put on a life-saving diving helmet.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Since temples are sacred places dedicated to the worship of the gods, characters that have died are sent there. Please note that priests can cure minor wounds if your character is seriously injured. Simply ask them to heal you.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "If you inspect another character, you are able to see the character's body slots including all equipped items as well as general information, such as character name, level, guild, vocation or active preys.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Players can form groups called 'parties'. You will have certain advantages like shared experience or certain party spells.\nKeep in mind, only characters that are of similar levels can share experience when hunting together.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Place yourself in front of a door of your house and say 'aleta grav' to edit the door rights. This way you can create private spaces within buildings.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "You can kick a character out of your home if you say 'alana sio' followed by the character name.\nOwners and sub-owners can use this spell, but characters can also kick themselves if they wish to.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "To edit the guest list of your house, stand in your home and say 'aleta sio'. Enter the name of any character you would like to invite. Make sure only one name is entered per line. To un-invite characters simply erase their names from this list.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "To appoint sub-owners of your house, stand in your home and say 'aleta som'. Enter their names, one per line, on the list. Sub-owners are invited to houses automatically, and they are entitled to invite or un-invite other characters to it themselves.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "If a guild leader places a bid for a guildhall, it will be checked if there is a sufficient amount of money on the guild bank account. If the money on the guild bank account is not sufficient, the bid system will take the money from the guild leader's bank account.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Characters that wish to found a new guild must recruit at least 4 vice leaders within three days after the guild's foundation.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Some creatures can be pushed away from you if you need to escape, for example.\nKeep in mind that not all monsters are pushable, some can rather push objects or weaker monsters themselves in order to get a good hit at you.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "If you have named your hotkey presets like your characters and have checked the option 'Auto-Switch Hotkey Preset', the preset with the same name as the corresponding character will be activated upon login automatically.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Arenas are special zones where premium players can test and practise their combat skills without losing any experience, skills or items. Moreover, players have the chance to win a nice bit of money in these fights.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Promoted druids and sorcerers will regenerate mana at an increased rate, while knights take less time to heal their wounds. Promoted paladins, on the other hand, have both their mana and their hit point regeneration speed increased.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Promoted characters have 200 soul points instead of 100. Also, the regeneration speed of soul points is increased. A promoted character will regain 1 soul point every 15 seconds.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "The counter for your stamina indicates the time that is left until a character is too tired to gain experience while hunting. During the final 14 hours defeated creatures will only yield half the experience.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "The taverns on Tibia are popular places, and many adventurers enjoy relaxing from their wearisome travels over a pint of cold beer. However, Tibian beer is pretty strong, so don't be surprised if your character has problems with walking in a straight line for a while.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Characters on Open PvP game worlds up to level 20 are automatically protected by the Adventurer's Blessing.\nIf your character dies in a PvP fight being protected by this blessing, your character will not lose any items, experience and skill points.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "If you already have a character and want to play on Rookgaard instead of Dawnport with your next char, talk to Inigo on Dawnport. He will be able to send you to Rookgaard.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Kazordoon has a unique transportation system, since little ore wagons serve the most important locations.\nOnce you have paid your weekly fare, hop in the correct wagon and get quickly to the destination of your choice.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Do not simply throw away your empty flasks in Tibia. Each flask has a deposit of 5 gold pieces on it.\nReturn them to any magic shop and reclaim your money.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "If you have decided to delete a character from your account, you have 60 days to change your mind.\nDuring this period of time you can click the button 'Undelete Character' in your account management page.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Even though there is a special underwater area, it is not possible to move on water fields, so to cross rivers or other bodies of water you will have to find a bridge or perhaps a ferry.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Be careful when handling items close to water, because any items thrown into it are lost forever.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Every player can have up to three action bars with 50 action buttons per bar. You can activate the action bar in the 'Action Bars' options.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Action bars can be used to assign objects, spells, text or hotkeys to different action buttons.\nTo assign objects, simply drag & drop them with your mouse onto one of the action buttons.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "If you are a free account player you can safely store up to 2,000 items in your depot chest, while premium players are allowed to store a maximum of 10,000 items.\nYou can reach your depot chest from any depot, no matter in which city you currently are.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Highly grown jungle grass is impassable. However, adventurers can remove it using machetes.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Press Alt+F8 to show or hide your current frame rate and ping in the game window.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "'Quick Login' allows a faster client start and login to the game. Keep in mind that it might lead to temporary invisible game graphics if you are using slow hardware.\nYou can disable the feature in your Misc. options.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "If you spend gold, e.g. at an NPC, in the Market, via imbuing or the prey system, the gold will first be deducted from containers in your inventory, then from your Gold Pouch (if purchased for your character), and finally, from your bank account.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "To read messages from two channels at once, you can drag one channel of your choice to the very right end of the console to enable the split chat feature.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "You can activate 'Automatic Bonus Reroll' in order to automatically reroll the respective bonus just before the time runs out and your lucrative prey monster remains. However, this only works as long as you have enough Prey Wildcards in stock.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Right-click on an action button in your action bar and choose whether you like to assign a spell, an object, a text or an action button.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "If a vice leader leaves an existing guild and there are not enough possible vice leaders anymore, the guild leader must find a replacement within 2 weeks.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "The Antialiasing Mode 'Smooth Retro' combines the smoothness of the already known antialiasing mode with the crisp and clear look of the pixel mode.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "If you have checked 'Ask Before Stowing Container Content' in your 'Misc.' options, a confirmation dialog will pop up whenever you try to stow container content in your Supply Stash.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "SHIFT+Left-click in your Cyclopedia Map and your character starts walking to the desired position as long as the destination is reachable, within range and on the same layer.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "The customisable status bar includes big health and mana bars and can be placed on the bottom, the top, or on the side of your game window.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Right-click on your customisable status bar to choose between different styles and pick additional skills which will then be shown in your status bar.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "The Supply Stash offers different filters and a search bar to quickly sort your item collection and is directly connected to the imbuement shrines.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "Items can have up to three imbuement slots which can be used for different imbuements. Depending on the type and the quality of the respective imbuement, different astral sources are required to carry out the imbuement.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Random Hint",
+    "summary": "The Compendium offers you short, illustrated ingame summaries of various Tibia topics, game features and contents.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Store Outfit",
+    "summary": "The Mercenary carries a powerful, razor-sharp axe on his shoulders that effortlessly cuts through any armour and bone. Heads will roll over the blood-soaked battleground after a powerful swing of yours.",
+    "image": "images/hints/mercenary.png"
+  },
+  {
+    "title": "Store Outfit",
+    "summary": "From an early age, Sinister Archers have been fascinated by people's dark machinations and perversions. They claim that they advocate the good and that they only use their arrows to pierce the hearts of those who have committed many crimes and misdeeds.",
+    "image": "images/hints/sinister_archer.png"
+  },
+  {
+    "title": "General Game Options",
+    "summary": "Check 'Stay Logged In for Session' to stay logged in until you log out or until server save.\nOtherwise, you will be asked to enter your account data and, if available, your authenticator token whenever you log out of the game.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "General Game Options",
+    "summary": "If 'Highlight Mouse Target' is enabled, you can always see which tile, object or creature your mouse pointer is currently aiming at. Note, however, that an object is only highlighted when you can interact with it, e.g. open it.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "General Game Options",
+    "summary": "Enable 'Use Native Mouse Cursor' if you prefer to use the mouse cursor design of your operating system instead of the Tibia design.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "General Game Options",
+    "summary": "If 'Auto Chase Off' is enabled, your character will automatically interrupt his chase of an opponent whenever you move manually.\nDeselecting this option will cause the movement mode 'Chase Opponent' to remain active, i.e. characters will resume the chase as soon as you stop moving them manually.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "General Game Options",
+    "summary": "Whenever you cast a spell, this spell and the spell groups it belongs to have a certain cooldown which is displayed in the cooldown bar.\nIf you prefer not to see the cooldown bar, simply uncheck 'Show Cooldown Bar'.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "General Game Options",
+    "summary": "If you have checked 'Ask Before Buying Products', a confirmation dialog will open up whenever you try to buy something via the Store.\nIf you uncheck that box, a click on 'Buy Now' will get you the selected product without any delay.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "General Game Options",
+    "summary": "Check 'Allow All to Inspect Me' to allow other players to see details about your character, such as your equipped items, guild, outfit or active preys.\nKeep in mind that the permission to let others inspect you is valid for all your characters using this client.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "General Game Options",
+    "summary": "If you enable 'Press CTRL to Drag Complete Stacks', you will also drag the complete stack if you press CTRL while moving several of the same item.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "General Game Options",
+    "summary": "If you open the Options menu for the first time, only the most important settings are displayed.\nClick on 'Show Advanced Options' in the bottom left corner to get access to all available options.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Messages Options",
+    "summary": "Whenever you examine characters or items you receive a green message that will be displayed both in the game window and in the console. By deselecting 'Show Info Messages' it is possible to deactivate info messages in the console.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Messages Options",
+    "summary": "Whenever another character casts a spell, you will see the magic words in your game window. You can deactivate the display of other character's spells in the game window by removing the tick in front of 'Show Spells of Others' in the Game Window options.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Messages Options",
+    "summary": "Whenever you cast a spell, you will see the magic words in your game window.\nYou can deactivate the display of your spells in the game window by removing the tick in front of 'Show Spells' in the Game Window options.",
+    "image": "images/hints/rh_misc.png"
+  },
+  {
+    "title": "Skullfrost",
+    "summary": "According to ancient stories, Skullfrost originated from the freezing depths of the Ice Islands.\nSkullfrost conserved the power of ice and death within his floating and fragile body, making him an ice-cold killer, an unstoppable guardian without mercy.",
+    "image": "images/hints/skullfrost.gif"
+  },
+  {
+    "title": "Emberwing",
+    "summary": "Once held prisoner in the Pits of Inferno, Emberwing is thirsting after revenge and retaliation.\nGranted immense power by a divine force, a deadly mixture of the elements of holy and fire literally burns within this creature's heart.",
+    "image": "images/hints/emberwing.gif"
+  },
+  {
+    "title": "Grovebeast",
+    "summary": "Rumours have it that Grovebeast's ancestors were the very first of Mother Nature's creations.\nIts wooden body is protected by an impenetrable layer of dense foliage making it able to withstand any evil force trying to damage the bond.",
+    "image": "images/hints/grovebeast.png"
+  },
+  {
+    "title": "Thundergiant",
+    "summary": "Thundergiant originated from a group of stone golems who tried to climb Kha'zeel.\nWhen he finally reached the top his body was struck by a mysterious bolt of lightning, which granted him an endless supply of destructive energy and power.",
+    "image": "images/hints/thundergiant.gif"
+  },
+  {
+    "title": "Store Mount",
+    "summary": "The Armoured War Horse is a dangerous black beauty! When you see its threatening, blood-red eyes coming towards you, you'll know trouble is on its way. Protected by its heavy armour plates, the warhorse is the perfect partner for dangerous hunting sessions.",
+    "image": "images/hints/armouredwarhorse.png"
+  },
+  {
+    "title": "Store Mount",
+    "summary": "A wild, ancient creature, which had been hiding in the depths of the shadows for a very long time, has been spotted in Tibia again! The almighty Shadow Draptor has returned and only the bravest Tibians can control such a beast!",
+    "image": "images/hints/shadowdraptor.png"
+  },
+  {
+    "title": "Store Mount",
+    "summary": "Forged by the highest skilled blacksmiths in the depths of Kazordoon's furnaces, a wild animal wrought of the finest steel arose from glowing embers and blazing heat. Protected by impenetrable armour, the Steelbeak is ready to accompany its master on every battleground.",
+    "image": "images/hints/steelbeak.png"
+  },
+  {
+    "title": "Store Mount",
+    "summary": "Have you ever dreamed of gliding through the air on the back of a winged creature? With its deep red wings, the majestic Crimson Ray is a worthy mount for courageous heroes. Feel like a king on its back as you ride into your next adventure.",
+    "image": "images/hints/crimsonray.png"
+  },
+  {
+    "title": "Store Mount",
+    "summary": "The Arctic Unicorn lives in a deep rivalry with its cousin the Blazing Unicorn. Even though they were born in completely different areas, they somehow share the same bloodline. The eternal battle between fire and ice continues. Tangerine vs. crystal blue!",
+    "image": "images/hints/arcticunicorn.png"
+  }
+]
