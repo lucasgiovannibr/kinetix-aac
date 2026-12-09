@@ -1,4 +1,4 @@
-<footer class="bg-gradient-to-b from-[var(--box-header-from)] to-[var(--box-header-to)] border-t border-[var(--box-header-border)] mt-4">
+<footer class="bg-gradient-to-b from-secondary to-secondary-dark border-t border-[var(--box-header-border)] mt-4">
     <div class="max-w-[1280px] mx-auto px-3 py-5">
         <button type="button" data-footer-toggle aria-expanded="false" aria-controls="footer-sitemap" class="sm:hidden flex w-full items-center justify-between text-white/90 text-[11px] font-semibold uppercase tracking-wide py-1">
             Mapa do site <x-icon name="chevron-down" class="w-3.5 h-3.5" />

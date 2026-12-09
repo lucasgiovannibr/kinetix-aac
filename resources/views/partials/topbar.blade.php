@@ -11,8 +11,8 @@
             <x-icon name="download" class="w-4 h-4" /><span>Download</span>
         </a>
         <div class="tb-separator tb-hideOnMobile"></div>
-        <a href="/worlds" class="tb-onlineCount">
-            <x-icon name="users" class="w-4 h-4 text-[#4ade80]" />
+        <a href="{{ route('worlds') }}" class="tb-onlineCount">
+            <x-icon name="users" class="w-4 h-4 text-online" />
             <span class="tb-onlineNumber">{{ ($server['online'] ?? null) !== null ? $server['online'] : '—' }}</span>
             <span class="tb-onlineLabel tb-labelHideOnMobile">Online</span>
         </a>
@@ -20,7 +20,7 @@
         <div class="flex items-center gap-0.5" data-lang>
             @foreach (['en' => 'English', 'pt' => 'Português', 'es' => 'Español'] as $code => $label)
                 <button type="button" aria-label="{{ $label }}" title="{{ $label }}"
-                    class="px-1 py-0.5 rounded transition-colors {{ $code === 'pt' ? 'bg-[var(--color-accent)] ring-1 ring-white/30' : 'opacity-60 hover:opacity-100' }} {{ $code !== 'pt' ? 'hidden sm:block' : '' }}">
+                    class="px-1 py-0.5 rounded transition-colors {{ $code === 'pt' ? 'bg-accent ring-1 ring-white/30' : 'opacity-60 hover:opacity-100' }} {{ $code !== 'pt' ? 'hidden sm:block' : '' }}">
                     <x-flag :code="$code" />
                 </button>
             @endforeach

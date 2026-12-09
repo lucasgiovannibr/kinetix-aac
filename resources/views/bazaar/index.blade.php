@@ -34,19 +34,19 @@
             </div>
             <div class="flex items-center gap-2">
                 <label for="bz-search" class="w-24 shrink-0">Buscar:</label>
-                <input id="bz-search" name="search" value="{{ $f['search'] }}" maxlength="30" class="rt-control" placeholder="Nome do Personagem">
+                <x-input id="bz-search" name="search" :value="$f['search']" maxlength="30" placeholder="Nome do Personagem" />
             </div>
             <div class="flex items-center gap-2">
                 <span class="w-24 shrink-0">Nível:</span>
-                <input name="level_min" type="number" min="0" value="{{ $f['level_min'] }}" class="rt-control" placeholder="Mín" aria-label="Nível mínimo">
+                <x-input name="level_min" type="number" min="0" :value="$f['level_min']" placeholder="Mín" aria-label="Nível mínimo" />
                 <span>-</span>
-                <input name="level_max" type="number" min="0" value="{{ $f['level_max'] }}" class="rt-control" placeholder="Máx" aria-label="Nível máximo">
+                <x-input name="level_max" type="number" min="0" :value="$f['level_max']" placeholder="Máx" aria-label="Nível máximo" />
             </div>
             <div class="flex items-center gap-2">
                 <span class="w-24 shrink-0">Lance atual:</span>
-                <input name="bid_min" type="number" min="0" value="{{ $f['bid_min'] }}" class="rt-control" placeholder="Mín" aria-label="Lance mínimo">
+                <x-input name="bid_min" type="number" min="0" :value="$f['bid_min']" placeholder="Mín" aria-label="Lance mínimo" />
                 <span>-</span>
-                <input name="bid_max" type="number" min="0" value="{{ $f['bid_max'] }}" class="rt-control" placeholder="Máx" aria-label="Lance máximo">
+                <x-input name="bid_max" type="number" min="0" :value="$f['bid_max']" placeholder="Máx" aria-label="Lance máximo" />
             </div>
             <div class="flex items-center gap-2">
                 <label for="bz-sort" class="w-24 shrink-0">Ordenar por:</label>
@@ -73,13 +73,13 @@
     </x-panel>
 
     <div class="pb-body"><div class="pb-content">
-        <p class="px-1 pt-1 text-right text-[11px] text-[var(--text-muted)]">Resultados: {{ $n($auctions->total()) }}</p>
+        <p class="px-1 pt-1 text-right text-[11px] text-muted">Resultados: {{ $n($auctions->total()) }}</p>
         @forelse ($auctions as $a)
             <article class="bz-card">
                 <div class="flex flex-wrap items-start justify-between gap-2">
                     <div class="min-w-0">
                         <a href="{{ route('characters', ['name' => $a->name]) }}" class="text-sm font-bold rt-link">{{ $a->name }}</a>
-                        <p class="text-[10px] text-[var(--text-muted)]">Nível: {{ $a->level }} | Vocação: {{ $a->vocation_name }} | {{ $a->sex_name }} | Mundo: {{ config('ot.client.world_name') }}</p>
+                        <p class="text-[10px] text-muted">Nível: {{ $a->level }} | Vocação: {{ $a->vocation_name }} | {{ $a->sex_name }} | Mundo: {{ config('ot.client.world_name') }}</p>
                     </div>
                     @auth
                         <form method="POST" action="{{ route('bazaar.watch', $a->id) }}">
@@ -94,13 +94,13 @@
                         @forelse ($a->highlights as $h)
                             <p class="truncate">{{ $h }}</p>
                         @empty
-                            <p class="text-[var(--text-muted)]">Sem destaques informados.</p>
+                            <p class="text-muted">Sem destaques informados.</p>
                         @endforelse
                     </div>
                     <dl class="bz-summary">
                         <dt>Início do Leilão:</dt><dd>{{ $a->start->translatedFormat('d \d\e M. \d\e Y, H:i') }}</dd>
                         @if ((int) $a->status <= 1)
-                            <dt>Tempo Restante:</dt><dd><strong>{{ \App\Support\Bazaar::remaining($a->end) }}</strong><span class="block text-[10px] text-[var(--text-muted)]">{{ $a->end->translatedFormat('d \d\e M. \d\e Y, H:i') }}</span></dd>
+                            <dt>Tempo Restante:</dt><dd><strong>{{ \App\Support\Bazaar::remaining($a->end) }}</strong><span class="block text-[10px] text-muted">{{ $a->end->translatedFormat('d \d\e M. \d\e Y, H:i') }}</span></dd>
                             <dt>{{ $a->current_bid > 0 ? 'Lance Atual:' : 'Lance Mínimo:' }}</dt><dd class="bz-coins">{{ $n($a->bid_value) }}</dd>
                         @else
                             <dt>Fim do Leilão:</dt><dd>{{ $a->end->translatedFormat('d \d\e M. \d\e Y, H:i') }}</dd>
@@ -108,13 +108,13 @@
                             <dt>Status:</dt><dd>{{ $a->status_label }}</dd>
                         @endif
                         @if ($tab === 'bids')
-                            <dt>Seu lance máx.:</dt><dd>{{ $n($a->my_limit) }} @if ((int) $a->bidder_account_id === auth()->id())<span class="text-[10px] font-semibold text-[var(--color-success)]">(vencendo)</span>@else<span class="text-[10px] text-[var(--color-danger)]">(superado)</span>@endif</dd>
+                            <dt>Seu lance máx.:</dt><dd>{{ $n($a->my_limit) }} @if ((int) $a->bidder_account_id === auth()->id())<span class="text-[10px] font-semibold text-success">(vencendo)</span>@else<span class="text-[10px] text-danger">(superado)</span>@endif</dd>
                         @endif
                     </dl>
                 </div>
             </article>
         @empty
-            <p class="py-6 text-center text-xs text-[var(--text-muted)]">Nenhum leilão encontrado.</p>
+            <p class="py-6 text-center text-xs text-muted">Nenhum leilão encontrado.</p>
         @endforelse
         <x-pagination :paginator="$auctions" label="leilões" />
     </div></div>

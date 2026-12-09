@@ -8,7 +8,7 @@
         <div class="space-y-3">
             @foreach (['md', 'sm', 'lg'] as $size)
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="w-8 text-[10px] text-[var(--text-muted)]">{{ $size }}</span>
+                    <span class="w-8 text-[10px] text-muted">{{ $size }}</span>
                     <x-button :size="$size" type="button">Primary</x-button>
                     <x-button :size="$size" variant="secondary" type="button">Secondary</x-button>
                     <x-button :size="$size" variant="success" type="button" icon="download">Success</x-button>
@@ -87,7 +87,7 @@
     </x-panel>
 
     <x-panel title="Ícones (x-icon)" icon="sparkles">
-        <p class="mb-2 text-[11px] text-[var(--text-muted)]">Qualquer nome de <a href="https://lucide.dev/icons" class="rt-link" target="_blank" rel="noopener">lucide.dev/icons</a> funciona. Logos de marcas ficam em resources/svg/brands.</p>
+        <p class="mb-2 text-[11px] text-muted">Qualquer nome de <a href="https://lucide.dev/icons" class="rt-link" target="_blank" rel="noopener">lucide.dev/icons</a> funciona. Logos de marcas ficam em resources/svg/brands.</p>
         <div class="grid grid-cols-3 gap-2 sm:grid-cols-6">
             @foreach (['crown', 'coins', 'swords', 'skull', 'shield-check', 'key-round', 'user-plus', 'trophy', 'calendar', 'ticket', 'circle-check', 'circle-x', 'discord', 'google', 'twitch', 'instagram'] as $ico)
                 <x-card compact class="flex flex-col items-center gap-1 text-[10px]"><x-icon :name="$ico" class="w-5 h-5" />{{ $ico }}</x-card>
@@ -95,13 +95,27 @@
         </div>
     </x-panel>
 
-    <x-panel title="Formulários (x-field, x-select)" icon="pen-line">
+    <x-panel title="Formulários" icon="pen-line">
         <div class="grid gap-3 sm:grid-cols-2">
-            <x-field name="demo_name" label="Nome do Personagem" icon="user" placeholder="Ex: Knight Hero" hint="Entre 3 e 29 letras." />
-            <div>
-                <label class="rt-label" for="demo_select">Status</label>
-                <x-select id="demo_select" name="demo_select" :options="['open' => 'Aberto', 'closed' => 'Fechado']" placeholder="Todos os Status" />
+            <x-field name="demo_name" label="Nome do Personagem" icon="user" mark="required" placeholder="Ex: Knight Hero" hint="Entre 3 e 29 letras." />
+            <x-form-select name="demo_sex" label="Sexo" icon="users" :options="['male' => 'Masculino', 'female' => 'Feminino']" />
+            <x-textarea name="demo_comment" label="Comentário" mark="optional" rows="3" placeholder="Aparece na página pública." />
+            <div class="space-y-3">
+                <x-field name="demo_world" label="Mundo (desativado)" value="OTServBR-Global" disabled />
+                <x-checkbox name="demo_terms" hint="Segunda linha menor, opcional.">Li e aceito as <a href="#" class="rt-link">regras</a></x-checkbox>
             </div>
+            <div>
+                <x-form.label>Código 2FA (x-code-input)</x-form.label>
+                <x-code-input name="demo_code" />
+            </div>
+        </div>
+    </x-panel>
+
+    <x-panel title="Filtros" icon="search">
+        <div class="grid gap-2 text-xs sm:grid-cols-3">
+            <x-input name="demo_search" placeholder="Nome da guilda" />
+            <x-input name="demo_level" type="number" min="0" placeholder="Nível mín." />
+            <x-select name="demo_status" :options="['open' => 'Aberto', 'closed' => 'Fechado']" placeholder="Todos os Status" />
         </div>
     </x-panel>
 @endsection

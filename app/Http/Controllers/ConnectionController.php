@@ -60,7 +60,9 @@ class ConnectionController extends Controller
             'response_type' => 'code',
             'scope' => $cfg['scope'],
             'state' => $state,
-            'prompt' => match ($provider) { 'google' => 'select_account', 'discord' => 'none', default => null },
+            'prompt' => match ($provider) {
+                'google' => 'select_account', 'discord' => 'none', default => null
+            },
             'force_verify' => $provider === 'twitch' ? 'true' : null,
         ], fn ($v) => $v !== null && $v !== '')));
     }

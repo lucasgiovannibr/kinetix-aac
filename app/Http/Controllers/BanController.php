@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CharacterOption;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -15,7 +16,7 @@ class BanController extends Controller
         $active = $db->table('account_bans')->where(fn ($q) => $q->where('expires_at', '<=', 0)->orWhere('expires_at', '>', $now));
 
         $bans = (clone $active)->orderByDesc('banned_at')->paginate(50);
-        $hidden = \App\Models\CharacterOption::where('hidden', true)->pluck('player_id')->all();
+        $hidden = CharacterOption::where('hidden', true)->pluck('player_id')->all();
 
         $bans->getCollection()->transform(function ($b) use ($db, $hidden) {
             $b->name = $db->table('players')->where('account_id', $b->account_id)->where('deletion', 0)

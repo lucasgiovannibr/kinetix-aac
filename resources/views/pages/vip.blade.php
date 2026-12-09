@@ -66,10 +66,10 @@
 
             @if ($mine)
                 <x-card class="mb-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-[11px]">
-                    <div><p class="text-[var(--text-muted)]">Seus pontos</p><p class="text-sm font-bold">{{ $n($mine['points']) }}</p></div>
-                    <div><p class="text-[var(--text-muted)]">Título</p><p class="font-semibold">{{ $mine['title'] ?? 'Nenhum' }}</p></div>
-                    <div><p class="text-[var(--text-muted)]">Bônus nas skills</p><p class="font-semibold">{{ $fmtPct($mine['bonus']) }}</p></div>
-                    <div><p class="text-[var(--text-muted)]">Próximo título</p><p class="font-semibold">{!! $mine['next'] ? e($mine['next']['name']).'<br><span class="font-normal text-[var(--text-muted)]">faltam '.e($n($mine['next']['points'] - $mine['points'])).' pontos</span>' : '—' !!}</p></div>
+                    <div><p class="text-muted">Seus pontos</p><p class="text-sm font-bold">{{ $n($mine['points']) }}</p></div>
+                    <div><p class="text-muted">Título</p><p class="font-semibold">{{ $mine['title'] ?? 'Nenhum' }}</p></div>
+                    <div><p class="text-muted">Bônus nas skills</p><p class="font-semibold">{{ $fmtPct($mine['bonus']) }}</p></div>
+                    <div><p class="text-muted">Próximo título</p><p class="font-semibold">{!! $mine['next'] ? e($mine['next']['name']).'<br><span class="font-normal text-muted">faltam '.e($n($mine['next']['points'] - $mine['points'])).' pontos</span>' : '—' !!}</p></div>
                 </x-card>
             @endif
 
@@ -97,7 +97,7 @@
                 </x-table>
             </div>
 
-            <p class="mt-3 text-[11px] text-[var(--text-muted)]">O bônus aumenta o progresso de todas as skills e do magic level, para todas as vocações. Ele é uma porcentagem do treino acumulado, então quem treinou mais ganha mais níveis com o mesmo bônus.</p>
+            <p class="mt-3 text-[11px] text-muted">O bônus aumenta o progresso de todas as skills e do magic level, para todas as vocações. Ele é uma porcentagem do treino acumulado, então quem treinou mais ganha mais níveis com o mesmo bônus.</p>
         </x-panel>
     @endif
 @endsection

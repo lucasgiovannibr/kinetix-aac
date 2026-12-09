@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\BazaarWatch;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -73,7 +74,7 @@ class Bazaar
         $highlights = DB::connection('canary')->table('character_auction_highlights')
             ->whereIn('auction_id', $ids)->where('kind', 2)->where('text', '!=', '')
             ->orderBy('position')->get(['auction_id', 'text'])->groupBy('auction_id');
-        $watched = $accountId ? \App\Models\BazaarWatch::where('account_id', $accountId)->whereIn('auction_id', $ids)->pluck('auction_id')->all() : [];
+        $watched = $accountId ? BazaarWatch::where('account_id', $accountId)->whereIn('auction_id', $ids)->pluck('auction_id')->all() : [];
         $tz = config('app.timezone');
 
         $page->getCollection()->transform(function ($a) use ($highlights, $watched, $tz) {

@@ -19,10 +19,10 @@
 
             <p class="mb-1 text-xs font-semibold">Personagens que serão excluídos ({{ $characters->count() }})</p>
             @if ($characters->isEmpty())
-                <p class="mb-3 text-xs text-[var(--text-muted)]">Nenhum personagem.</p>
+                <p class="mb-3 text-xs text-muted">Nenhum personagem.</p>
             @else
                 <ul class="mb-3 flex flex-wrap gap-1.5 text-[11px]">
-                    @foreach ($characters as $c)<li class="tm-chip">{{ $c->name }} <span class="text-[var(--text-muted)]">({{ $c->level }})</span></li>@endforeach
+                    @foreach ($characters as $c)<li class="tm-chip">{{ $c->name }} <span class="text-muted">({{ $c->level }})</span></li>@endforeach
                 </ul>
             @endif
 
@@ -33,15 +33,13 @@
                         <tr>
                             <th><label for="password" class="inline-flex items-center gap-1"><x-icon name="lock" class="w-3 h-3" />Senha:</label></th>
                             <td>
-                                <input id="password" type="password" name="password" autocomplete="current-password" required class="rt-input py-1 max-w-xs" placeholder="Digite a senha da sua conta">
-                                @error('password')<p class="mt-1 text-[11px] font-medium text-[var(--color-danger)]">{{ $message }}</p>@enderror
+                                <x-field name="password" type="password" autocomplete="current-password" required class="py-1 max-w-xs" placeholder="Digite a senha da sua conta" />
                             </td>
                         </tr>
                         <tr>
                             <th>Confirmação:</th>
                             <td>
-                                <label class="flex items-start gap-2 text-xs"><input type="checkbox" name="confirm" value="1" class="rt-check mt-0.5" required>Entendo que a conta e todos os personagens serão excluídos permanentemente.</label>
-                                @error('confirm')<p class="mt-1 text-[11px] font-medium text-[var(--color-danger)]">{{ $message }}</p>@enderror
+                                <x-checkbox name="confirm" required>Entendo que a conta e todos os personagens serão excluídos permanentemente.</x-checkbox>
                             </td>
                         </tr>
                     </tbody>

@@ -14,37 +14,34 @@
         </x-card>
 
         @if (session('temp_plain'))
-            <div class="mb-4 rounded border-2 border-dashed border-[var(--color-success)] bg-[#eaf5e4] p-3 text-center">
-                <p class="text-[10px] font-semibold uppercase text-[var(--text-muted)]">Sua senha temporária</p>
+            <div class="mb-4 rounded border-2 border-dashed border-success bg-success-soft p-3 text-center">
+                <p class="text-[10px] font-semibold uppercase text-muted">Sua senha temporária</p>
                 <p class="my-1 select-all font-mono text-lg font-bold tracking-widest" id="temp-plain">{{ session('temp_plain') }}</p>
-                <x-button size="sm" type="button" onclick="navigator.clipboard.writeText(document.getElementById('temp-plain').textContent); this.textContent='Copiada!'">Copiar</x-button>
+                <x-button size="sm" type="button" data-copy="#temp-plain">Copiar</x-button>
             </div>
         @endif
 
         @if ($temp && $temp->isActive())
             <div class="mng-row mb-4">
-                <x-icon name="hourglass" class="w-4 h-4 shrink-0 text-[var(--color-success)]" />
+                <x-icon name="hourglass" class="w-4 h-4 shrink-0 text-success" />
                 <div class="flex-1">
                     <p class="text-xs font-semibold">Senha temporária ativa</p>
-                    <p class="text-[10px] text-[var(--text-muted)]">Expira {{ $temp->expires_at->locale('pt_BR')->diffForHumans() }} ({{ $temp->expires_at->format('d/m/Y H:i') }}).
+                    <p class="text-[10px] text-muted">Expira {{ $temp->expires_at->locale('pt_BR')->diffForHumans() }} ({{ $temp->expires_at->format('d/m/Y H:i') }}).
                         {{ $temp->last_used_at ? 'Último uso: '.$temp->last_used_at->format('d/m/Y H:i').'.' : 'Ainda não usada.' }}</p>
                 </div>
-                <form method="POST" action="/account/temp-password">@csrf @method('DELETE')
+                <form method="POST" action="{{ route('account.temp-password.revoke') }}">@csrf @method('DELETE')
                     <x-button variant="danger" size="sm">Cancelar</x-button>
                 </form>
             </div>
         @endif
 
-        <form method="POST" action="/account/temp-password" class="flex flex-wrap items-end justify-center gap-3">
+        <form method="POST" action="{{ route('account.temp-password.issue') }}" class="flex flex-wrap items-end justify-center gap-3">
             @csrf
-            <div>
-                <label for="hours" class="rt-label">Validade</label>
-                <select id="hours" name="hours" class="rt-input w-40">
-                    @foreach ($hours as $h)<option value="{{ $h }}" @selected($h === 24)>{{ $h }} {{ $h === 1 ? 'hora' : 'horas' }}</option>@endforeach
-                </select>
-            </div>
+            <x-form-select name="hours" label="Validade" class="w-40">
+                @foreach ($hours as $h)<option value="{{ $h }}" @selected($h === 24)>{{ $h }} {{ $h === 1 ? 'hora' : 'horas' }}</option>@endforeach
+            </x-form-select>
             <x-button size="lg" icon="key-round">{{ $temp && $temp->isActive() ? 'Gerar nova senha' : 'Gerar senha temporária' }}</x-button>
         </form>
-        @if ($temp && $temp->isActive())<p class="mt-2 text-center text-[10px] text-[var(--text-muted)]">Gerar uma nova senha invalida a atual.</p>@endif
+        @if ($temp && $temp->isActive())<p class="mt-2 text-center text-[10px] text-muted">Gerar uma nova senha invalida a atual.</p>@endif
     </x-panel>
 @endsection

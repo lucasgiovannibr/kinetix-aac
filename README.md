@@ -134,10 +134,13 @@ Toda a interface é montada com componentes Blade em `resources/views/components
 | `x-back-link` | Botão "Voltar para …" |
 | `x-card`, `x-stat` | Caixa interna; número com legenda |
 | `x-alert`, `x-status` | Mensagens: success, error, warning, info |
-| `x-field`, `x-select` | Campo de formulário com label/erro; select de filtros |
+| `x-field`, `x-textarea`, `x-form-select`, `x-checkbox` | Campos de formulário com rótulo, dica e erro (`mark="required|optional"`) |
+| `x-code-input` | Caixa de código 2FA / Recovery Key |
+| `x-input`, `x-select` | Campos compactos dos filtros de lista |
 | `x-badge` | Selo curto (status, tipo, conquista): 7 cores, `soft`, `pill`, `icon` |
 | `x-table` | Tabela: lista com cabeçalho ou `variant="info"` (rótulo → valor) |
 | `x-pagination` | Paginação numerada |
+| `x-news.article`, `x-shop.steps`, `x-shop.not-configured`, `x-guild.logo`, `x-guild-war.card`, `x-ticket.status`, `x-account.profile-form` | Componentes de domínio (antes eram partials `_*.blade.php`) |
 | `x-icon` | Ícones do [Lucide](https://lucide.dev/icons) via Blade Icons (`<x-icon name="crown" />`); logos de marcas em `resources/svg/brands` |
 
 Com `APP_ENV=local`, o catálogo de todos os componentes fica em **`/dev/ui`**.

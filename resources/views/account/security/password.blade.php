@@ -10,7 +10,7 @@
 
         <x-card class="mb-4 text-[11px]">Use uma senha forte, que você não usa em outros sites. Ao trocar a senha, as outras sessões do site e do client são encerradas.</x-card>
 
-        <form method="POST" action="/account/password" class="space-y-4">
+        <form method="POST" action="{{ route('account.password.update') }}" class="space-y-4">
             @csrf
             <x-field name="current_password" label="Senha atual" type="password" icon="lock" autocomplete="current-password" required autofocus />
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -10,7 +10,7 @@
         $links[] = ['chevrons-right', $cur < $last ? $last : null, 'Última Página'];
     @endphp
     <div class="py-3 flex flex-col items-center gap-2">
-        <div class="text-[10px] text-[var(--text-muted)]">Mostrando {{ number_format($paginator->firstItem(), 0, ',', '.') }}-{{ number_format($paginator->lastItem(), 0, ',', '.') }} de {{ number_format($paginator->total(), 0, ',', '.') }} {{ $label }}</div>
+        <div class="text-[10px] text-muted">Mostrando {{ number_format($paginator->firstItem(), 0, ',', '.') }}-{{ number_format($paginator->lastItem(), 0, ',', '.') }} de {{ number_format($paginator->total(), 0, ',', '.') }} {{ $label }}</div>
         @if ($paginator->hasPages())
             <nav class="flex flex-wrap items-center justify-center gap-1" aria-label="Páginas">
                 @foreach ($links as $link)

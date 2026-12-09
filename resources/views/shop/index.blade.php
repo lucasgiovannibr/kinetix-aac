@@ -15,8 +15,8 @@
         <x-slot:actions>
             <x-button variant="secondary" size="sm" icon="refresh" :href="route('shop.subscriptions')">Assinaturas</x-button>
         </x-slot:actions>
-        @include('shop._notconfigured')
-        @include('shop._steps', ['step' => 1])
+        <x-shop.not-configured :configured="$configured" />
+        <x-shop.steps :step="1" />
 
         <div class="mb-3 grid grid-cols-2 gap-2">
             <x-stat label="Seu saldo" class="text-center">{{ $n($balance['coins']) }} {{ $coinsName }}</x-stat>
@@ -27,9 +27,9 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
             @foreach (config('ot.shop.packages') as $p)
                 <a href="{{ route('shop.review', $p['id']) }}" class="sh-card">
-                    <x-icon name="coins" class="w-7 h-7 mx-auto text-[#c8900f]" />
+                    <x-icon name="coins" class="w-7 h-7 mx-auto text-coin" />
                     <span class="mt-1 block text-sm font-bold">{{ $n($p['coins']) }}</span>
-                    <span class="block text-[10px] text-[var(--text-muted)]">{{ $coinsName }}</span>
+                    <span class="block text-[10px] text-muted">{{ $coinsName }}</span>
                     @if (! empty($p['bonus']))<x-badge variant="success" class="absolute top-1.5 right-1.5">+{{ $n($p['bonus']) }} bônus</x-badge>@endif
                     <span class="sh-price">{{ \App\Support\Shop::money($p['price']) }}</span>
                 </a>
@@ -40,14 +40,14 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
             @foreach (config('ot.shop.vip') as $p)
                 <a href="{{ route('shop.review', $p['id']) }}" class="sh-card">
-                    <x-icon name="crown" class="w-7 h-7 mx-auto text-[#c8900f]" />
+                    <x-icon name="crown" class="w-7 h-7 mx-auto text-coin" />
                     <span class="mt-1 block text-sm font-bold">{{ $p['days'] }} dias</span>
-                    <span class="block text-[10px] text-[var(--text-muted)]">de VIP</span>
+                    <span class="block text-[10px] text-muted">de VIP</span>
                     <span class="sh-price">{{ \App\Support\Shop::money($p['price']) }}</span>
                 </a>
             @endforeach
         </div>
-        <p class="mt-2 text-[10px] text-[var(--text-muted)]">Veja o que o VIP oferece na página <a href="{{ route('vip') }}" class="rt-link">VIP</a>. Prefere renovar todo mês? Veja as <a href="{{ route('shop.subscriptions') }}" class="rt-link">assinaturas</a>.</p>
+        <p class="mt-2 text-[10px] text-muted">Veja o que o VIP oferece na página <a href="{{ route('vip') }}" class="rt-link">VIP</a>. Prefere renovar todo mês? Veja as <a href="{{ route('shop.subscriptions') }}" class="rt-link">assinaturas</a>.</p>
     </x-panel>
 
     @if ($orders->isNotEmpty())

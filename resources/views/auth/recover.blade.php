@@ -7,7 +7,7 @@
         <p class="text-xs mb-4">Informe o e-mail da conta. Enviaremos um link para você definir uma nova senha.</p>
         <x-status />
 
-        <form method="POST" action="/recover" class="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4 items-start">
+        <form method="POST" action="{{ route('password.email') }}" class="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4 items-start">
             @csrf
             <x-field name="email" label="E-mail" type="email" icon="mail" placeholder="seu@email.com" autocomplete="email" required autofocus />
             <x-button size="lg" icon="mail" class="md:mt-[21px]">Enviar link</x-button>

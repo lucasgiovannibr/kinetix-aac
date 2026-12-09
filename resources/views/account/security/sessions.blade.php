@@ -13,10 +13,10 @@
         <div class="space-y-2">
             @foreach ($sessions as $s)
                 <div class="mng-row">
-                    <span class="grid size-8 shrink-0 place-items-center rounded-full border border-[var(--box-inner-border)] bg-[#f4ecd8]"><x-icon :name="$s->mobile ? 'zap' : 'eye'" class="w-3.5 h-3.5" /></span>
+                    <span class="grid size-8 shrink-0 place-items-center rounded-full border border-line bg-parchment"><x-icon :name="$s->mobile ? 'zap' : 'eye'" class="w-3.5 h-3.5" /></span>
                     <div class="flex-1 min-w-0">
                         <p class="text-xs font-semibold">{{ $s->agent }} @if ($s->current)<x-badge variant="success" class="ml-1">ESTA SESSÃO</x-badge>@endif</p>
-                        <p class="text-[10px] text-[var(--text-muted)]">IP {{ $s->ip ?? '—' }} · Última atividade {{ $s->last->locale('pt_BR')->diffForHumans() }}</p>
+                        <p class="text-[10px] text-muted">IP {{ $s->ip ?? '—' }} · Última atividade {{ $s->last->locale('pt_BR')->diffForHumans() }}</p>
                     </div>
                     @unless ($s->current)
                         <form method="POST" action="{{ route('account.sessions.destroy', $s->id) }}">@csrf @method('DELETE')
@@ -27,9 +27,9 @@
             @endforeach
         </div>
 
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--box-inner-border)] pt-3">
-            <p class="text-[10px] text-[var(--text-muted)]">Client do jogo: <strong>{{ $clientSessions }}</strong> {{ $clientSessions === 1 ? 'login ativo' : 'logins ativos' }}. Encerrar as outras sessões também desconecta o client na próxima entrada.</p>
-            <form method="POST" action="{{ route('account.sessions.others') }}" onsubmit="return confirm('Encerrar todas as outras sessões?')">@csrf @method('DELETE')
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+            <p class="text-[10px] text-muted">Client do jogo: <strong>{{ $clientSessions }}</strong> {{ $clientSessions === 1 ? 'login ativo' : 'logins ativos' }}. Encerrar as outras sessões também desconecta o client na próxima entrada.</p>
+            <form method="POST" action="{{ route('account.sessions.others') }}" data-confirm="Encerrar todas as outras sessões?">@csrf @method('DELETE')
                 <x-button variant="danger" size="sm" :disabled="$sessions->count() < 2 && ! $clientSessions">Encerrar todas as outras</x-button>
             </form>
         </div>

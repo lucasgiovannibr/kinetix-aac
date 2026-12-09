@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\GameCode;
 use App\Models\ShopOrder;
 use App\Models\ShopSubscription;
-use App\Support\RecoveryKey;
 use App\Support\Shop;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;

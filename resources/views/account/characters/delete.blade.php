@@ -26,8 +26,7 @@
                         <tr>
                             <th><label for="password" class="inline-flex items-center gap-1"><x-icon name="lock" class="w-3 h-3" />Senha:</label></th>
                             <td>
-                                <input id="password" type="password" name="password" autocomplete="current-password" required class="rt-input py-1 max-w-xs" placeholder="Digite a senha da sua conta">
-                                @error('password')<p class="mt-1 text-[11px] font-medium text-[var(--color-danger)]">{{ $message }}</p>@enderror
+                                <x-field name="password" type="password" autocomplete="current-password" required class="py-1 max-w-xs" placeholder="Digite a senha da sua conta" />
                             </td>
                         </tr>
                     </tbody>

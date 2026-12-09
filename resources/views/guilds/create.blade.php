@@ -11,22 +11,19 @@
             <x-field name="name" label="Nome da Guilda" icon="shield" maxlength="29" autocomplete="off" required autofocus
                      hint="Deve começar com uma letra e ter só letras, números e espaços." />
 
-            <div>
-                <label class="rt-label">Mundo</label>
-                <input class="rt-input !bg-[#e6dcc4]" value="{{ config('ot.client.world_name') }}" disabled>
-            </div>
+            <x-field name="world" label="Mundo" :value="config('ot.client.world_name')" disabled />
 
-            <div>
-                <label for="leader" class="rt-label">Líder</label>
-                @if ($characters->isEmpty())
+            @if ($characters->isEmpty())
+                <div>
+                    <x-form.label>Líder</x-form.label>
                     <x-alert type="error" icon="file-warning">Você não tem personagens disponíveis. O líder não pode estar em outra guilda.</x-alert>
-                @else
-                    <select id="leader" name="leader" class="rt-input" required>
-                        @foreach ($characters as $c)<option value="{{ $c->id }}" @selected((int) old('leader') === $c->id)>{{ $c->name }} (level {{ $c->level }})</option>@endforeach
-                    </select>
-                @endif
-                @error('leader')<p class="mt-1 text-[11px] font-medium text-[var(--color-danger)]">{{ $message }}</p>@enderror
-            </div>
+                    <x-form.error name="leader" />
+                </div>
+            @else
+                <x-form-select name="leader" label="Líder" required>
+                    @foreach ($characters as $c)<option value="{{ $c->id }}" @selected((int) old('leader') === $c->id)>{{ $c->name }} (level {{ $c->level }})</option>@endforeach
+                </x-form-select>
+            @endif
 
             <x-field name="password" label="Senha da Conta" type="password" icon="lock" autocomplete="current-password" required hint="A senha é necessária para criar a guilda." />
 

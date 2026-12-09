@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Canary\Account;
+use App\Models\CharacterDeletion;
 use App\Models\Ticket;
 use App\Models\TicketAttachment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -75,18 +76,18 @@ class CharacterAndTicketTest extends TestCase
         $this->get("/account/characters/{$id}/delete")->assertSee('Cancelar exclusão');
 
         $this->post("/account/characters/{$id}/delete/cancel")->assertRedirect('/account');
-        $this->assertSame(0, \App\Models\CharacterDeletion::count());
+        $this->assertSame(0, CharacterDeletion::count());
 
         // Agenda de novo e deixa o prazo vencer: o comando exclui.
         $this->delete("/account/characters/{$id}", ['password' => 'segredo123']);
-        \App\Models\CharacterDeletion::query()->update(['delete_at' => now()->subMinute()]);
+        CharacterDeletion::query()->update(['delete_at' => now()->subMinute()]);
         DB::connection('canary')->table('players_online')->insert(['player_id' => $id]);
         $this->artisan('ot:delete-characters')->assertSuccessful();
         $this->assertSame(0, $deletion()); // online: espera sair do jogo
         DB::connection('canary')->table('players_online')->delete();
         $this->artisan('ot:delete-characters')->assertSuccessful();
         $this->assertGreaterThan(0, $deletion());
-        $this->assertSame(0, \App\Models\CharacterDeletion::count());
+        $this->assertSame(0, CharacterDeletion::count());
     }
 
     public function test_tickets_open_reply_close_and_are_private(): void

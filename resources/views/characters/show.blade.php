@@ -5,8 +5,7 @@
 @section('content')
     <x-panel title="Buscar Personagem" icon="search">
         <form method="GET" action="{{ route('characters') }}" class="flex gap-2">
-            <input type="text" name="name" value="{{ $name }}" maxlength="30" placeholder="Nome do personagem" aria-label="Nome do personagem"
-                   class="flex-1 min-w-0 rounded-md border border-[var(--box-inner-border)] bg-[#f4ecd8] px-3 py-1.5 text-xs shadow-[inset_0_1px_2px_#0002] focus:outline-none focus:border-[var(--color-primary)]">
+            <x-input name="name" :value="$name" maxlength="30" placeholder="Nome do personagem" aria-label="Nome do personagem" class="flex-1 min-w-0 py-1.5 px-3" />
             <x-button class="px-4">Buscar</x-button>
         </form>
     </x-panel>
@@ -27,11 +26,11 @@
                     @if ($town)<tr><th>Residência:</th><td>{{ $town }}</td></tr>@endif
                     @if ($house)<tr><th>Casa:</th><td>{{ $house }}</td></tr>@endif
                     @if ($guild)
-                        <tr><th>Guilda:</th><td>{{ $guild->rank }} da <a href="/guilds?name={{ rawurlencode($guild->guild) }}" class="rt-link">{{ $guild->guild }}</a>@if ($guild->nick) ({{ $guild->nick }})@endif</td></tr>
+                        <tr><th>Guilda:</th><td>{{ $guild->rank }} da <a href="{{ route('guilds', ['name' => $guild->guild]) }}" class="rt-link">{{ $guild->guild }}</a>@if ($guild->nick) ({{ $guild->nick }})@endif</td></tr>
                     @endif
                     <tr><th>Último Login:</th><td>{{ $character->lastlogin ? $date($character->lastlogin) : 'Nunca entrou' }}</td></tr>
                     @if (trim($character->comment) !== '')<tr><th>Comentário:</th><td class="whitespace-pre-line break-words">{{ $character->comment }}</td></tr>@endif
-                    <tr><th>Status da Conta:</th><td>@if ($vip)<span class="font-semibold text-[var(--color-success)]">Conta VIP</span>@else Conta Gratuita @endif</td></tr>
+                    <tr><th>Status da Conta:</th><td>@if ($vip)<span class="font-semibold text-success">Conta VIP</span>@else Conta Gratuita @endif</td></tr>
                 </tbody>
             </x-table>
         </x-panel>
@@ -84,14 +83,14 @@
                                     @else
                                         <a href="{{ route('characters', ['name' => $p->name]) }}" class="rt-link">{{ $p->name }}</a>
                                     @endif
-                                    @if (in_array($p->id, $online, true))<span class="ml-1 inline-block size-1.5 rounded-full bg-[var(--color-success)] align-middle" title="Online"></span>@endif
+                                    @if (in_array($p->id, $online, true))<span class="ml-1 inline-block size-1.5 rounded-full bg-success align-middle" title="Online"></span>@endif
                                 </td>
                                 <td>{{ $p->vocation === 0 ? 'None' : $p->vocation_name }}</td>
                                 <td class="text-center">{{ $p->level }}</td>
                                 <td>{{ config('ot.client.world_name') }}</td>
                                 <td class="text-center">
                                     @if ($current)
-                                        <span class="text-[10px] italic text-[var(--text-muted)]">vendo</span>
+                                        <span class="text-[10px] italic text-muted">vendo</span>
                                     @else
                                         <a href="{{ route('characters', ['name' => $p->name]) }}" class="chr-view">Ver</a>
                                     @endif

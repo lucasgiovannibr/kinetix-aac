@@ -6,9 +6,9 @@
 <aside class="w-[226px] flex-shrink-0 space-y-3">
     @if ($target && $left > 0)
     {{-- Contagem regressiva --}}
-    <a href="/register" data-countdown="{{ $target->toIso8601String() }}"
+    <a href="{{ route('register') }}" data-countdown="{{ $target->toIso8601String() }}"
        class="countdown-box block relative rounded overflow-hidden shadow-[0_0_20px_rgba(251,191,36,0.3),0_0_40px_rgba(59,130,246,0.2)] border-2 border-amber-500/70 cursor-pointer transition-transform hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(251,191,36,0.5),0_0_60px_rgba(59,130,246,0.3)]">
-        <div class="absolute inset-0 bg-gradient-to-b from-[#1a1f2e] via-[#0f1420] to-[#0a0d14]"></div>
+        <div class="countdown-bg"></div>
         <div class="absolute inset-0 overflow-hidden pointer-events-none">
             @for ($i = 1; $i <= 8; $i++)<div class="countdown-particle countdown-particle-{{ $i }}"></div>@endfor
             @for ($i = 1; $i <= 3; $i++)<div class="countdown-lightning countdown-lightning-{{ $i }}"></div>@endfor
@@ -50,7 +50,7 @@
             <div class="relative" style="z-index:1;background-image:url('/images/ui/premium-box/content.png');background-size:100% 100%;background-repeat:no-repeat">
                 <div class="relative p-4 pt-12 pb-4 text-center" style="z-index:2">
                     <p class="text-base mb-3 tracking-wide" style="font-family:var(--font-medieval);font-style:italic;font-weight:700;color:rgb(255,224,102);text-shadow:rgba(0,0,0,.9) 2px 2px 4px,rgba(0,0,0,.5) 0 0 10px">Conteúdo Exclusivo</p>
-                    <a href="/shop" class="webshop-btn block w-full bg-gradient-to-b from-amber-500 via-amber-600 to-amber-700 hover:from-amber-400 hover:via-amber-500 hover:to-amber-600 text-white py-2.5 text-sm font-bold uppercase tracking-wider transition-all border-2 border-amber-400/80 hover:border-amber-300 shadow-[0_2px_8px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.3)] hover:shadow-[0_0_15px_rgba(251,191,36,0.5),inset_0_1px_0_rgba(255,255,255,0.3)] rounded">Obter Rubini Coins</a>
+                    <a href="{{ route('shop') }}" class="webshop-btn block w-full bg-gradient-to-b from-amber-500 via-amber-600 to-amber-700 hover:from-amber-400 hover:via-amber-500 hover:to-amber-600 text-white py-2.5 text-sm font-bold uppercase tracking-wider transition-all border-2 border-amber-400/80 hover:border-amber-300 shadow-[0_2px_8px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.3)] hover:shadow-[0_0_15px_rgba(251,191,36,0.5),inset_0_1px_0_rgba(255,255,255,0.3)] rounded">Obter Rubini Coins</a>
                 </div>
             </div>
         </div>

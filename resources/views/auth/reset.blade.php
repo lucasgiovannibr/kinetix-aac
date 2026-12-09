@@ -4,7 +4,7 @@
 
 @section('content')
     <x-panel title="Definir nova senha" icon="lock">
-        <form method="POST" action="/reset-password" class="space-y-4">
+        <form method="POST" action="{{ route('password.update') }}" class="space-y-4">
             @csrf
             <input type="hidden" name="token" value="{{ $token }}">
             <x-field name="email" label="E-mail" type="email" icon="mail" :value="$email" autocomplete="email" required />

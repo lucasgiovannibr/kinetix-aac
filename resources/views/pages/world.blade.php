@@ -12,7 +12,7 @@
         <x-back-link :href="route('worlds')" class="mb-3">Voltar para Visão Geral</x-back-link>
         <x-table variant="info">
             <tbody>
-                <tr><th>Status:</th><td>{!! $world['up'] ? '<span class="font-semibold text-[var(--color-success)]">Online</span>' : '<span class="font-semibold text-[var(--color-danger)]">Offline</span>' !!}</td></tr>
+                <tr><th>Status:</th><td>{!! $world['up'] ? '<span class="font-semibold text-success">Online</span>' : '<span class="font-semibold text-danger">Offline</span>' !!}</td></tr>
                 <tr><th>Jogadores Online:</th><td>{{ $n($world['online']) }}</td></tr>
                 @if ($world['record'] > 0)<tr><th>Recorde Online:</th><td>{{ $n($world['record']) }} {{ $world['record'] === 1 ? 'jogador' : 'jogadores' }}</td></tr>@endif
                 <tr><th>Localização:</th><td>{{ $world['location'] }}</td></tr>
@@ -26,12 +26,12 @@
         <nav class="mb-3 flex flex-wrap gap-1 text-[11px]" aria-label="Filtrar por letra">
             <a href="{{ $url(['sort' => $sort === 'name' ? null : $sort]) }}" class="tk-filter {{ $letter === '' ? 'is-active' : '' }}">Todos</a>
             @foreach (range('A', 'Z') as $l)
-                <a href="{{ $url(['letter' => $l, 'sort' => $sort === 'name' ? null : $sort]) }}" class="tk-filter !px-1.5 {{ $letter === $l ? 'is-active' : '' }}">{{ $l }}</a>
+                <a href="{{ $url(['letter' => $l, 'sort' => $sort === 'name' ? null : $sort]) }}" class="tk-filter tk-filter-tight {{ $letter === $l ? 'is-active' : '' }}">{{ $l }}</a>
             @endforeach
         </nav>
 
         @if ($players->isEmpty())
-            <p class="py-4 text-center text-xs text-[var(--text-muted)]">Nenhum jogador online{{ $letter ? " com a letra {$letter}" : '' }}.</p>
+            <p class="py-4 text-center text-xs text-muted">Nenhum jogador online{{ $letter ? " com a letra {$letter}" : '' }}.</p>
         @else
             <x-table scroll class="min-w-max">
                     <thead>

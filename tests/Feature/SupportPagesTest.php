@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\LegalController;
 use App\Models\Canary\Account;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -35,7 +36,7 @@ class SupportPagesTest extends TestCase
     {
         $this->get('/legal')->assertOk()->assertSee('Política de Cookies')->assertSee('/legal/rules', false)
             ->assertSee('Contrato de Adesão Eletrônico')->assertSee('Regras do Live Partners');
-        foreach (\App\Http\Controllers\LegalController::DOCUMENTS as $slug) {
+        foreach (LegalController::DOCUMENTS as $slug) {
             $this->get("/legal/{$slug}")->assertOk()->assertSee('Voltar');
         }
         $this->get('/legal/rules')->assertSee('1 - Nomes')->assertSee('<details class="lg-item">', false)->assertSee('A) Abuso de bug')->assertSee('6 - Equipe e Questões Legais');

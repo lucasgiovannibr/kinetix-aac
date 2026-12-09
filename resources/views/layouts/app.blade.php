@@ -18,7 +18,7 @@
         {{-- Logo (desktop) / espaçador do header fixo (mobile) --}}
         <div class="hidden lg:block h-44">
             <div class="py-6 flex justify-center">
-                <a href="/"><img src="/images/layout/header/logo.webp" alt="{{ config('ot.name') }}" width="300" height="133" class="h-32 w-auto site-logo transition-[filter] duration-300"></a>
+                <a href="{{ route('home') }}"><img src="/images/layout/header/logo.webp" alt="{{ config('ot.name') }}" width="300" height="133" class="h-32 w-auto site-logo transition-[filter] duration-300"></a>
             </div>
         </div>
         <div class="h-[72px] lg:hidden"></div>

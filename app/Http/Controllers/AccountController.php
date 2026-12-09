@@ -2,10 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AccountDeletion;
 use App\Models\Canary\Account;
 use App\Models\Canary\PlayerOnline;
+use App\Models\CharacterDeletion;
 use App\Models\CharacterOption;
+use App\Models\Ticket;
+use App\Support\AccountBadges;
+use App\Support\Loyalty;
+use App\Support\TwoFactor;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class AccountController extends Controller
 {
@@ -18,10 +26,10 @@ class AccountController extends Controller
         $online = PlayerOnline::whereIn('player_id', $players->pluck('id'))->pluck('player_id')->all();
         $options = CharacterOption::whereIn('player_id', $players->pluck('id'))->get()->keyBy('player_id');
 
-        $reports = \App\Models\Ticket::of($account->id)->where('category', 'report')->latest()->limit(5)->get();
-        $openTickets = \App\Models\Ticket::of($account->id)->where('status', '!=', 'closed')->count();
+        $reports = Ticket::of($account->id)->where('category', 'report')->latest()->limit(5)->get();
+        $openTickets = Ticket::of($account->id)->where('status', '!=', 'closed')->count();
 
-        $deletions = \App\Models\CharacterDeletion::where('account_id', $account->id)->get()->keyBy('player_id');
+        $deletions = CharacterDeletion::where('account_id', $account->id)->get()->keyBy('player_id');
 
         return view('account.show', compact('account', 'players', 'online', 'options', 'reports', 'openTickets', 'deletions') + ['vip' => $this->vip($account)]);
     }
@@ -33,32 +41,35 @@ class AccountController extends Controller
         $account = $request->user();
 
         // Banimentos atuais e antigos da conta (tabelas do Canary).
-        $db = \Illuminate\Support\Facades\DB::connection('canary');
+        $db = DB::connection('canary');
         $active = $db->table('account_bans')->where('account_id', $account->id)
             ->get(['reason', 'banned_at', 'expires_at as ends_at'])->each(fn ($b) => $b->active = true);
         $past = $db->table('account_ban_history')->where('account_id', $account->id)
             ->get(['reason', 'banned_at', 'expired_at as ends_at'])->each(fn ($b) => $b->active = false);
         $punishments = $active->concat($past)->sortByDesc('banned_at')->values();
 
+        $profile = DB::table('account_profiles')->where('account_id', $account->id)->first();
+
         return view('account.manage', [
+            'nextEdit' => AccountProfileController::nextEdit($profile),
             'account' => $account, 'vip' => $this->vip($account), 'punishments' => $punishments,
-            'loyalty' => \App\Support\Loyalty::points($account),
-            'badges' => \App\Support\AccountBadges::visible($account),
-            'deletion' => \App\Models\AccountDeletion::where('account_id', $account->id)->first(),
-            'twofa' => \App\Support\TwoFactor::method($account->id),
-            'hasRecoveryKey' => \Illuminate\Support\Facades\DB::table('account_recovery_keys')->where('account_id', $account->id)->whereNull('used_at')->exists(),
-            'profile' => \Illuminate\Support\Facades\DB::table('account_profiles')->where('account_id', $account->id)->first(),
+            'loyalty' => Loyalty::points($account),
+            'badges' => AccountBadges::visible($account),
+            'deletion' => AccountDeletion::where('account_id', $account->id)->first(),
+            'twofa' => TwoFactor::method($account->id),
+            'hasRecoveryKey' => DB::table('account_recovery_keys')->where('account_id', $account->id)->whereNull('used_at')->exists(),
+            'profile' => $profile,
         ]);
     }
 
     /**
      * Situação do VIP: o Canary guarda os dias em `premdays` e o fim do período em `lastday` (timestamp).
      *
-     * @return array{active: bool, days: int, ends_at: ?\Illuminate\Support\Carbon}
+     * @return array{active: bool, days: int, ends_at: ?Carbon}
      */
     private function vip(Account $account): array
     {
-        $endsAt = $account->lastday ? \Illuminate\Support\Carbon::createFromTimestamp($account->lastday) : null;
+        $endsAt = $account->lastday ? Carbon::createFromTimestamp($account->lastday) : null;
         $active = $account->vip_days > 0 || ($endsAt?->isFuture() ?? false);
 
         return ['active' => $active, 'days' => $account->vip_days, 'ends_at' => $endsAt];

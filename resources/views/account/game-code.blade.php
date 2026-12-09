@@ -16,8 +16,7 @@
                     <tr>
                         <th><label for="code" class="inline-flex items-center gap-1"><x-icon name="ticket" class="w-3 h-3" />Game Code:</label></th>
                         <td>
-                            <input id="code" name="code" value="{{ old('code') }}" required maxlength="40" autocomplete="off" autofocus class="rt-input py-1 max-w-xs font-mono uppercase tracking-wider" placeholder="XXXX-XXXX-XXXX">
-                            @error('code')<p class="mt-1 text-[11px] font-medium text-[var(--color-danger)]">{{ $message }}</p>@enderror
+                            <x-field name="code" required maxlength="40" autocomplete="off" autofocus class="py-1 max-w-xs font-mono uppercase tracking-wider" placeholder="XXXX-XXXX-XXXX" />
                         </td>
                     </tr>
                 </tbody>
@@ -27,7 +26,7 @@
                 <x-button variant="secondary" :href="route('account.manage')">Voltar</x-button>
             </div>
         </form>
-        <p class="mt-3 text-[10px] text-[var(--text-muted)]">Dias de VIP só são creditados com todos os personagens da conta fora do jogo. Se você estiver online, o crédito acontece sozinho logo depois que sair.</p>
+        <p class="mt-3 text-[10px] text-muted">Dias de VIP só são creditados com todos os personagens da conta fora do jogo. Se você estiver online, o crédito acontece sozinho logo depois que sair.</p>
     </x-panel>
 
     @if ($history->isNotEmpty())

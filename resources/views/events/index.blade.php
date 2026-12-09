@@ -17,7 +17,7 @@
             </span>
         </x-slot:heading>
         <x-slot:actions>
-            <span class="hidden sm:inline font-[family-name:var(--font-medieval)] text-[10px] text-[#f0e6d2]/80">{{ now()->format('m/d/Y, h:i A') }}</span>
+            <span class="hidden sm:inline font-[family-name:var(--font-medieval)] text-[10px] text-on-dark/80">{{ now()->format('m/d/Y, h:i A') }}</span>
         </x-slot:actions>
 
         <div class="overflow-x-auto">
@@ -41,13 +41,13 @@
                 </tbody>
             </table>
         </div>
-        <p class="mt-2 text-[10px] text-[var(--text-muted)]">* Evento inicia/termina no server save deste dia.</p>
+        <p class="mt-2 text-[10px] text-muted">* Evento inicia/termina no server save deste dia.</p>
     </x-panel>
 
     <x-panel title="Tipos de Evento">
         <div class="flex flex-wrap gap-x-5 gap-y-2">
             @foreach ($types as $key => $label)
-                <span class="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]"><span class="ev-swatch ev-{{ $key }}"></span>{{ $label }}</span>
+                <span class="flex items-center gap-1.5 text-[11px] text-muted"><span class="ev-swatch ev-{{ $key }}"></span>{{ $label }}</span>
             @endforeach
         </div>
     </x-panel>

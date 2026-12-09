@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Canary\Account;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Str;
 
 class PasswordResetController extends Controller
 {

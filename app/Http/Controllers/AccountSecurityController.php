@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Canary\Account;
 use App\Models\TempPassword;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -90,7 +91,7 @@ class AccountSecurityController extends Controller
                 'ip' => $s->ip_address,
                 'agent' => $this->describeAgent((string) $s->user_agent),
                 'mobile' => (bool) preg_match('/Mobile|Android|iPhone|iPad/i', (string) $s->user_agent),
-                'last' => \Illuminate\Support\Carbon::createFromTimestamp($s->last_activity),
+                'last' => Carbon::createFromTimestamp($s->last_activity),
                 'current' => $s->id === $current,
             ]);
 

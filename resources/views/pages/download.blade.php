@@ -15,7 +15,7 @@
             <span class="dl-icon"><img src="/images/brand/icon.png" alt="" class="w-9 h-9"></span>
             <div class="flex-1 min-w-0">
                 <p class="text-sm font-semibold">Cliente {{ config('ot.name') }}</p>
-                <p class="text-[10px] text-[var(--text-muted)]">Windows 10/11 · 64 bits · Versão {{ config('ot.client_version') }}@if ($size) · {{ $size }}@endif</p>
+                <p class="text-[10px] text-muted">Windows 10/11 · 64 bits · Versão {{ config('ot.client_version') }}@if ($size) · {{ $size }}@endif</p>
                 <p class="mt-1 text-[11px]">O cliente do jogo para o mundo {{ config('ot.client.world_name') }}.</p>
             </div>
             @if ($url)
@@ -25,7 +25,7 @@
             @endif
         </div>
         @unless ($url)
-            <p class="mt-2 text-center text-[10px] text-[var(--text-muted)]">O link do cliente ainda não foi publicado.</p>
+            <p class="mt-2 text-center text-[10px] text-muted">O link do cliente ainda não foi publicado.</p>
         @endunless
 
         <ol class="mt-4 list-decimal space-y-1 pl-5 text-xs">

@@ -13,10 +13,10 @@
         </div>
 
         <div class="flex flex-col sm:flex-row gap-4">
-            @include('guilds._logo', ['name' => $guild->name, 'size' => 'gd-logo-lg'])
+            <x-guild.logo :name="$guild->name" size="gd-logo-lg" />
             <div class="min-w-0 flex-1">
                 <h3 class="text-base font-bold">{{ $guild->name }}</h3>
-                <p class="text-[11px] text-[var(--text-muted)]">Mundo: {{ config('ot.client.world_name') }} | Fundada em: {{ $founded }}</p>
+                <p class="text-[11px] text-muted">Mundo: {{ config('ot.client.world_name') }} | Fundada em: {{ $founded }}</p>
                 @if (trim($guild->motd) !== '')<p class="mt-2 text-xs italic">"{{ $guild->motd }}"</p>@endif
             </div>
         </div>
@@ -38,10 +38,10 @@
                     @foreach ($members as $m)
                         <tr>
                             <td class="font-semibold">{{ $m->rank !== $lastRank ? $m->rank : '' }}</td>
-                            <td><a href="{{ route('characters', ['name' => $m->name]) }}" class="rt-link">{{ $m->name }}</a>@if ($m->nick)<span class="text-[var(--text-muted)]"> ({{ $m->nick }})</span>@endif</td>
+                            <td><a href="{{ route('characters', ['name' => $m->name]) }}" class="rt-link">{{ $m->name }}</a>@if ($m->nick)<span class="text-muted"> ({{ $m->nick }})</span>@endif</td>
                             <td>{{ $m->vocation_name }}</td>
                             <td class="text-center">{{ $m->level }}</td>
-                            <td class="text-right">{!! $m->online ? '<span class="font-semibold text-[var(--color-success)]">Online</span>' : '<span class="text-[var(--text-muted)]">Offline</span>' !!}</td>
+                            <td class="text-right">{!! $m->online ? '<span class="font-semibold text-success">Online</span>' : '<span class="text-muted">Offline</span>' !!}</td>
                         </tr>
                         @php
                             $lastRank = $m->rank;

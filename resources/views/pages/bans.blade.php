@@ -9,16 +9,16 @@
 @section('content')
     <x-panel title="Banimentos" icon="shield">
         <div class="max-w-xs">
-            <label class="block text-xs text-[var(--text-muted)] mb-1">Mundo</label>
+            <label class="block text-xs text-muted mb-1">Mundo</label>
             <x-select disabled title="O servidor tem um único mundo"><option>{{ config('ot.client.world_name') }}</option></x-select>
         </div>
         <p class="mt-3 text-xs">Total de bans ativos: <strong>{{ number_format($total, 0, ',', '.') }}</strong></p>
-        <p class="text-[10px] text-[var(--text-muted)]">Última atualização: {{ $updated->format('d/m/Y, H:i:s') }}</p>
+        <p class="text-[10px] text-muted">Última atualização: {{ $updated->format('d/m/Y, H:i:s') }}</p>
     </x-panel>
 
     <div class="pb-body"><div class="pb-content">
         @if ($bans->isEmpty())
-            <p class="py-6 text-center text-xs text-[var(--text-muted)]">Nenhum banimento ativo.</p>
+            <p class="py-6 text-center text-xs text-muted">Nenhum banimento ativo.</p>
         @else
             <x-table scroll>
                     <thead>
@@ -32,10 +32,10 @@
                     <tbody>
                         @foreach ($bans as $i => $b)
                             <tr>
-                                <td>@if ($b->name)<a href="{{ route('characters', ['name' => $b->name]) }}" class="rt-link">{{ $b->name }}</a>@else <span class="text-[var(--text-muted)]">—</span>@endif</td>
+                                <td>@if ($b->name)<a href="{{ route('characters', ['name' => $b->name]) }}" class="rt-link">{{ $b->name }}</a>@else <span class="text-muted">—</span>@endif</td>
                                 <td>{{ $b->reason }}</td>
                                 <td class="whitespace-nowrap">{{ $fmt($b->banned_at) }}</td>
-                                <td class="whitespace-nowrap">{!! $b->permanent ? '<span class="font-semibold text-[var(--color-danger)]">Permanente</span>' : e($fmt($b->expires_at)) !!}</td>
+                                <td class="whitespace-nowrap">{!! $b->permanent ? '<span class="font-semibold text-danger">Permanente</span>' : e($fmt($b->expires_at)) !!}</td>
                             </tr>
                         @endforeach
                     </tbody>

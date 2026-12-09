@@ -11,9 +11,9 @@
         <x-card class="mb-4">
             <div class="flex flex-wrap items-start justify-between gap-2">
                 <h3 class="text-sm font-semibold">{{ $ticket->subject }}</h3>
-                @include('account.tickets._status')
+                <x-ticket.status :ticket="$ticket" />
             </div>
-            <p class="mt-1 text-[10px] text-[var(--text-muted)]">
+            <p class="mt-1 text-[10px] text-muted">
                 {{ $ticket->categoryLabel() }}
                 @if ($ticket->character_name) · Personagem: <strong>{{ $ticket->character_name }}</strong>@endif
                 · Aberto em {{ $ticket->created_at->locale('pt_BR')->translatedFormat('d \d\e M. \d\e Y, H:i') }}
@@ -28,7 +28,7 @@
                             <x-icon :name="$message->from_staff ? 'shield-check' : 'user'" class="w-3 h-3" />
                             {{ $message->from_staff ? 'Equipe' : $message->author }}
                         </span>
-                        <span class="text-[var(--text-muted)]">{{ $message->created_at->locale('pt_BR')->translatedFormat('d \d\e M. \d\e Y, H:i') }}</span>
+                        <span class="text-muted">{{ $message->created_at->locale('pt_BR')->translatedFormat('d \d\e M. \d\e Y, H:i') }}</span>
                     </div>
                     <div class="whitespace-pre-line text-xs leading-relaxed">{{ $message->body }}</div>
                     @if ($message->attachments->isNotEmpty())
@@ -45,15 +45,13 @@
         </div>
 
         @if ($ticket->isClosed())
-            <x-card as="p" class="mt-4 text-center text-xs text-[var(--text-muted)]">Este ticket foi fechado. Abra um novo se precisar de ajuda.</x-card>
+            <x-card as="p" class="mt-4 text-center text-xs text-muted">Este ticket foi fechado. Abra um novo se precisar de ajuda.</x-card>
         @else
-            <form method="POST" action="{{ route('account.tickets.reply', $ticket) }}" class="mt-4 space-y-3 border-t border-[var(--box-inner-border)] pt-4">
+            <form method="POST" action="{{ route('account.tickets.reply', $ticket) }}" class="mt-4 space-y-3 border-t border-line pt-4">
                 @csrf
-                <label for="body" class="rt-label">Responder</label>
-                <textarea id="body" name="body" rows="4" maxlength="5000" class="rt-input resize-y" required>{{ old('body') }}</textarea>
-                @error('body')<p class="text-[11px] font-medium text-[var(--color-danger)]">{{ $message }}</p>@enderror
+                <x-textarea name="body" label="Responder" maxlength="5000" required />
                 <div class="flex justify-between gap-2">
-                    <x-button variant="secondary" size="lg" form="close-ticket" onclick="return confirm('Fechar este ticket?')">Fechar Ticket</x-button>
+                    <x-button variant="secondary" size="lg" form="close-ticket" data-confirm="Fechar este ticket?">Fechar Ticket</x-button>
                     <x-button size="lg" icon="arrow-right">Enviar Resposta</x-button>
                 </div>
             </form>

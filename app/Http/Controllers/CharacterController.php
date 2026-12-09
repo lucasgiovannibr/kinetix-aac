@@ -8,6 +8,7 @@ use App\Models\Canary\PlayerOnline;
 use App\Models\CharacterDeletion;
 use App\Models\CharacterOption;
 use App\Support\CharacterCreator;
+use App\Support\WorldInfo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -23,7 +24,7 @@ class CharacterController extends Controller
             'limitReached' => CharacterCreator::limitReached($account->id),
             'max' => (int) config('ot.account_creation.max_characters'),
             'count' => $account->players()->where('deletion', 0)->count(),
-            'world' => \App\Support\WorldInfo::get(),
+            'world' => WorldInfo::get(),
         ]);
     }
 

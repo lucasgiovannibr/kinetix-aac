@@ -15,13 +15,13 @@
         @forelse ($active as $p)
             <a href="{{ route('polls.show', $p) }}" class="lg-doc mb-2">
                 <span class="min-w-0 flex-1">
-                    <span class="block text-xs font-bold text-[var(--text-link)]">{{ $p->title }}</span>
-                    <span class="block text-[10px] text-[var(--text-muted)]">{{ $period($p) }} • {{ $p->votes_count }} votos</span>
+                    <span class="block text-xs font-bold text-link">{{ $p->title }}</span>
+                    <span class="block text-[10px] text-muted">{{ $period($p) }} • {{ $p->votes_count }} votos</span>
                 </span>
                 <x-button variant="success" size="sm" as="span">Votar</x-button>
             </a>
         @empty
-            <p class="py-2 text-xs text-[var(--text-muted)]">Não há enquetes ativas no momento.</p>
+            <p class="py-2 text-xs text-muted">Não há enquetes ativas no momento.</p>
         @endforelse
     </x-panel>
 
@@ -29,13 +29,13 @@
         @forelse ($closed as $p)
             <a href="{{ route('polls.show', $p) }}" class="lg-doc mb-2">
                 <span class="min-w-0 flex-1">
-                    <span class="block text-xs font-bold text-[var(--text-link)]">{{ $p->title }}</span>
-                    <span class="block text-[10px] text-[var(--text-muted)]">{{ $period($p) }} • {{ $p->votes_count }} votos</span>
+                    <span class="block text-xs font-bold text-link">{{ $p->title }}</span>
+                    <span class="block text-[10px] text-muted">{{ $period($p) }} • {{ $p->votes_count }} votos</span>
                 </span>
                 <x-icon name="chevron-right" class="w-3.5 h-3.5 shrink-0" />
             </a>
         @empty
-            <p class="py-2 text-xs text-[var(--text-muted)]">Nenhuma enquete encerrada.</p>
+            <p class="py-2 text-xs text-muted">Nenhuma enquete encerrada.</p>
         @endforelse
         <x-pagination :paginator="$closed" label="enquetes" />
     </x-panel>

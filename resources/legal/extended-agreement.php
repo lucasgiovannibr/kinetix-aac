@@ -5,10 +5,10 @@ return [
     'description' => 'Termos estendidos para serviços pagos (VIP e Coins)',
     'icon' => 'credit-card',
     'sections' => [
-        ['title' => 'Termos e Condições para Serviços Pagos', 'body' => "<p>Estes termos complementam o <a href=\"".route('legal.show', 'agreement')."\" class=\"rt-link\">Contrato de Serviço</a> e definem as condições em que a administração do {$server} fornece tempo VIP, Coins e assinaturas (os \"Serviços Pagos\").</p>"],
+        ['title' => 'Termos e Condições para Serviços Pagos', 'body' => '<p>Estes termos complementam o <a href="'.route('legal.show', 'agreement')."\" class=\"rt-link\">Contrato de Serviço</a> e definem as condições em que a administração do {$server} fornece tempo VIP, Coins e assinaturas (os \"Serviços Pagos\").</p>"],
         ['title' => 'Objeto', 'clauses' => [
             'O tempo VIP libera, enquanto durar, os benefícios da conta VIP descritos na página <a href="'.route('vip').'" class="rt-link">VIP &amp; Loyalty</a>.',
-            "Coins são uma moeda virtual usada só dentro do jogo e do site. Não têm valor em dinheiro, não rendem juros e não podem ser trocados de volta por dinheiro.",
+            'Coins são uma moeda virtual usada só dentro do jogo e do site. Não têm valor em dinheiro, não rendem juros e não podem ser trocados de volta por dinheiro.',
             'Assinaturas são cobradas todo mês e creditam o benefício do plano a cada cobrança confirmada.',
         ]],
         ['title' => 'Pagamento e Entrega', 'clauses' => [

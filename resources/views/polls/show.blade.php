@@ -19,7 +19,7 @@
                 <h3 class="text-sm font-bold">{{ $poll->title }}</h3>
                 <x-badge :variant="$open ? 'success' : 'neutral'" class="uppercase">{{ $open ? 'Aberta' : 'Encerrada' }}</x-badge>
             </div>
-            <p class="mt-1 text-[10px] text-[var(--text-muted)]">
+            <p class="mt-1 text-[10px] text-muted">
                 {{ $poll->starts_at->setTimezone($tz)->locale('pt_BR')->translatedFormat('j M Y, H:i') }} - {{ $poll->ends_at->setTimezone($tz)->locale('pt_BR')->translatedFormat('j M Y, H:i') }}
                 • {{ $total }} votos
                 @if ($poll->min_level > 0) • Para votar: personagem level {{ $poll->min_level }}+@endif
@@ -36,7 +36,7 @@
                         <span class="text-xs font-semibold">{{ $o->text }}</span>
                     </label>
                 @endforeach
-                @error('option')<p class="text-[11px] font-medium text-[var(--color-danger)]">{{ $message }}</p>@enderror
+                <x-form.error name="option" />
                 <div class="flex justify-end"><x-button>Votar</x-button></div>
             </form>
         @else
@@ -59,17 +59,17 @@
                         @endphp
                         <div>
                             <div class="flex justify-between gap-2 text-xs">
-                                <span @class(['font-semibold' => $votes === $max && $max > 0])>{{ $o->text }}@if ($myVote === $o->id) <span class="text-[10px] text-[var(--color-success)]">(seu voto)</span>@endif</span>
-                                <span class="whitespace-nowrap text-[var(--text-muted)]">{{ $votes }} ({{ number_format($pct, 1, ',', '') }}%)</span>
+                                <span @class(['font-semibold' => $votes === $max && $max > 0])>{{ $o->text }}@if ($myVote === $o->id) <span class="text-[10px] text-success">(seu voto)</span>@endif</span>
+                                <span class="whitespace-nowrap text-muted">{{ $votes }} ({{ number_format($pct, 1, ',', '') }}%)</span>
                             </div>
-                            <div class="mt-0.5 h-2.5 overflow-hidden rounded border border-[var(--box-inner-border)] bg-[var(--box-inner-bg)]">
-                                <span class="block h-full bg-[#2a6db5]" style="width: {{ $pct }}%"></span>
+                            <div class="mt-0.5 h-2.5 overflow-hidden rounded border border-line bg-surface">
+                                <span class="block h-full bg-secondary-light" style="width: {{ $pct }}%"></span>
                             </div>
                         </div>
                     @endforeach
                 </div>
             @else
-                <p class="text-[11px] text-[var(--text-muted)]">O resultado aparece depois que você votar ou quando a enquete terminar.</p>
+                <p class="text-[11px] text-muted">O resultado aparece depois que você votar ou quando a enquete terminar.</p>
             @endif
         @endif
     </x-panel>

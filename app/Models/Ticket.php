@@ -64,6 +64,18 @@ class Ticket extends Model
         return self::STATUSES[$this->status] ?? $this->status;
     }
 
+    /**
+     * Cor do selo de status (variante do <x-badge>).
+     */
+    public function statusVariant(): string
+    {
+        return match ($this->status) {
+            'open' => 'warning',
+            'answered' => 'success',
+            default => 'neutral',
+        };
+    }
+
     public function isClosed(): bool
     {
         return $this->status === 'closed';

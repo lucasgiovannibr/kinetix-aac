@@ -49,7 +49,7 @@
             @foreach ($vocations as [$voc, $ico, $desc])
                 <x-card compact>
                     <p class="flex items-center gap-1.5 text-xs font-semibold"><x-icon :name="$ico" class="w-3.5 h-3.5" />{{ $voc }}</p>
-                    <p class="mt-0.5 text-[11px] text-[var(--text-muted)]">{{ $desc }}</p>
+                    <p class="mt-0.5 text-[11px] text-muted">{{ $desc }}</p>
                 </x-card>
             @endforeach
         </div>
@@ -60,7 +60,7 @@
             <p class="mb-2 text-xs">Depois de escolher a vocação, conheça as principais cidades:</p>
             <ul class="space-y-1 text-xs">
                 @foreach (config('ot.guide.cities') as [$city, $about])
-                    <li class="flex gap-2"><span class="text-[var(--text-muted)]">•</span><span><strong>{{ $city }}</strong> - {{ $about }}</span></li>
+                    <li class="flex gap-2"><span class="text-muted">•</span><span><strong>{{ $city }}</strong> - {{ $about }}</span></li>
                 @endforeach
             </ul>
         </x-panel>
@@ -69,10 +69,10 @@
     <x-panel title="Dicas Úteis" icon="sparkles">
         <ul class="space-y-1.5 text-xs">
             @foreach (['Leve sempre supplies (potions e runas) quando for caçar.', 'Entre em uma guilda para fazer amigos e conseguir ajuda.', 'Pegue a recompensa diária todos os dias.'] as $tip)
-                <li class="flex gap-2"><span class="font-bold text-[var(--color-success)]">✓</span>{{ $tip }}</li>
+                <li class="flex gap-2"><span class="font-bold text-success">✓</span>{{ $tip }}</li>
             @endforeach
             @php $discord = config('ot.links.discord'); @endphp
-            <li class="flex gap-2"><span class="font-bold text-[var(--color-success)]">✓</span><span>Entre no nosso @if ($discord && $discord !== '#')<a href="{{ $discord }}" target="_blank" rel="noopener noreferrer" class="rt-link underline">Discord</a>@else Discord @endif para tirar dúvidas com a comunidade.</span></li>
+            <li class="flex gap-2"><span class="font-bold text-success">✓</span><span>Entre no nosso @if ($discord && $discord !== '#')<a href="{{ $discord }}" target="_blank" rel="noopener noreferrer" class="rt-link underline">Discord</a>@else Discord @endif para tirar dúvidas com a comunidade.</span></li>
         </ul>
     </x-panel>
 

@@ -22,13 +22,13 @@
                     <p class="text-[11px]">Canal: <a href="https://twitch.tv/{{ rawurlencode($connection->provider_name ?? '') }}" target="_blank" rel="noopener noreferrer" class="rt-link font-semibold">{{ $connection->provider_name }}</a></p>
                 @else
                     <p class="text-sm font-bold">Sua Twitch ainda não está vinculada</p>
-                    <p class="text-[11px] text-[var(--text-muted)]">Vincular leva um clique e é o primeiro passo para se inscrever como parceiro.</p>
+                    <p class="text-[11px] text-muted">Vincular leva um clique e é o primeiro passo para se inscrever como parceiro.</p>
                 @endif
             </div>
         </div>
         <div class="mt-3 flex flex-wrap gap-2">
             @if ($connection)
-                <form method="POST" action="{{ route('account.connections.destroy', 'twitch') }}" onsubmit="return confirm('Desvincular a Twitch?')">@csrf @method('DELETE')
+                <form method="POST" action="{{ route('account.connections.destroy', 'twitch') }}" data-confirm="Desvincular a Twitch?">@csrf @method('DELETE')
                     <x-button variant="danger" size="sm">Desvincular</x-button>
                 </form>
             @elseif ($configured)
@@ -49,12 +49,12 @@
                 <li>A equipe analisa o seu canal. Você acompanha o status aqui mesmo.</li>
                 <li>Aprovado, seu canal passa a ser divulgado como parceiro do servidor.</li>
             </ol>
-            @if (config('ot.twitch.partner_requirements'))<p class="mt-2 text-[10px] text-[var(--text-muted)]">Requisitos: {{ config('ot.twitch.partner_requirements') }}</p>@endif
+            @if (config('ot.twitch.partner_requirements'))<p class="mt-2 text-[10px] text-muted">Requisitos: {{ config('ot.twitch.partner_requirements') }}</p>@endif
 
             @if ($application)
                 <x-card class="mt-3 text-xs">
                     Inscrição do canal <strong>{{ $application->channel }}</strong>:
-                    <strong @class(['text-[var(--color-success)]' => $application->status === 'approved', 'text-[var(--color-danger)]' => $application->status === 'rejected'])>{{ \App\Models\TwitchPartnerApplication::STATUSES[$application->status] }}</strong>
+                    <strong @class(['text-success' => $application->status === 'approved', 'text-danger' => $application->status === 'rejected'])>{{ \App\Models\TwitchPartnerApplication::STATUSES[$application->status] }}</strong>
                     @if ($application->note)<p class="mt-1 text-[11px]">{{ $application->note }}</p>@endif
                 </x-card>
             @endif

@@ -121,7 +121,7 @@ if (mainSelect) {
         // A rota alterna: escolher outro marca o novo; voltar a "nenhum" desmarca o atual.
         const target = id || current;
         if (!target || id === current) return;
-        mainSelect.action = `/account/characters/${target}/main`;
+        mainSelect.action = mainSelect.dataset.url.replace('__ID__', target);
         mainSelect.submit();
     });
 }
@@ -223,3 +223,33 @@ if (qrBoxes.length) {
         });
     });
 }
+
+// Pedir confirmação antes de enviar: <form data-confirm="Tem certeza?"> ou <button data-confirm="...">
+document.addEventListener('submit', (e) => {
+    const form = e.target.closest('form[data-confirm]');
+    if (form && !window.confirm(form.dataset.confirm)) e.preventDefault();
+});
+document.addEventListener('click', (e) => {
+    const confirmable = e.target.closest('button[data-confirm], a[data-confirm]');
+    if (confirmable && !window.confirm(confirmable.dataset.confirm)) {
+        e.preventDefault();
+        return;
+    }
+
+    // Copiar texto: <button data-copy="#seletor"> copia o texto do elemento indicado e vira "Copiada!";
+    // <p data-copy> (sem valor) copia o próprio texto ao clicar.
+    const copy = e.target.closest('[data-copy]');
+    if (copy) {
+        const source = copy.dataset.copy ? document.querySelector(copy.dataset.copy) : copy;
+        if (source) {
+            navigator.clipboard.writeText(source.textContent.trim()).then(() => {
+                if (source !== copy) copy.textContent = 'Copiada!';
+            });
+        }
+        return;
+    }
+
+    // Linha clicável: <tr data-href="..."> (links e botões dentro dela continuam funcionando)
+    const row = e.target.closest('[data-href]');
+    if (row && !e.target.closest('a, button, input, select, textarea, label')) window.location.href = row.dataset.href;
+});

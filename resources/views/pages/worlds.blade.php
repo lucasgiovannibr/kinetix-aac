@@ -24,7 +24,7 @@
                 <tbody>
                     <tr>
                         <td><a href="{{ route('worlds.show', $world['name']) }}" class="rt-link font-semibold">{{ $world['name'] }}</a></td>
-                        <td class="text-center">{!! $world['up'] ? e($n($world['online'])) : '<span class="font-semibold text-[var(--color-danger)]">Offline</span>' !!}</td>
+                        <td class="text-center">{!! $world['up'] ? e($n($world['online'])) : '<span class="font-semibold text-danger">Offline</span>' !!}</td>
                         <td>{{ $world['location'] }}</td>
                         <td><x-world.pvp-badge :type="$world['pvp']" /></td>
                     </tr>

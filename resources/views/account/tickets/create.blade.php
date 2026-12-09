@@ -19,62 +19,49 @@
             @csrf
 
             <fieldset>
-                <legend class="rt-label">Categoria <span class="text-[var(--color-danger)]">*</span></legend>
+                <legend class="rt-label">Categoria <span class="text-danger">*</span></legend>
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
                     @foreach (\App\Models\Ticket::CATEGORY_INFO as $key => [$label, $desc])
                         <label class="tk-cat">
                             <input type="radio" name="category" value="{{ $key }}" class="sr-only" data-desc="{{ $desc }}" @checked($selected === $key) required>
                             <span class="block text-xs font-semibold">{{ $label }}</span>
-                            <span class="mt-0.5 block text-[10px] leading-snug text-[var(--text-muted)] line-clamp-2">{{ $desc }}</span>
+                            <span class="mt-0.5 block text-[10px] leading-snug text-muted line-clamp-2">{{ $desc }}</span>
                         </label>
                     @endforeach
                 </div>
-                <p class="mt-2 flex items-center gap-1.5 rounded border border-[var(--box-inner-border)] bg-[var(--box-inner-bg)] px-2 py-1.5 text-[10px]">
+                <p class="mt-2 flex items-center gap-1.5 rounded border border-line bg-surface px-2 py-1.5 text-[10px]">
                     <x-icon name="file-warning" class="w-3 h-3 shrink-0" /><span data-cat-desc>{{ \App\Models\Ticket::CATEGORY_INFO[$selected][1] }}</span>
                 </p>
-                @error('category')<p class="mt-1 text-[11px] font-medium text-[var(--color-danger)]">{{ $message }}</p>@enderror
+                <x-form.error name="category" />
             </fieldset>
 
-            <div>
-                <label for="character_name" class="rt-label">Vincular a Personagem @if ($characters->isNotEmpty())<span class="text-[var(--color-danger)]">*</span>@endif</label>
-                <select id="character_name" name="character_name" class="rt-input" @required($characters->isNotEmpty())>
-                    <option value="">Selecione um personagem...</option>
-                    @foreach ($characters as $name)<option value="{{ $name }}" @selected(old('character_name') === $name)>{{ $name }}</option>@endforeach
-                </select>
-                <p class="mt-1 text-[10px] text-[var(--text-muted)]">Vincular um personagem nos ajuda a atendê-lo mais rápido.</p>
-                @error('character_name')<p class="mt-1 text-[11px] font-medium text-[var(--color-danger)]">{{ $message }}</p>@enderror
-            </div>
+            <x-form-select name="character_name" label="Vincular a Personagem" :mark="$characters->isNotEmpty() ? 'required' : null"
+                :options="$characters->all()" placeholder="Selecione um personagem..." :required="$characters->isNotEmpty()"
+                hint="Vincular um personagem nos ajuda a atendê-lo mais rápido." />
+
+            <x-field name="subject" label="Título" mark="required" minlength="4" maxlength="78" placeholder="Breve descrição do seu problema" required data-count="#subject-count">
+                <x-slot:hint><span class="flex justify-between"><span>Mínimo 4 caracteres</span><span id="subject-count">0/78</span></span></x-slot:hint>
+            </x-field>
+
+            <x-textarea name="body" label="Mensagem" mark="required" rows="9" minlength="10" maxlength="5000" placeholder="Descreva o que aconteceu, quando (data e hora) e onde no jogo." required
+                hint="Mínimo 10 caracteres. Nunca informe sua senha à equipe." />
 
             <div>
-                <label for="subject" class="rt-label">Título <span class="text-[var(--color-danger)]">*</span></label>
-                <input id="subject" name="subject" value="{{ old('subject') }}" minlength="4" maxlength="78" class="rt-input" placeholder="Breve descrição do seu problema" required data-count="#subject-count">
-                <div class="mt-1 flex justify-between text-[10px] text-[var(--text-muted)]"><span>Mínimo 4 caracteres</span><span id="subject-count">0/78</span></div>
-                @error('subject')<p class="mt-1 text-[11px] font-medium text-[var(--color-danger)]">{{ $message }}</p>@enderror
-            </div>
-
-            <div>
-                <label for="body" class="rt-label">Mensagem <span class="text-[var(--color-danger)]">*</span></label>
-                <textarea id="body" name="body" rows="9" minlength="10" maxlength="5000" class="rt-input resize-y" placeholder="Descreva o que aconteceu, quando (data e hora) e onde no jogo." required>{{ old('body') }}</textarea>
-                <p class="mt-1 text-[10px] text-[var(--text-muted)]">Mínimo 10 caracteres. Nunca informe sua senha à equipe.</p>
-                @error('body')<p class="mt-1 text-[11px] font-medium text-[var(--color-danger)]">{{ $message }}</p>@enderror
-            </div>
-
-            <div>
-                <p class="rt-label">Anexos <span class="font-normal text-[var(--text-muted)]">(opcional)</span></p>
+                <x-form.label mark="optional">Anexos</x-form.label>
                 <div class="flex flex-wrap items-center gap-2">
                     <x-button as="label" variant="secondary" size="sm" icon="link">
                         Anexar Imagem
                         <input type="file" name="attachments[]" accept="image/jpeg,image/png,image/gif,image/webp" multiple class="sr-only" data-attach>
                     </x-button>
-                    <span class="text-[10px] text-[var(--text-muted)]" data-attach-count>0/3 arquivos</span>
+                    <span class="text-[10px] text-muted" data-attach-count>0/3 arquivos</span>
                 </div>
                 <div class="mt-2 flex flex-wrap gap-2" data-attach-preview></div>
-                <p class="mt-1 text-[10px] text-[var(--text-muted)]">Você pode anexar até 3 imagens (JPEG, PNG, GIF, WebP). Máximo 2MB cada.</p>
-                @error('attachments')<p class="mt-1 text-[11px] font-medium text-[var(--color-danger)]">{{ $message }}</p>@enderror
-                @error('attachments.*')<p class="mt-1 text-[11px] font-medium text-[var(--color-danger)]">{{ $message }}</p>@enderror
+                <p class="mt-1 text-[10px] text-muted">Você pode anexar até 3 imagens (JPEG, PNG, GIF, WebP). Máximo 2MB cada.</p>
+                <x-form.error name="attachments" />
+                <x-form.error name="attachments.*" />
             </div>
 
-            <div class="flex items-center justify-end gap-3 border-t border-[var(--box-inner-border)] pt-3">
+            <div class="flex items-center justify-end gap-3 border-t border-line pt-3">
                 <a href="{{ route('support') }}" class="text-xs hover:underline">Cancelar</a>
                 <x-button icon="arrow-right">Enviar Ticket</x-button>
             </div>

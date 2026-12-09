@@ -2,14 +2,14 @@
 
 namespace App\Models;
 
+use Database\Factories\NewsFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
 
 class News extends Model
 {
-    /** @use HasFactory<\Database\Factories\NewsFactory> */
+    /** @use HasFactory<NewsFactory> */
     use HasFactory;
 
     public const CATEGORIES = ['updates' => 'Updates', 'events' => 'Events', 'community' => 'Community', 'guides' => 'Guides'];

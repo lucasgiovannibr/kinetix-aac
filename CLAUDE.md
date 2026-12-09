@@ -10,29 +10,30 @@ Site do servidor (Laravel 13 + Blade + Tailwind v4 + JS puro, sem React). Leia `
 - Caixas internas: `<x-card>` (`as`, `title`, `compact`); número com legenda: `<x-stat label="...">`.
 - Selos/etiquetas (status, tipo, conquista): `<x-badge variant="neutral|success|danger|warning|info|gold|purple">` (`soft`, `pill`, `icon`); tipo de PvP: `<x-world.pvp-badge :type>`. Proibido `<span class="rounded bg-... text-[10px]">` montado à mão.
 - Tabelas: `<x-table>` (lista com cabeçalho) ou `<x-table variant="info">` (pares rótulo → valor); `scroll` para tabelas largas. Proibido `<table class="...">` com estilo próprio.
-- Formulários: `<x-field>` para input com label/erro; `<x-select>` para filtros; paginação numerada: `<x-pagination :paginator="$x" label="..." />`.
+- Formulários (rótulo + campo + erro): `<x-field>` (input), `<x-textarea>`, `<x-form-select>` (`options` ou `<option>` no slot), `<x-checkbox>` (texto no slot, `hint`, `unchecked`); todos aceitam `label`, `icon`, `hint` (prop ou `<x-slot:hint>`), `mark="required|optional"`. Sem `label`, só o campo (rótulo numa célula de tabela). Código 2FA/Recovery Key: `<x-code-input>`. Grupos especiais (rádios, anexos): `<x-form.label>` + `<x-form.error name>`. Proibido `@error(...)<p class="...">` montado à mão.
+- Filtros de lista: `<x-input>` e `<x-select>` (compactos, sem rótulo). Paginação numerada: `<x-pagination :paginator="$x" label="..." />`.
 - Painel de página: `<x-panel title icon>`.
 - Ícones: só `<x-icon name="...">` com nomes do Lucide (https://lucide.dev/icons). Nunca cole `<svg>` nas views. Logo de marca que o Lucide não tem: salve o .svg em `resources/svg/brands/` e adicione o nome na lista `$brands` de `components/icon.blade.php`.
-- Se um mesmo trecho de markup aparece 2+ vezes, vire componente (anônimo em `components/`, ou em subpasta, ex.: `components/account/…` → `<x-account.…>`).
+- Se um mesmo trecho de markup aparece 2+ vezes, vire componente (anônimo em `components/`, ou em subpasta, ex.: `components/account/…` → `<x-account.…>`). Nada de partial `_algo.blade.php` com `@include`: componentes de domínio ficam em `components/<área>/` (`<x-news.article>`, `<x-shop.steps>`, `<x-guild-war.card>`…).
 - Todo componente novo: `@props([...])` na primeira linha SEM comentários dentro (o compilador do Blade quebra), bloco `{{-- --}}` com props e exemplos, `$attributes->merge()/->class()` no elemento raiz, e um exemplo em `resources/views/dev/ui.blade.php` (catálogo em `/dev/ui`, só local).
 
 ## 2. CSS
-- Cores só por tokens (`var(--...)` definidos em `:root` de `resources/css/app.css`). Não crie hex solto novo.
+- Cores só por tokens. As cores do tema ficam no `@theme static` de `resources/css/app.css` e viram utilitários do Tailwind: use `text-muted`, `border-line`, `bg-surface`, `bg-parchment`, `text-link`, `text-success`, `text-danger`, `text-coin`… nas views (nunca `text-[var(--...)]` nem `[#hex]`). No CSS, `var(--color-...)`. Cor nova = token novo no `@theme`; não crie hex solto.
 - Estilos de componente vão em `resources/css/components.css`, dentro de `@layer components`, com prefixo `rt-`. Assim utilities do Tailwind no `class` sempre vencem: não use `!` (important).
 - Classe de página (`tk-`, `chr-`, `bz-`…) só para o que é realmente único daquela página. Tabela, card, badge e aviso novos usam o componente/estilo `rt-` existente.
 - Depois de mudar CSS ou classes Tailwind: `npm run build`.
 
 ## 3. Blade / PHP
 - Views sem lógica de negócio: consultas e cálculos ficam no controller ou em `app/Support`. Nada de `\App\Http\Controllers\...` dentro de view; passe os dados prontos.
-- Sem `onclick`/`onsubmit` novos inline: use `data-*` + `resources/js/app.js`.
+- Sem `onclick`/`onsubmit` inline: use `data-*` + `resources/js/app.js`. Já existem: `data-confirm="Pergunta?"` (em `<form>` ou botão), `data-copy="#alvo"`, `data-href` (linha clicável), `data-toggle-target`.
 - Rotas: nomes em todas (`->name()`), `route('nome')` nas views (nunca URL fixa como `/shop`), controllers importados com `use`.
 - Validação em Form Request quando passar de 3 regras; autorização em Policy/Gate.
-- Textos fixos em português do Brasil; se o idioma for ativado, use `__()`.
+- Textos fixos em português do Brasil. Mensagens de validação vêm de `lang/pt_BR/validation.php`; nome de campo novo em formulário → adicione em `attributes` lá (ex.: `'subject' => 'título'`).
 - Arquivos em UTF-8 com LF (ver `.editorconfig`).
 
 ## 4. Antes de entregar
 - `php artisan test --compact` precisa passar (feature tests cobrem as páginas).
-- `vendor/bin/pint --dirty` para formatar PHP.
+- `vendor/bin/pint --dirty` para formatar PHP (o CI roda `pint --test` no projeto todo e falha se algo estiver fora do padrão).
 - Mudou interface? Abra a página no navegador e confira (incluindo largura de celular).
 
 <laravel-boost-guidelines>

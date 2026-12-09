@@ -43,7 +43,7 @@
                 <tbody>@foreach ($rates as $label => $v)<tr><td>{{ $label }}</td><td class="text-right font-semibold">{{ $mult($v) }}</td></tr>@endforeach</tbody>
             </x-table>
         @else
-            <p class="text-xs text-[var(--text-muted)]">Rates não disponíveis.</p>
+            <p class="text-xs text-muted">Rates não disponíveis.</p>
         @endif
     </x-panel>
 

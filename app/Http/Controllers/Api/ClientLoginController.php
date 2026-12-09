@@ -9,7 +9,9 @@ use App\Models\Canary\BoostedCreature;
 use App\Models\Canary\Player;
 use App\Models\Canary\PlayerOnline;
 use App\Models\CharacterOption;
+use App\Models\TempPassword;
 use App\Support\CanaryWorld;
+use App\Support\TwoFactor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -77,7 +79,7 @@ class ClientLoginController extends Controller
         // Senha temporária gerada no site (Gerenciar Conta > Senha Temporária). Só com authType "session":
         // no modo "password" o servidor de jogo confere a senha da conta e recusaria a temporária.
         if ($account && ! $valid && config('ot.client.auth_type') === 'session') {
-            $valid = \App\Models\TempPassword::check($account->id, $password);
+            $valid = TempPassword::check($account->id, $password);
         }
 
         if (! $account || ! $valid) {
@@ -86,18 +88,18 @@ class ClientLoginController extends Controller
 
         // 2FA: sem token, o client recebe o código 6 e abre o campo do autenticador. No 2FA por e-mail,
         // é nesse momento que o código é enviado (no máximo um envio por minuto).
-        if ($method = \App\Support\TwoFactor::method($account->id)) {
+        if ($method = TwoFactor::method($account->id)) {
             $token = trim((string) $request->input('token', ''));
             if ($token === '') {
                 if ($method === 'email') {
-                    \App\Support\TwoFactor::sendEmailCode($account, 'login');
+                    TwoFactor::sendEmailCode($account, 'login');
                 }
 
                 return $this->error(6, $method === 'email'
                     ? 'Two-factor token required for authentication. A code was sent to your email.'
                     : 'Two-factor token required for authentication.');
             }
-            if (! \App\Support\TwoFactor::check($account, $token)) {
+            if (! TwoFactor::check($account, $token)) {
                 return $this->error(6, 'Two-factor token is not correct.');
             }
         }

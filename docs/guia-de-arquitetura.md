@@ -46,6 +46,9 @@ As regras curtas (o "o quê") estão no `CLAUDE.md` / `AGENTS.md`; este document
 | `<x-pagination>` | `@include('partials.pager')` | `<x-pagination :paginator="$guilds" label="guildas" />` |
 | `<x-icon>` (reescrito) | 50 desenhos SVG colados à mão + 4 `<svg>` soltos nas views | Lucide via Blade Icons: 2.400+ ícones por nome, logos em `resources/svg/brands` |
 | `<x-badge>` | 5 estilos de selo (`tk-status`, `wd-pvp`, `lg-badge`, `bd-chip`, `sh-bonus`) + 2 montados com Tailwind solto | `<x-badge variant="success">` · `soft` · `pill` · `<x-world.pvp-badge>` |
+| `<x-textarea>`, `<x-form-select>`, `<x-checkbox>`, `<x-form.label>`, `<x-form.error>` | 23 blocos `label` + campo + `@error(...)<p class=...>` montados à mão | `<x-textarea name="body" label="Mensagem" mark="required" hint="..." />` |
+| `<x-input>`, `<x-code-input>` | `<input class="rt-control">` nos filtros; `tf-box !w-40` repetido no 2FA | `<x-input name="search" :value="$s" />` · `<x-code-input autofocus />` |
+| Componentes de domínio | 7 partials `_*.blade.php` com `@include` | `<x-news.article>`, `<x-shop.steps :step="2">`, `<x-guild-war.card>`, `<x-ticket.status>`… |
 | `<x-table>` | 8 estilos de tabela (`rt-table`, `chr-table`, `chr-list`, `si-table`, `dl-table`, `vp-table`, `mng-info` e tabelas com Tailwind solto): 42 tabelas | `<x-table scroll>` (lista) · `<x-table variant="info">` (rótulo → valor) |
 
 Componentes antigos ajustados: `x-status` agora usa `x-alert`; `x-field` usa as classes `rt-hint` / `rt-error`.
@@ -116,9 +119,12 @@ Regra de ouro: **página não define cor nem desenho de controle**; só layout (
 | 🔴 Agora | Colocar o projeto no Git | 10 min |
 | 🔴 Agora | Instalar o Laravel Boost | 5 min |
 | 🔴 Antes de publicar | Trocar logo, fundo e nome visuais do RubinOT pela marca própria | variável |
-| 🟠 Próximo | Usar `x-field` em todos os formulários + criar `<x-textarea>`, `<x-checkbox>`, `<x-form-select>` (select grande com label/erro) | médio |
-| 🟡 Depois | Mover as 95 cores hex para tokens em `@theme` | médio |
-| 🟡 Depois | Transformar os parciais `_card`, `_article`, `_steps` em componentes de domínio | pequeno |
-| 🟡 Depois | Tirar `onclick`/`onsubmit` inline para `data-*` + `app.js` | pequeno |
-| 🟡 Depois | Rotas com `use` + `Route::controller()`; trocar `href="/vip"` por `route('vip')` | pequeno |
-| ⚪ Contínuo | CI com Pint + testes + build | pequeno |
+| ✅ Feito | `x-field` em todos os formulários + `<x-textarea>`, `<x-checkbox>`, `<x-form-select>`, `<x-input>`, `<x-code-input>` | — |
+| ✅ Feito | Cores do tema no `@theme static` (utilitários `text-muted`, `border-line`…); 0 hex e 0 `[var(--…)]` de cor nas views; 0 `!` | — |
+| ✅ Feito | Partials `_*.blade.php` viraram componentes de domínio | — |
+| ✅ Feito | `onclick`/`onsubmit` inline → `data-confirm`, `data-copy`, `data-href` + `app.js` | — |
+| ✅ Feito | Controllers importados com `use`, todas as 117 rotas com nome, views só com `route()` | — |
+| ✅ Feito | CI no GitHub Actions: Pint + build + testes + `composer audit` | — |
+| ✅ Feito | Mensagens de validação em português (`lang/pt_BR`) | — |
+| 🟡 Depois | Hex restantes em classes de página do `app.css` (cores decorativas únicas) e no `rubinot.css` portado | médio |
+| 🟡 Depois | Classes `\App\Support\...` chamadas direto nas views (ex.: `Shop::money`) → helpers/dados prontos do controller | pequeno |

@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Canary\Account;
 use App\Models\Ticket;
 use App\Models\TicketAttachment;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 /** Tickets de suporte do jogador. A equipe responde pelo banco (ticket_messages com from_staff = 1). */
@@ -29,7 +29,7 @@ class TicketController extends Controller
             ->orderBy('id', $dir)
             ->paginate(10)->withQueryString();
 
-        return view('account.tickets.index', compact('tickets', 'status', 'category', 'sort', 'dir'));
+        return view('account.tickets.index', compact('tickets', 'status', 'category', 'sort', 'dir') + ['sorts' => self::SORTS]);
     }
 
     public function create(Request $request)

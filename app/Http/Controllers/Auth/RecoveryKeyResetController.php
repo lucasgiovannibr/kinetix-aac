@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Canary\Account;
 use App\Support\RecoveryKey;
+use App\Support\TwoFactor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -29,7 +30,7 @@ class RecoveryKeyResetController extends Controller
         $account->save();
         DB::table('account_recovery_keys')->where('account_id', $account->id)->update(['used_at' => now(), 'reveal' => null, 'updated_at' => now()]);
         // A Recovery Key também remove o 2FA: é o caminho de quem perdeu o celular ou o acesso ao e-mail.
-        \App\Support\TwoFactor::disable($account->id);
+        TwoFactor::disable($account->id);
         if (Schema::hasTable('sessions')) {
             DB::table('sessions')->where('user_id', $account->id)->delete();
         }

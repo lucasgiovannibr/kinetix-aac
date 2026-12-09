@@ -7,8 +7,8 @@
 
     <x-panel title="Revisar Compra" icon="coins">
         <x-slot:actions><x-button size="sm" :href="$item['type'] === 'subscription' ? route('shop.subscriptions') : route('shop')">Voltar</x-button></x-slot:actions>
-        @include('shop._notconfigured')
-        @include('shop._steps', ['step' => 2])
+        <x-shop.not-configured :configured="$configured" />
+        <x-shop.steps :step="2" />
 
         <x-table variant="info" class="mb-3">
             <tbody>
@@ -29,11 +29,9 @@
 
         <form method="POST" action="{{ route('shop.checkout', $item['id']) }}" class="space-y-3">
             @csrf
-            <label class="flex items-start gap-2 text-xs">
-                <input type="checkbox" name="terms" value="1" class="mt-0.5" required>
-                <span>Li e aceito o <a href="{{ route('legal.show', 'agreement') }}" class="rt-link" target="_blank">Contrato de Serviço</a> e o <a href="{{ route('legal.show', 'extended-agreement') }}" class="rt-link" target="_blank">Contrato Estendido</a>.</span>
-            </label>
-            @error('terms')<p class="text-[11px] font-medium text-[var(--color-danger)]">{{ $message }}</p>@enderror
+            <x-checkbox name="terms" required>
+                Li e aceito o <a href="{{ route('legal.show', 'agreement') }}" class="rt-link" target="_blank">Contrato de Serviço</a> e o <a href="{{ route('legal.show', 'extended-agreement') }}" class="rt-link" target="_blank">Contrato Estendido</a>.
+            </x-checkbox>
             <div class="flex justify-end">
                 <x-button variant="success" icon="arrow-right" :disabled="! $configured">Ir para o pagamento</x-button>
             </div>

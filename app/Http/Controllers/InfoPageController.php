@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Support\CanaryWorld;
+use App\Support\Loyalty;
 use App\Support\ServerInfo;
+use Illuminate\Http\Request;
 
 /** Páginas informativas da Biblioteca: Info do Servidor, VIP, Guia e Download. */
 class InfoPageController extends Controller
@@ -53,14 +55,14 @@ class InfoPageController extends Controller
         ]);
     }
 
-    public function vip(\Illuminate\Http\Request $request)
+    public function vip(Request $request)
     {
-        $rules = \App\Support\Loyalty::rules();
+        $rules = Loyalty::rules();
         $account = $request->user();
 
         return view('pages.vip', [
             'rules' => $rules,
-            'mine' => $account ? \App\Support\Loyalty::status(\App\Support\Loyalty::points($account, $rules), $rules) : null,
+            'mine' => $account ? Loyalty::status(Loyalty::points($account, $rules), $rules) : null,
         ]);
     }
 

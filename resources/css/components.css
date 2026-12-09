@@ -17,6 +17,8 @@
     --btn-danger-hover-from: #ab5a5a; --btn-danger-hover-via: #9b4a4a; --btn-danger-hover-to: #8b3a3a;
     --btn-danger-hover-text: #fff; --btn-danger-hover-border: #c77;
 
+    --input-code-bg: #d6c6a6; --input-code-focus-bg: #ddcfb2; --input-code-placeholder: #8a7b62;
+
     --badge-neutral: #7a6a5a;
     --badge-purple: #6b2fa0;
 }
@@ -101,7 +103,7 @@
     .rt-badge-soft { color: color-mix(in oklab, var(--badge-c) 70%, black); background: color-mix(in oklab, var(--badge-c) 18%, transparent); }
     .rt-badge-pill { padding-inline: .5rem; border-radius: 9999px; }
 
-    /* ---------- Formulários: <x-field>, <x-select>, <x-checkbox> ---------- */
+    /* ---------- Formulários: <x-field>, <x-textarea>, <x-form-select>, <x-checkbox>, <x-input>, <x-select> ---------- */
     .rt-label { display: block; margin-bottom: .25rem; font-size: 12px; font-weight: 500; color: var(--foreground); }
     .rt-input {
         width: 100%; padding: .5rem .75rem; font-size: 12px; color: var(--foreground);
@@ -110,6 +112,7 @@
     .rt-input::placeholder { color: color-mix(in oklab, var(--text-muted) 70%, transparent); }
     .rt-input:focus { outline: none; border-color: transparent; box-shadow: 0 0 0 2px var(--color-primary); }
     .rt-input-error { border-color: var(--color-danger); }
+    .rt-input:disabled { cursor: not-allowed; color: var(--text-muted); background: color-mix(in oklab, var(--box-inner-bg) 70%, black 6%); }
     .rt-hint { margin-top: .25rem; font-size: 10px; color: var(--text-muted); }
     .rt-error { margin-top: .25rem; font-size: 11px; font-weight: 500; color: var(--color-danger); }
 
@@ -122,6 +125,11 @@
     .rt-control:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 50%, transparent); }
     .rt-control:disabled { cursor: default; opacity: .8; }
 
+    /* <x-code-input>: caixa de código (2FA, Recovery Key) */
+    .rt-code { width: 5.25rem; height: 2.6rem; text-align: center; font-family: ui-monospace, monospace; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--foreground); background: var(--input-code-bg); border: 1px solid var(--box-inner-border); border-radius: .25rem; }
+    .rt-code:focus { outline: none; border: 2px solid var(--color-primary-dark); background: var(--input-code-focus-bg); }
+    .rt-code::placeholder { color: var(--input-code-placeholder); }
+    .rt-code-digits { width: 10rem; letter-spacing: .3em; }
     .rt-check { width: 1rem; height: 1rem; margin-top: .125rem; accent-color: var(--btn-primary-via); }
     .rt-link { color: var(--text-link); transition: color .15s; }
     .rt-link:hover { color: var(--text-link-hover); text-decoration: underline; }

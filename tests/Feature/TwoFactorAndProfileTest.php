@@ -8,6 +8,8 @@ use App\Support\Shop;
 use App\Support\Totp;
 use App\Support\TwoFactor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -69,7 +71,7 @@ class TwoFactorAndProfileTest extends TestCase
         $this->postJson('/api/login', ['type' => 'login', 'email' => 'seguro', 'password' => 'segredo123', 'token' => Totp::code($secret, intdiv(time(), 30) + 1)])->assertJsonStructure(['session']);
 
         // Recovery Key remove o 2FA.
-        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+        $this->withoutMiddleware(ThrottleRequests::class);
         $this->post('/recover/key', ['account' => 'seguro', 'recovery_key' => $key, 'password' => 'novasenha1', 'password_confirmation' => 'novasenha1'])->assertRedirect('/login');
         $this->assertNull(TwoFactor::method($acc->id));
     }
@@ -83,12 +85,12 @@ class TwoFactorAndProfileTest extends TestCase
         $this->get('/account/manage')->assertSee('Ativar 2FA por E-mail')->assertSee('Solicitar');
         $this->post('/account/2fa/email/request');
         $this->get('/account/manage')->assertSee('Digite o código de 6 dígitos');
-        \Illuminate\Support\Facades\Cache::put("2fa:enable:{$acc->id}", ['hash' => hash('sha256', '123456'), 'tries' => 0], 600);
+        Cache::put("2fa:enable:{$acc->id}", ['hash' => hash('sha256', '123456'), 'tries' => 0], 600);
         $this->post('/account/2fa/email/confirm', ['code' => '654321'])->assertSessionHasErrors('twofa');
         $this->post('/account/2fa/email/confirm', ['code' => '123456']);
         $this->assertSame('email', TwoFactor::method($acc->id));
 
-        \Illuminate\Support\Facades\Cache::put("2fa:login:{$acc->id}", ['hash' => hash('sha256', '222222'), 'tries' => 0], 600);
+        Cache::put("2fa:login:{$acc->id}", ['hash' => hash('sha256', '222222'), 'tries' => 0], 600);
         $this->post('/account/2fa/disable', ['password' => 'errada', 'code' => '222222'])->assertSessionHasErrors('twofa');
         $this->post('/account/2fa/disable', ['password' => 'segredo123', 'code' => '222222']);
         $this->assertNull(TwoFactor::method($acc->id));
