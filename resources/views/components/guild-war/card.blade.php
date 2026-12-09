@@ -22,7 +22,7 @@
     <p>Mundo: {{ config('ot.client.world_name') ?: '—' }}</p>
     <p>
         Começou em {{ $w->start->translatedFormat('d \d\e M. \d\e Y') }}
-        @if ($w->end) · Termina em {{ $w->end->translatedFormat('d \d\e M. \d\e Y') }}
+        @if ($w->end) · {{ (int) $w->status === 4 ? 'Terminou' : 'Termina' }} em {{ $w->end->translatedFormat('d \d\e M. \d\e Y') }}
         @elseif ($w->duration_days) · Duração: {{ $w->duration_days }} {{ $w->duration_days == 1 ? 'dia' : 'dias' }}
         @endif
     </p>
@@ -31,7 +31,7 @@
     @if ((int) $w->status === 4)
         <p class="inline-flex items-center gap-1 text-xs text-ink">
             @if ($w->winner)
-                <x-icon name="trophy" class="w-3.5 h-3.5 text-coin" />A guilda <strong>{{ $w->winner }}</strong> venceu!
+                <x-icon name="trophy" class="w-3.5 h-3.5 text-coin" />A guilda <strong>{{ $w->winner }}</strong> venceu{{ $w->surrendered ? ' por rendição de '.$w->surrendered : '' }}!
             @else
                 <strong>Empate.</strong>
             @endif

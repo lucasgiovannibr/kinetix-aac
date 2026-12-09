@@ -228,6 +228,9 @@ body {
     background: linear-gradient(145deg, var(--color-secondary-light), var(--color-secondary-dark)); border: 2px solid var(--color-goldenrod); box-shadow: inset 0 1px 0 #ffffff33;
 }
 .gd-logo-lg { width: 64px; height: 64px; font-size: 30px; }
+.gd-logo-img { object-fit: contain; background: none; border-color: transparent; box-shadow: none; }
+/* "Ocultar offline" da lista de membros: só CSS, pelo checkbox dentro do mesmo painel */
+.gd-members:has(.gd-hide-offline:checked) .gd-offline { display: none; }
 .gw-log { overflow: hidden; border: 1px solid var(--box-inner-border); border-radius: .25rem; background: var(--color-parchment); }
 .gw-log-head { display: flex; align-items: center; gap: .5rem; padding: .6rem .75rem; font-size: 12px; font-weight: 700; color: var(--btn-primary-text); background: linear-gradient(to bottom, var(--btn-primary-from), var(--btn-primary-via), var(--btn-primary-to)); }
 .gw-card { margin-bottom: .5rem; padding: .6rem .75rem; background: var(--box-inner-bg); border: 1px solid var(--box-inner-border); border-radius: .25rem; box-shadow: var(--box-inner-shadow); }

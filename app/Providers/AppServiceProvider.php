@@ -5,7 +5,9 @@ namespace App\Providers;
 use App\Models\Canary\BoostedBoss;
 use App\Models\Canary\BoostedCreature;
 use App\Models\Canary\PlayerOnline;
+use App\Policies\GuildPolicy;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
@@ -24,6 +26,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        foreach (GuildPolicy::ABILITIES as $ability => $method) {
+            Gate::define($ability, [GuildPolicy::class, $method]);
+        }
+
         // Dados do servidor para o layout (barra superior e widgets laterais).
         // Cache curto e tolerante a falha: se o banco do jogo estiver fora, o site continua no ar.
         View::composer('layouts.app', function ($view) {

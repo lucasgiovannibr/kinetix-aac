@@ -152,4 +152,10 @@
             </div>
         </x-bazaar.tabs>
     </x-panel>
+    <x-panel title="Guerras (x-guild-war.*)" icon="swords">
+        <x-guild-war.invite :war="(object) ['frags_limit' => 100, 'duration_days' => 30, 'start' => now()->subHours(5)->locale('pt_BR'), 'expires' => now()->addHours(67)->locale('pt_BR')]" opponent="Demo Guild">
+            <x-button variant="success" size="sm" icon="check">Aceitar</x-button>
+            <x-button variant="danger" size="sm" icon="x">Recusar</x-button>
+        </x-guild-war.invite>
+    </x-panel>
 @endsection

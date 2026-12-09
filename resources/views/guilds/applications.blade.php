@@ -11,7 +11,18 @@
     @error('application')<x-alert type="error" class="mb-3">{{ $message }}</x-alert>@enderror
 
     <x-panel :title="'Candidaturas — '.$guild->name" icon="user-plus">
-        <x-back-link :href="route('guilds.show', $guild->name)" class="mb-3">Voltar para a Guilda</x-back-link>
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <x-back-link :href="route('guilds.show', $guild->name)">Voltar para a Guilda</x-back-link>
+            <div class="flex flex-wrap items-center gap-2">
+                <x-badge :variant="$open ? 'success' : 'neutral'" soft :icon="$open ? 'check' : 'lock'">{{ $open ? 'Aceitando candidaturas' : 'Candidaturas fechadas' }}</x-badge>
+                @if ($canManage)
+                    <form method="POST" action="{{ route('guilds.applications.toggle', $guild->name) }}" data-confirm="{{ $open ? 'Fechar a guilda para candidaturas novas?' : 'Voltar a aceitar candidaturas?' }}">
+                        @csrf
+                        <x-button variant="secondary" size="sm" :icon="$open ? 'lock' : 'lock-open'">{{ $open ? 'Fechar' : 'Abrir' }}</x-button>
+                    </form>
+                @endif
+            </div>
+        </div>
 
         @if ($canManage)
             <p class="mb-2 text-xs font-semibold">Candidaturas pendentes</p>
@@ -37,8 +48,18 @@
             <p class="mt-2 text-[10px] text-muted">Só dá para aceitar personagens que estão fora do jogo.</p>
         @else
             <p class="mb-2 text-xs font-semibold">Candidatar-se a {{ $guild->name }}</p>
-            @if ($characters->isEmpty())
-                <p class="text-xs text-muted">Você não tem personagens sem guilda para se candidatar.</p>
+            @if (! $open)
+                <x-alert type="info">{{ $guild->name }} não está aceitando candidaturas agora. Tente mais tarde ou fale com a liderança.</x-alert>
+            @elseif ($characters->isEmpty())
+                <x-alert type="warning">
+                    <p class="font-semibold">Você não tem personagens que possam se candidatar.</p>
+                    <p class="mt-1">Para se candidatar, o personagem precisa:</p>
+                    <ul class="mt-1 list-disc pl-5">
+                        <li>ser desta conta e não estar em nenhuma guilda;</li>
+                        <li>não ter outra candidatura pendente (uma por vez, em qualquer guilda);</li>
+                        <li>não estar agendado para exclusão.</li>
+                    </ul>
+                </x-alert>
             @else
                 <form method="POST" action="{{ route('guilds.apply', $guild->name) }}" class="space-y-3">
                     @csrf
@@ -59,7 +80,7 @@
                 <tbody>
                     @foreach ($mine as $app)
                         <tr>
-                            <td>{{ \App\Support\Guilds::db()->table('players')->where('id', $app->player_id)->value('name') ?? '—' }}</td>
+                            <td>{{ $players[$app->player_id]->name ?? '—' }}</td>
                             <td>{{ $app->created_at->format('d/m/Y H:i') }}</td>
                             <td>{{ $statusLabel[$app->status] ?? $app->status }}@if ($app->decided_by) <span class="text-muted">por {{ $app->decided_by }}</span>@endif</td>
                             <td class="text-right">

@@ -160,6 +160,18 @@ return [
     'custom' => [],
 
     'attributes' => [
+        'nick' => 'título',
+        'motd' => 'mensagem do dia',
+        'description' => 'descrição',
+        'logo' => 'logo',
+        'enemy' => 'guilda inimiga',
+        'frags' => 'limite de frags',
+        'days' => 'duração',
+        'rank' => 'rank',
+        'names' => 'nomes dos ranks',
+        'names.*' => 'nome do rank',
+        'rank_name' => 'nome do rank',
+        'rank_level' => 'nível do rank',
         'displayed_achievements' => 'conquistas exibidas',
         'account' => 'conta',
         'amount' => 'lance',
