@@ -25,7 +25,7 @@
                     </td>
                 </tr>
                 <tr><th><x-coin class="mr-1.5" />Coins</th>
-                    <td>{{ number_format($account->coins + $account->coins_transferable, 0, ',', '.') }} <span class="text-[10px] text-muted">(Incluindo: {{ number_format($account->coins_transferable, 0, ',', '.') }} transferíveis)</span></td>
+                    <td>{{ number_format($account->totalCoins(), 0, ',', '.') }} <span class="text-[10px] text-muted">(Incluindo: {{ number_format($account->coins_transferable, 0, ',', '.') }} transferíveis)</span></td>
                 </tr>
                 <tr><th><x-icon name="award" class="w-3 h-3" />Tournament Coins</th><td>{{ number_format($account->tournament_coins, 0, ',', '.') }}</td></tr>
                 <tr><th><x-icon name="sparkles" class="w-3 h-3" />Pontos de Lealdade</th><td>{{ number_format($loyalty, 0, ',', '.') }} <a href="{{ route('vip') }}" class="rt-link text-[10px]">(ver títulos)</a></td></tr>

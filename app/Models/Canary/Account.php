@@ -52,4 +52,10 @@ class Account extends Authenticatable
     {
         return (int) $this->premdays;
     }
+
+    /** Saldo total de Coins: não transferíveis (coins) + transferíveis (coins_transferable). */
+    public function totalCoins(): int
+    {
+        return (int) $this->coins + (int) $this->coins_transferable;
+    }
 }

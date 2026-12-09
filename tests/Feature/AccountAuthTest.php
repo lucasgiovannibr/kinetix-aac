@@ -178,6 +178,17 @@ class AccountAuthTest extends TestCase
             ->assertSee('/account/manage');
     }
 
+    public function test_account_page_shows_total_coins_including_transferable(): void
+    {
+        $account = $this->makeAccount();
+        DB::connection('canary')->table('accounts')->where('id', $account->id)
+            ->update(['coins' => 1200, 'coins_transferable' => 350]);
+
+        $this->actingAs($account->fresh())->get('/account')
+            ->assertOk()
+            ->assertSee('Coins: <strong>1.550</strong>', false);
+    }
+
     public function test_manage_page_shows_account_data_and_punishments(): void
     {
         $this->get('/account/manage')->assertRedirect('/login');
