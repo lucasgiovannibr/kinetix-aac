@@ -10,7 +10,7 @@
     <x-panel :title="$guild->name" icon="shield">
         <div class="mb-3 flex flex-wrap gap-2">
             <x-back-link :href="route('guilds')">Voltar para Guildas</x-back-link>
-            <x-button variant="secondary" size="sm" icon="swords" :href="route('guild-wars', ['guild' => $guild->id])">Guerras{{ $activeWars ? " ({$activeWars})" : '' }}</x-button>
+            <x-button variant="secondary" size="sm" icon="swords" :href="route('guilds.wars', $guild->name)">Guerras{{ $activeWars ? " ({$activeWars})" : '' }}</x-button>
             @auth<x-button variant="secondary" size="sm" icon="user-plus" :href="route('guilds.applications', $guild->name)">Candidaturas</x-button>@endauth
             @if ($canManage)<x-button size="sm" icon="settings" :href="route('guilds.manage', $guild->name)">Gerenciar</x-button>@endif
         </div>

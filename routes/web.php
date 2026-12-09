@@ -22,6 +22,7 @@ use App\Http\Controllers\GuildInviteController;
 use App\Http\Controllers\GuildMemberController;
 use App\Http\Controllers\GuildProfileController;
 use App\Http\Controllers\GuildRankController;
+use App\Http\Controllers\GuildWarActionController;
 use App\Http\Controllers\GuildWarController;
 use App\Http\Controllers\HighscoreController;
 use App\Http\Controllers\HintsController;
@@ -78,6 +79,14 @@ Route::middleware('auth')->group(function () {
 });
 Route::get('/guilds/{name}', [GuildController::class, 'show'])->name('guilds.show');
 Route::get('/guilds/{name}/logo', [GuildProfileController::class, 'showLogo'])->name('guilds.logo');
+Route::get('/guilds/{name}/wars', [GuildWarActionController::class, 'index'])->name('guilds.wars');
+Route::middleware('auth')->group(function () {
+    Route::post('/guilds/{name}/wars', [GuildWarActionController::class, 'store'])->middleware('throttle:10,1')->name('guilds.wars.store');
+    Route::post('/guilds/{name}/wars/{war}/accept', [GuildWarActionController::class, 'accept'])->whereNumber('war')->name('guilds.wars.accept');
+    Route::post('/guilds/{name}/wars/{war}/decline', [GuildWarActionController::class, 'decline'])->whereNumber('war')->name('guilds.wars.decline');
+    Route::post('/guilds/{name}/wars/{war}/cancel', [GuildWarActionController::class, 'cancel'])->whereNumber('war')->name('guilds.wars.cancel');
+    Route::post('/guilds/{name}/wars/{war}/surrender', [GuildWarActionController::class, 'surrender'])->whereNumber('war')->middleware('throttle:6,1')->name('guilds.wars.surrender');
+});
 Route::get('/guild-wars', [GuildWarController::class, 'index'])->name('guild-wars');
 Route::get('/guild-wars/{war}', [GuildWarController::class, 'show'])->whereNumber('war')->name('guild-wars.show');
 Route::get('/killstats', [KillStatsController::class, 'index'])->name('killstats');

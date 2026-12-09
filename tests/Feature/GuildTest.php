@@ -10,6 +10,7 @@ use App\Models\GuildMemberJoin;
 use App\Models\GuildProfile;
 use App\Support\GuildLogo;
 use App\Support\Guilds;
+use App\Support\GuildWars;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -327,6 +328,52 @@ class GuildTest extends TestCase
         $doomed = $this->player($acc, 'Doomed Guy');
         CharacterDeletion::create(['player_id' => $doomed, 'account_id' => $acc->id, 'delete_at' => now()->addDays(30)]);
         $this->post('/guilds/Guild A/applications', ['player' => $doomed])->assertSessionHasErrors('player');
+    }
+
+    public function test_guild_war_declare_answer_and_surrender(): void
+    {
+        $accA = $this->account('leadera');
+        $guildA = Guilds::create('Guild A', $this->player($accA, 'Leader A'));
+        $viceAcc = $this->account('vicea');
+        $this->join($guildA, $this->player($viceAcc, 'Vice A'), 2);
+        $accB = $this->account('leaderb');
+        $guildB = Guilds::create('Guild B', $this->player($accB, 'Leader B'));
+        $wars = fn () => DB::connection('canary')->table('guild_wars');
+
+        // Só o líder declara; limites validados; não contra si mesma.
+        $this->actingAs($viceAcc)->post('/guilds/Guild A/wars', ['enemy' => 'Guild B', 'frags' => 100, 'days' => 30])->assertForbidden();
+        $this->actingAs($accA)->post('/guilds/Guild A/wars', ['enemy' => 'Guild B', 'frags' => 0, 'days' => 30])->assertSessionHasErrors('frags');
+        $this->post('/guilds/Guild A/wars', ['enemy' => 'Guild A', 'frags' => 100, 'days' => 30])->assertSessionHasErrors('enemy');
+        $this->post('/guilds/Guild A/wars', ['enemy' => 'Guild B', 'frags' => 100, 'days' => 30])->assertSessionHasNoErrors();
+        $this->post('/guilds/Guild A/wars', ['enemy' => 'Guild B', 'frags' => 100, 'days' => 30])->assertSessionHasErrors('enemy');
+        $war = $wars()->first();
+        $this->assertSame(GuildWars::INVITE, (int) $war->status);
+
+        // Quem declarou não aceita o próprio convite; o outro líder vê e aceita.
+        $this->post("/guilds/Guild A/wars/{$war->id}/accept")->assertNotFound();
+        $this->actingAs($accB)->get('/guilds/Guild B/wars')->assertOk()->assertSee('Convites recebidos')->assertSee('Guild A');
+        $this->post("/guilds/Guild B/wars/{$war->id}/accept")->assertSessionHasNoErrors();
+        $war = $wars()->first();
+        $this->assertSame(GuildWars::ACTIVE, (int) $war->status);
+        $this->assertSame(30 * 86400, $war->ended - $war->started);
+
+        // Rendição pede a senha; o outro lado vence mesmo perdendo no placar.
+        DB::connection('canary')->table('guildwar_kills')->insert(['killer' => 'Leader B', 'target' => 'Leader A', 'killerguild' => $guildB, 'targetguild' => $guildA, 'warid' => $war->id, 'time' => time()]);
+        $this->post("/guilds/Guild B/wars/{$war->id}/surrender", ['password' => 'errada'])->assertSessionHasErrors('surrender');
+        $this->post("/guilds/Guild B/wars/{$war->id}/surrender", ['password' => 'segredo123'])->assertSessionHasNoErrors();
+        $this->assertSame(GuildWars::ENDED, (int) $wars()->first()->status);
+        $this->assertSame('Guild A', GuildWars::find($war->id)->winner);
+        $this->get("/guild-wars/{$war->id}")->assertOk()->assertSee('por rendição de Guild B');
+
+        // Convite expirado (72 h) não pode ser aceito; recusar e cancelar.
+        $old = $wars()->insertGetId(['guild1' => $guildA, 'guild2' => $guildB, 'name1' => 'Guild A', 'name2' => 'Guild B', 'status' => 0, 'started' => now()->subHours(73)->timestamp, 'ended' => 0, 'frags_limit' => 50, 'payment' => 0, 'duration_days' => 7]);
+        $this->post("/guilds/Guild B/wars/{$old}/accept")->assertSessionHasErrors('war');
+        $this->post("/guilds/Guild B/wars/{$old}/decline")->assertSessionHasNoErrors();
+        $this->assertSame(GuildWars::DECLINED, (int) $wars()->where('id', $old)->value('status'));
+        $this->actingAs($accA)->post('/guilds/Guild A/wars', ['enemy' => 'Guild B', 'frags' => 10, 'days' => 7])->assertSessionHasNoErrors();
+        $new = $wars()->where('status', 0)->value('id');
+        $this->post("/guilds/Guild A/wars/{$new}/cancel")->assertSessionHasNoErrors();
+        $this->assertSame(GuildWars::CANCELLED, (int) $wars()->where('id', $new)->value('status'));
     }
 
     public function test_create_guild_and_view_it(): void
