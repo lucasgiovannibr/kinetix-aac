@@ -6,6 +6,7 @@ use App\Models\Canary\PlayerOnline;
 use App\Models\CharacterDeletion;
 use App\Models\GuildApplication;
 use App\Models\GuildMemberJoin;
+use App\Models\GuildProfile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -115,6 +116,26 @@ class Guilds
     public static function ledBy(iterable $playerIds): ?string
     {
         return static::db()->table('guilds')->whereIn('ownerid', collect($playerIds)->all())->value('name');
+    }
+
+    /**
+     * Personagens da conta que podem se candidatar agora: sem guilda, sem exclusão agendada
+     * e sem outra candidatura pendente (cada personagem tem no máximo uma, em qualquer guilda).
+     */
+    public static function applicableCharacters(int $accountId): Collection
+    {
+        $characters = static::freeCharacters($accountId);
+        $blocked = GuildApplication::whereIn('player_id', $characters->pluck('id'))->where('status', 'pending')->pluck('player_id')
+            ->merge(CharacterDeletion::whereIn('player_id', $characters->pluck('id'))->pluck('player_id'))
+            ->map(fn ($id) => (int) $id)->all();
+
+        return $characters->reject(fn ($c) => in_array((int) $c->id, $blocked, true))->values();
+    }
+
+    /** A guilda aceita candidaturas novas? (padrão: sim, enquanto a liderança não fechar) */
+    public static function acceptsApplications(int $guildId): bool
+    {
+        return (bool) (GuildProfile::where('guild_id', $guildId)->value('applications_open') ?? true);
     }
 
     public static function isOnline(int $playerId): bool

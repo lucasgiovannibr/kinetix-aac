@@ -59,6 +59,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/guilds/{name}/applications', [GuildController::class, 'applications'])->name('guilds.applications');
     Route::post('/guilds/{name}/applications', [GuildController::class, 'apply'])->middleware('throttle:10,1')->name('guilds.apply');
     Route::post('/guilds/{name}/applications/{application}', [GuildController::class, 'decide'])->whereNumber('application')->name('guilds.applications.decide');
+    Route::post('/guilds/{name}/applications/toggle', [GuildController::class, 'toggleApplications'])->name('guilds.applications.toggle');
     Route::post('/guilds/{name}/applications/{application}/withdraw', [GuildController::class, 'withdraw'])->whereNumber('application')->name('guilds.applications.withdraw');
     Route::post('/guilds/{name}/invites', [GuildInviteController::class, 'store'])->middleware('throttle:20,1')->name('guilds.invites.store');
     Route::delete('/guilds/{name}/invites/{player}', [GuildInviteController::class, 'destroy'])->whereNumber('player')->name('guilds.invites.destroy');

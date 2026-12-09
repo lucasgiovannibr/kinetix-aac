@@ -296,6 +296,39 @@ class GuildTest extends TestCase
         $this->get('/guilds/Good Guild')->assertOk()->assertSee('Entrou em')->assertSee('01/12/2026')->assertSee('05/12/2026')->assertSee('Ocultar offline');
     }
 
+    public function test_applications_open_close_and_one_pending_per_character(): void
+    {
+        $leaderAcc = $this->account('leader');
+        $guildA = Guilds::create('Guild A', $this->player($leaderAcc, 'Leader A'));
+        Guilds::create('Guild B', $this->player($this->account('leaderb'), 'Leader B'));
+        $memberAcc = $this->account('member');
+        $this->join($guildA, $this->player($memberAcc, 'Member Guy'), 1);
+        $acc = $this->account('joiner');
+        $joiner = $this->player($acc, 'New Guy');
+
+        // Só a liderança fecha; fechada, ninguém novo se candidata.
+        $this->actingAs($memberAcc)->post('/guilds/Guild A/applications/toggle')->assertForbidden();
+        $this->actingAs($leaderAcc)->post('/guilds/Guild A/applications/toggle')->assertSessionHasNoErrors();
+        $this->assertFalse(Guilds::acceptsApplications($guildA));
+        $this->actingAs($acc)->get('/guilds/Guild A/applications')->assertOk()->assertSee('Candidaturas fechadas')->assertDontSee('Enviar Candidatura');
+        $this->post('/guilds/Guild A/applications', ['player' => $joiner])->assertSessionHasErrors('player');
+        $this->actingAs($leaderAcc)->post('/guilds/Guild A/applications/toggle');
+        $this->assertTrue(Guilds::acceptsApplications($guildA));
+
+        // Uma candidatura pendente por personagem, em qualquer guilda.
+        $this->actingAs($acc)->post('/guilds/Guild A/applications', ['player' => $joiner])->assertSessionHasNoErrors();
+        $this->post('/guilds/Guild B/applications', ['player' => $joiner])->assertSessionHasErrors('player');
+        $this->get('/guilds/Guild B/applications')->assertOk()->assertSee('não ter outra candidatura pendente');
+        $app = GuildApplication::where('player_id', $joiner)->firstOrFail();
+        $this->post("/guilds/Guild A/applications/{$app->id}/withdraw")->assertSessionHasNoErrors();
+        $this->post('/guilds/Guild B/applications', ['player' => $joiner])->assertSessionHasNoErrors();
+
+        // Personagem agendado para exclusão não se candidata.
+        $doomed = $this->player($acc, 'Doomed Guy');
+        CharacterDeletion::create(['player_id' => $doomed, 'account_id' => $acc->id, 'delete_at' => now()->addDays(30)]);
+        $this->post('/guilds/Guild A/applications', ['player' => $doomed])->assertSessionHasErrors('player');
+    }
+
     public function test_create_guild_and_view_it(): void
     {
         $this->get('/guilds/create')->assertRedirect('/login');

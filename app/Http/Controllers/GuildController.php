@@ -154,15 +154,18 @@ class GuildController extends Controller
         $canManage = Gate::allows('guild.applications', $guild);
 
         $pending = GuildApplication::where('guild_id', $guild->id)->where('status', 'pending')->latest()->get();
-        $players = Guilds::db()->table('players')->whereIn('id', $pending->pluck('player_id'))->get(['id', 'name', 'level', 'vocation'])->keyBy('id');
+        $mine = GuildApplication::where('guild_id', $guild->id)->where('account_id', $account->id)->latest()->limit(10)->get();
+        $players = Guilds::db()->table('players')->whereIn('id', $pending->pluck('player_id')->merge($mine->pluck('player_id')))
+            ->get(['id', 'name', 'level', 'vocation'])->keyBy('id');
 
         return view('guilds.applications', [
             'guild' => $guild,
             'canManage' => $canManage,
+            'open' => Guilds::acceptsApplications($guild->id),
             'pending' => $canManage ? $pending : $pending->where('account_id', $account->id),
             'players' => $players,
-            'characters' => Guilds::freeCharacters($account->id),
-            'mine' => GuildApplication::where('guild_id', $guild->id)->where('account_id', $account->id)->latest()->limit(10)->get(),
+            'characters' => Guilds::applicableCharacters($account->id),
+            'mine' => $mine,
         ]);
     }
 
@@ -175,12 +178,20 @@ class GuildController extends Controller
             'message' => ['nullable', 'string', 'max:255'],
         ], [], ['player' => 'personagem', 'message' => 'mensagem']);
 
+        if (! Guilds::acceptsApplications($guild->id)) {
+            return back()->withErrors(['player' => "{$guild->name} não está aceitando candidaturas agora."]);
+        }
         $player = Guilds::freeCharacters($account->id)->firstWhere('id', (int) $data['player']);
         if (! $player) {
             return back()->withErrors(['player' => 'Escolha um personagem seu que não esteja em uma guilda.']);
         }
-        if (GuildApplication::where('guild_id', $guild->id)->where('player_id', $player->id)->where('status', 'pending')->exists()) {
-            return back()->withErrors(['player' => "{$player->name} já tem uma candidatura pendente nesta guilda."]);
+        if (CharacterDeletion::where('player_id', $player->id)->exists()) {
+            return back()->withErrors(['player' => "{$player->name} está agendado para exclusão."]);
+        }
+        if ($other = GuildApplication::where('player_id', $player->id)->where('status', 'pending')->value('guild_id')) {
+            $where = (int) $other === (int) $guild->id ? 'nesta guilda' : 'em '.(Guilds::db()->table('guilds')->where('id', $other)->value('name') ?? 'outra guilda');
+
+            return back()->withErrors(['player' => "{$player->name} já tem uma candidatura pendente {$where}. Cancele-a para se candidatar aqui."]);
         }
 
         GuildApplication::create([
@@ -219,6 +230,19 @@ class GuildController extends Controller
         Guilds::join($guild->id, $player->id);
 
         return back()->with('status', "{$player->name} agora é membro da guilda.");
+    }
+
+    /** Abre ou fecha a guilda para candidaturas novas (as pendentes continuam). */
+    public function toggleApplications(string $name)
+    {
+        $guild = Guilds::findByName($name) ?? abort(404);
+        Gate::authorize('guild.applications', $guild);
+
+        $profile = GuildProfile::firstOrNew(['guild_id' => $guild->id]);
+        $profile->applications_open = ! ($profile->exists ? $profile->applications_open : true);
+        $profile->save();
+
+        return back()->with('status', $profile->applications_open ? 'A guilda voltou a aceitar candidaturas.' : 'Candidaturas fechadas. As pendentes continuam na lista.');
     }
 
     public function withdraw(Request $request, string $name, int $application)
