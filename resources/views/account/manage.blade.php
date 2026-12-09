@@ -249,7 +249,7 @@
     <x-panel title="Histórico de Punições" icon="file-warning">
         @if ($punishments->isEmpty())
             <div class="py-4 text-center text-xs text-[var(--text-muted)]">
-                <svg viewBox="0 0 24 24" class="mx-auto mb-2 w-7 h-7 text-[var(--color-success)]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                <x-icon name="circle-check" class="mx-auto mb-2 w-7 h-7 text-[var(--color-success)]" />
                 Sua conta não possui punições registradas.
             </div>
         @else

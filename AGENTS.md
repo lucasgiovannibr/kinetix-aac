@@ -10,7 +10,8 @@ Site do servidor (Laravel 13 + Blade + Tailwind v4 + JS puro, sem React). Leia `
 - Caixas internas: `<x-card>` (`as`, `title`, `compact`); número com legenda: `<x-stat label="...">`.
 - Tabelas: `<x-table>` (lista com cabeçalho) ou `<x-table variant="info">` (pares rótulo → valor); `scroll` para tabelas largas. Proibido `<table class="...">` com estilo próprio.
 - Formulários: `<x-field>` para input com label/erro; `<x-select>` para filtros; paginação numerada: `<x-pagination :paginator="$x" label="..." />`.
-- Painel de página: `<x-panel title icon>`; ícones: `<x-icon name>` (adicione o desenho novo no próprio componente).
+- Painel de página: `<x-panel title icon>`.
+- Ícones: só `<x-icon name="...">` com nomes do Lucide (https://lucide.dev/icons). Nunca cole `<svg>` nas views. Logo de marca que o Lucide não tem: salve o .svg em `resources/svg/brands/` e adicione o nome na lista `$brands` de `components/icon.blade.php`.
 - Se um mesmo trecho de markup aparece 2+ vezes, vire componente (anônimo em `components/`, ou em subpasta, ex.: `components/account/…` → `<x-account.…>`).
 - Todo componente novo: `@props([...])` na primeira linha SEM comentários dentro (o compilador do Blade quebra), bloco `{{-- --}}` com props e exemplos, `$attributes->merge()/->class()` no elemento raiz, e um exemplo em `resources/views/dev/ui.blade.php` (catálogo em `/dev/ui`, só local).
 

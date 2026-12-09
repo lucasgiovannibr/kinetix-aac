@@ -44,6 +44,7 @@ As regras curtas (o "o quê") estão no `CLAUDE.md` / `AGENTS.md`; este document
 | `<x-stat>` | cartões "número + legenda" | `<x-stat label="Membros">{{ $n }}</x-stat>` |
 | `<x-select>` | `<select class="hs-select">` (24 usos) | `<x-select name="status" :options="$opts" placeholder="Todos" />` |
 | `<x-pagination>` | `@include('partials.pager')` | `<x-pagination :paginator="$guilds" label="guildas" />` |
+| `<x-icon>` (reescrito) | 50 desenhos SVG colados à mão + 4 `<svg>` soltos nas views | Lucide via Blade Icons: 2.400+ ícones por nome, logos em `resources/svg/brands` |
 | `<x-table>` | 8 estilos de tabela (`rt-table`, `chr-table`, `chr-list`, `si-table`, `dl-table`, `vp-table`, `mng-info` e tabelas com Tailwind solto): 42 tabelas | `<x-table scroll>` (lista) · `<x-table variant="info">` (rótulo → valor) |
 
 Componentes antigos ajustados: `x-status` agora usa `x-alert`; `x-field` usa as classes `rt-hint` / `rt-error`.

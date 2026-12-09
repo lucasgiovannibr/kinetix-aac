@@ -63,6 +63,15 @@
         </div>
     </x-panel>
 
+    <x-panel title="Ícones (x-icon)" icon="sparkles">
+        <p class="mb-2 text-[11px] text-[var(--text-muted)]">Qualquer nome de <a href="https://lucide.dev/icons" class="rt-link" target="_blank" rel="noopener">lucide.dev/icons</a> funciona. Logos de marcas ficam em resources/svg/brands.</p>
+        <div class="grid grid-cols-3 gap-2 sm:grid-cols-6">
+            @foreach (['crown', 'coins', 'swords', 'skull', 'shield-check', 'key-round', 'user-plus', 'trophy', 'calendar', 'ticket', 'circle-check', 'circle-x', 'discord', 'google', 'twitch', 'instagram'] as $ico)
+                <x-card compact class="flex flex-col items-center gap-1 text-[10px]"><x-icon :name="$ico" class="w-5 h-5" />{{ $ico }}</x-card>
+            @endforeach
+        </div>
+    </x-panel>
+
     <x-panel title="Formulários (x-field, x-select)" icon="pen-line">
         <div class="grid gap-3 sm:grid-cols-2">
             <x-field name="demo_name" label="Nome do Personagem" icon="user" placeholder="Ex: Knight Hero" hint="Entre 3 e 29 letras." />

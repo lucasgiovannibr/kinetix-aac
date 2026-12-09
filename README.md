@@ -61,7 +61,7 @@ npm run dev
 php artisan schedule:work # tarefas agendadas (créditos da loja, exclusões)
 ```
 
-Em produção, configure o cron do Laravel para rodar `php artisan schedule:run` a cada minuto.
+Em produção, configure o cron do Laravel para rodar `php artisan schedule:run` a cada minuto e rode `php artisan optimize` no deploy (inclui o cache dos ícones).
 
 ## Configuração (.env)
 
@@ -137,7 +137,7 @@ Toda a interface é montada com componentes Blade em `resources/views/components
 | `x-field`, `x-select` | Campo de formulário com label/erro; select de filtros |
 | `x-table` | Tabela: lista com cabeçalho ou `variant="info"` (rótulo → valor) |
 | `x-pagination` | Paginação numerada |
-| `x-icon` | Ícones (traço estilo Lucide) |
+| `x-icon` | Ícones do [Lucide](https://lucide.dev/icons) via Blade Icons (`<x-icon name="crown" />`); logos de marcas em `resources/svg/brands` |
 
 Com `APP_ENV=local`, o catálogo de todos os componentes fica em **`/dev/ui`**.
 
