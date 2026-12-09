@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Canary\Account;
+use App\Models\CharacterDeletion;
 use App\Models\GuildApplication;
+use App\Policies\GuildPolicy;
 use App\Support\Guilds;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 
 class GuildController extends Controller
 {
@@ -29,8 +32,7 @@ class GuildController extends Controller
         $members = Guilds::members($guild->id);
         $db = Guilds::db();
 
-        $account = $request->user();
-        $rankLevel = $account ? Guilds::accountRankLevel($guild->id, $account->id) : 0;
+        $accountId = $request->user()?->id;
 
         return view('guilds.show', [
             'guild' => $guild,
@@ -38,9 +40,42 @@ class GuildController extends Controller
             'founded' => Carbon::createFromTimestamp($guild->creationdata)->locale('pt_BR')->translatedFormat('j \d\e M. \d\e Y'),
             'hall' => $db->table('houses')->where('guildid', $guild->id)->value('name'),
             'leader' => $members->firstWhere('id', $guild->ownerid),
-            'canManage' => $rankLevel >= 2,
-            'isMember' => $rankLevel > 0,
+            'canManage' => Gate::allows('guild.members', $guild),
+            'canInvite' => Gate::allows('guild.invite', $guild),
+            'invites' => Guilds::invites($guild->id),
+            'accountId' => $accountId,
+            // Personagens da conta nesta guilda: mudam o próprio título e saem (menos o líder, que passa a liderança ou dissolve).
+            'ownMembers' => $accountId ? $members->where('account_id', $accountId)->values() : collect(),
+            'nickMax' => Guilds::NICK_MAX,
             'activeWars' => $db->table('guild_wars')->where('status', 1)->where(fn ($q) => $q->where('guild1', $guild->id)->orWhere('guild2', $guild->id))->count(),
+        ]);
+    }
+
+    /** Painel da liderança: membros (rank, título, expulsar) e, para o líder, ranks. */
+    public function manage(Request $request, string $name)
+    {
+        $guild = Guilds::findByName($name) ?? abort(404);
+        Gate::authorize('guild.members', $guild);
+
+        $accountId = (int) $request->user()->id;
+        $level = Guilds::accountRankLevel($guild->id, $accountId);
+        $ranks = Guilds::ranks($guild->id);
+        $members = Guilds::members($guild->id)->each(function ($m) use ($level, $ranks, $accountId) {
+            $m->own = (int) $m->account_id === $accountId;
+            $m->editable = GuildPolicy::levelCanManage($level, $m->rank_level);
+            $m->rankOptions = $m->editable
+                ? $ranks->filter(fn ($r) => $r->id === $m->rank_id || GuildPolicy::levelCanAssign($level, $m->rank_level, $r->level))->pluck('name', 'id')
+                : collect();
+        });
+
+        return view('guilds.manage', [
+            'guild' => $guild,
+            'members' => $members,
+            'ranks' => $ranks,
+            'canRanks' => Gate::allows('guild.ranks', $guild),
+            'maxRanks' => Guilds::MAX_RANKS,
+            'nickMax' => Guilds::NICK_MAX,
+            'rankNameMax' => Guilds::RANK_NAME_MAX,
         ]);
     }
 
@@ -80,9 +115,12 @@ class GuildController extends Controller
         if (Guilds::isOnline($leader->id)) {
             return $back('leader', 'Saia do jogo com este personagem antes de criar a guilda.');
         }
+        if (CharacterDeletion::where('player_id', $leader->id)->exists()) {
+            return $back('leader', 'Este personagem está agendado para exclusão. Cancele a exclusão antes de criar a guilda.');
+        }
 
         Guilds::create($name, $leader->id);
-        GuildApplication::where('player_id', $leader->id)->where('status', 'pending')->update(['status' => 'withdrawn']);
+        Guilds::clearPending($leader->id);
 
         return redirect()->route('guilds.show', $name)->with('status', "Guilda {$name} criada! {$leader->name} é o líder.");
     }
@@ -93,7 +131,7 @@ class GuildController extends Controller
     {
         $guild = Guilds::findByName($name) ?? abort(404);
         $account = $request->user();
-        $canManage = Guilds::accountRankLevel($guild->id, $account->id) >= 2;
+        $canManage = Gate::allows('guild.applications', $guild);
 
         $pending = GuildApplication::where('guild_id', $guild->id)->where('status', 'pending')->latest()->get();
         $players = Guilds::db()->table('players')->whereIn('id', $pending->pluck('player_id'))->get(['id', 'name', 'level', 'vocation'])->keyBy('id');
@@ -137,7 +175,7 @@ class GuildController extends Controller
     {
         $guild = Guilds::findByName($name) ?? abort(404);
         $account = $request->user();
-        abort_unless(Guilds::accountRankLevel($guild->id, $account->id) >= 2, 403);
+        Gate::authorize('guild.applications', $guild);
 
         $app = GuildApplication::where('guild_id', $guild->id)->where('status', 'pending')->findOrFail($application);
         $player = Guilds::db()->table('players')->where('id', $app->player_id)->where('deletion', 0)->first();
@@ -153,13 +191,12 @@ class GuildController extends Controller
 
             return back()->withErrors(['application' => "{$player->name} já entrou em outra guilda."]);
         }
-        if (Guilds::isOnline($player->id)) {
-            return back()->withErrors(['application' => "{$player->name} está online. Aceite quando ele sair do jogo."]);
+        if ($error = Guilds::joinError($player)) {
+            return back()->withErrors(['application' => $error]);
         }
 
-        Guilds::addMember($guild->id, $player->id);
         $app->update(['status' => 'accepted', 'decided_by' => $deciderName]);
-        GuildApplication::where('player_id', $player->id)->where('status', 'pending')->update(['status' => 'withdrawn']);
+        Guilds::join($guild->id, $player->id);
 
         return back()->with('status', "{$player->name} agora é membro da guilda.");
     }

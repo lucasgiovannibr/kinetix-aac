@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AccountDeletion;
 use App\Models\Canary\Account;
 use App\Support\AccountBadges;
+use App\Support\Guilds;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -69,6 +70,9 @@ class AccountExtrasController extends Controller
         }
         if (DB::connection('canary')->table('character_auctions')->where('bidder_account_id', $account->id)->whereIn('status', [1, 2])->exists()) {
             return back()->withErrors(['password' => 'Esta conta está vencendo um leilão no Char Bazaar. Aguarde o leilão terminar.']);
+        }
+        if ($guild = Guilds::ledBy($playerIds)) {
+            return back()->withErrors(['password' => "Um personagem desta conta é líder da guilda {$guild}. Passe a liderança ou dissolva a guilda antes de excluir a conta."]);
         }
 
         $deleteAt = now()->addDays(max(1, (int) config('ot.account_deletion_days')));

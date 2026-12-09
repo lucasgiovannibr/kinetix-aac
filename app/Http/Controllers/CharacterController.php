@@ -8,6 +8,7 @@ use App\Models\CharacterDeletion;
 use App\Models\CharacterOption;
 use App\Support\CharacterCreator;
 use App\Support\DisplayedAchievements;
+use App\Support\Guilds;
 use App\Support\WorldInfo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -140,6 +141,9 @@ class CharacterController extends Controller
         }
         if (DB::connection('canary')->table('character_auctions')->where('player_id', $character->id)->whereIn('status', [0, 1, 2])->exists()) {
             return back()->withErrors(['password' => 'Este personagem está em leilão no Char Bazaar.']);
+        }
+        if ($guild = Guilds::ledBy([$character->id])) {
+            return back()->withErrors(['password' => "{$character->name} é líder da guilda {$guild}. Passe a liderança ou dissolva a guilda antes de excluir."]);
         }
 
         $deleteAt = now()->addDays(max(0, (int) config('ot.account_creation.deletion_days')));

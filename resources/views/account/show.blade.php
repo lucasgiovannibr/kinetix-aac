@@ -109,6 +109,24 @@
     </x-panel>
 
     {{-- Meus Personagens --}}
+    @if ($guildInvites->isNotEmpty())
+        <x-panel title="Convites de Guilda" icon="mail">
+            @error('guild')<x-alert type="error" class="mb-3">{{ $message }}</x-alert>@enderror
+            <div class="space-y-2">
+                @foreach ($guildInvites as $invite)
+                    <x-card compact class="flex flex-wrap items-center gap-2">
+                        <p class="min-w-0 flex-1 text-xs"><strong>{{ $invite->player_name }}</strong> foi convidado para <a href="{{ route('guilds.show', $invite->guild_name) }}" class="rt-link font-semibold">{{ $invite->guild_name }}</a> <span class="text-[10px] text-muted">em {{ $invite->invited_at->format('d/m/Y') }}</span></p>
+                        <div class="flex gap-1.5">
+                            <form method="POST" action="{{ route('guilds.invites.accept', [$invite->guild_name, $invite->player_id]) }}">@csrf<x-button variant="success" size="sm">Aceitar</x-button></form>
+                            <form method="POST" action="{{ route('guilds.invites.decline', [$invite->guild_name, $invite->player_id]) }}">@csrf<x-button variant="secondary" size="sm">Recusar</x-button></form>
+                        </div>
+                    </x-card>
+                @endforeach
+            </div>
+            <p class="mt-2 text-[10px] text-muted">Para aceitar, o personagem precisa estar fora do jogo.</p>
+        </x-panel>
+    @endif
+
     <x-panel title="Meus Personagens" icon="users">
         @if ($players->isEmpty())
             <x-card class="text-xs">Você ainda não tem personagens. Use o botão "Criar Personagem" abaixo.</x-card>

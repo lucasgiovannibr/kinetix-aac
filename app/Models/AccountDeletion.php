@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Canary\PlayerOnline;
+use App\Support\Guilds;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -27,8 +28,8 @@ class AccountDeletion extends Model
         $canary = DB::connection('canary');
         foreach (static::where('delete_at', '<=', now())->get() as $row) {
             $playerIds = $canary->table('players')->where('account_id', $row->account_id)->pluck('id');
-            if (PlayerOnline::whereIn('player_id', $playerIds)->exists()) {
-                continue; // tenta de novo quando ninguém da conta estiver online
+            if (PlayerOnline::whereIn('player_id', $playerIds)->exists() || Guilds::ledBy($playerIds)) {
+                continue; // tenta de novo quando ninguém da conta estiver online nem liderar guilda (a guilda seria apagada junto)
             }
 
             $canary->transaction(function () use ($canary, $row) {

@@ -3,6 +3,9 @@
 namespace App\Support;
 
 use App\Models\Canary\PlayerOnline;
+use App\Models\CharacterDeletion;
+use App\Models\GuildApplication;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -12,6 +15,14 @@ class Guilds
     public const NAME_MIN = 3;
 
     public const NAME_MAX = 29;
+
+    /** Ranks por guilda: os 3 originais + extras. */
+    public const MAX_RANKS = 10;
+
+    public const RANK_NAME_MAX = 30;
+
+    /** Título do membro: limite da coluna `guild_membership.nick`. */
+    public const NICK_MAX = 15;
 
     public static function db()
     {
@@ -33,12 +44,37 @@ class Guilds
             ->where('players.deletion', 0)
             ->orderByDesc('guild_ranks.level')->orderBy('guild_ranks.id')->orderBy('players.name')
             ->get(['players.id', 'players.name', 'players.level', 'players.vocation', 'players.account_id',
-                'guild_ranks.name as rank', 'guild_ranks.level as rank_level', 'guild_membership.nick']);
+                'guild_membership.rank_id', 'guild_ranks.name as rank', 'guild_ranks.level as rank_level', 'guild_membership.nick']);
         $online = PlayerOnline::whereIn('player_id', $rows->pluck('id'))->pluck('player_id')->all();
 
         return $rows->each(function ($m) use ($online) {
+            $m->rank_id = (int) $m->rank_id;
+            $m->rank_level = (int) $m->rank_level;
             $m->online = in_array($m->id, $online, true);
             $m->vocation_name = config('ot.vocations')[$m->vocation] ?? 'Desconhecida';
+        });
+    }
+
+    /**
+     * Ranks da guilda do maior nível para o menor, com o total de membros.
+     * Original = o rank de menor id de cada nível (criado junto com a guilda); só os extras podem ser apagados.
+     *
+     * @return Collection<int, object{id: int, name: string, level: int, members: int, original: bool}>
+     */
+    public static function ranks(int $guildId): Collection
+    {
+        $ranks = static::db()->table('guild_ranks')->where('guild_id', $guildId)
+            ->orderByDesc('level')->orderBy('id')
+            ->select('id', 'name', 'level')
+            ->selectSub(fn ($q) => $q->from('guild_membership')->whereColumn('guild_membership.rank_id', 'guild_ranks.id')->selectRaw('count(*)'), 'members')
+            ->get();
+        $originals = $ranks->groupBy('level')->map(fn ($group) => $group->min('id'));
+
+        return $ranks->each(function ($rank) use ($originals) {
+            $rank->id = (int) $rank->id;
+            $rank->level = (int) $rank->level;
+            $rank->members = (int) $rank->members;
+            $rank->original = (int) $originals[$rank->level] === (int) $rank->id;
         });
     }
 
@@ -60,6 +96,17 @@ class Guilds
             ->where('players.account_id', $accountId)->where('players.deletion', 0)
             ->whereNull('guild_membership.player_id')
             ->orderByDesc('players.level')->get(['players.id', 'players.name', 'players.level']);
+    }
+
+    /**
+     * Nome da guilda que algum destes personagens lidera, ou null.
+     * `guilds.ownerid` apaga a guilda em cascata quando o personagem é excluído, então o líder não pode ser excluído.
+     *
+     * @param  iterable<int>  $playerIds
+     */
+    public static function ledBy(iterable $playerIds): ?string
+    {
+        return static::db()->table('guilds')->whereIn('ownerid', collect($playerIds)->all())->value('name');
     }
 
     public static function isOnline(int $playerId): bool
@@ -104,10 +151,74 @@ class Guilds
         });
     }
 
-    /** Adiciona o personagem no menor rank da guilda. */
+    /** Adiciona o personagem no rank nível 1 original da guilda (o de menor id). */
     public static function addMember(int $guildId, int $playerId): void
     {
-        $rank = static::db()->table('guild_ranks')->where('guild_id', $guildId)->orderBy('level')->value('id');
+        $rank = static::db()->table('guild_ranks')->where('guild_id', $guildId)->orderBy('level')->orderBy('id')->value('id');
         static::db()->table('guild_membership')->insert(['player_id' => $playerId, 'guild_id' => $guildId, 'rank_id' => $rank, 'nick' => '']);
+    }
+
+    /**
+     * Por que o personagem não pode entrar numa guilda agora, ou null se pode.
+     * Entrar exige o personagem fora do jogo: o Canary só lê a guilda no login.
+     */
+    public static function joinError(object $player): ?string
+    {
+        if ((int) $player->deletion !== 0 || CharacterDeletion::where('player_id', $player->id)->exists()) {
+            return "{$player->name} está agendado para exclusão.";
+        }
+        if (static::db()->table('guild_membership')->where('player_id', $player->id)->exists()) {
+            return "{$player->name} já está em uma guilda.";
+        }
+        if (static::isOnline($player->id)) {
+            return "{$player->name} está online. Saia do jogo com ele e tente de novo.";
+        }
+
+        return null;
+    }
+
+    /** Coloca o personagem na guilda e encerra o que ele tinha pendente (convites e candidaturas). */
+    public static function join(int $guildId, int $playerId): void
+    {
+        static::addMember($guildId, $playerId);
+        static::clearPending($playerId);
+    }
+
+    /** Apaga os convites e retira as candidaturas pendentes do personagem (ele entrou ou fundou uma guilda). */
+    public static function clearPending(int $playerId): void
+    {
+        static::db()->table('guild_invites')->where('player_id', $playerId)->delete();
+        GuildApplication::where('player_id', $playerId)->where('status', 'pending')->update(['status' => 'withdrawn']);
+    }
+
+    /**
+     * Convites pendentes da guilda, do mais antigo para o mais novo.
+     *
+     * @return Collection<int, object{id: int, name: string, level: int, account_id: int, invited_at: Carbon}>
+     */
+    public static function invites(int $guildId): Collection
+    {
+        return static::db()->table('guild_invites')
+            ->join('players', 'players.id', '=', 'guild_invites.player_id')
+            ->where('guild_invites.guild_id', $guildId)->where('players.deletion', 0)
+            ->orderBy('guild_invites.date')->orderBy('players.name')
+            ->get(['players.id', 'players.name', 'players.level', 'players.account_id', 'guild_invites.date'])
+            ->each(fn ($i) => $i->invited_at = Carbon::createFromTimestamp($i->date)->setTimezone(config('app.timezone')));
+    }
+
+    /**
+     * Convites recebidos pelos personagens da conta.
+     *
+     * @return Collection<int, object{player_id: int, player_name: string, guild_name: string, invited_at: Carbon}>
+     */
+    public static function invitesForAccount(int $accountId): Collection
+    {
+        return static::db()->table('guild_invites')
+            ->join('players', 'players.id', '=', 'guild_invites.player_id')
+            ->join('guilds', 'guilds.id', '=', 'guild_invites.guild_id')
+            ->where('players.account_id', $accountId)->where('players.deletion', 0)
+            ->orderByDesc('guild_invites.date')
+            ->get(['players.id as player_id', 'players.name as player_name', 'guilds.name as guild_name', 'guild_invites.date'])
+            ->each(fn ($i) => $i->invited_at = Carbon::createFromTimestamp($i->date)->setTimezone(config('app.timezone')));
     }
 }

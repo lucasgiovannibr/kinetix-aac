@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\AccountDeletion;
 use App\Models\Canary\Account;
+use App\Models\CharacterDeletion;
 use App\Models\GuildApplication;
 use App\Support\Guilds;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
 
 class GuildTest extends TestCase
@@ -23,6 +26,219 @@ class GuildTest extends TestCase
         return (int) DB::connection('canary')->table('players')->insertGetId([
             'name' => $name, 'account_id' => $a->id, 'level' => $level, 'vocation' => 8, 'deletion' => 0, 'conditions' => '',
         ]);
+    }
+
+    /** Coloca o personagem no rank de nível informado da guilda. */
+    private function join(int $guildId, int $playerId, int $rankLevel): void
+    {
+        DB::connection('canary')->table('guild_membership')->insert([
+            'player_id' => $playerId, 'guild_id' => $guildId, 'nick' => '',
+            'rank_id' => DB::connection('canary')->table('guild_ranks')->where('guild_id', $guildId)->where('level', $rankLevel)->value('id'),
+        ]);
+    }
+
+    public function test_guild_permissions_follow_rank_level(): void
+    {
+        $leader = $this->account('leader');
+        $guild = DB::connection('canary')->table('guilds')->find(Guilds::create('Good Guild', $this->player($leader, 'Sir Leader')));
+        $vice = $this->account('vice');
+        $this->join($guild->id, $this->player($vice, 'Vice Guy'), 2);
+        $member = $this->account('member');
+        $this->join($guild->id, $this->player($member, 'Member Guy'), 1);
+        $outsider = $this->account('outsider');
+
+        foreach (['guild.applications', 'guild.invite', 'guild.profile', 'guild.members'] as $ability) {
+            $this->assertTrue(Gate::forUser($leader)->allows($ability, $guild), $ability);
+            $this->assertTrue(Gate::forUser($vice)->allows($ability, $guild), $ability);
+            $this->assertFalse(Gate::forUser($member)->allows($ability, $guild), $ability);
+            $this->assertFalse(Gate::forUser($outsider)->allows($ability, $guild), $ability);
+        }
+        foreach (['guild.ranks', 'guild.wars', 'guild.leadership'] as $ability) {
+            $this->assertTrue(Gate::forUser($leader)->allows($ability, $guild), $ability);
+            $this->assertFalse(Gate::forUser($vice)->allows($ability, $guild), $ability);
+        }
+        $this->assertFalse(Gate::allows('guild.invite', $guild));
+
+        // Líder mexe em vice e membro, não em líder; vice só em membro.
+        $this->assertTrue(Gate::forUser($leader)->allows('guild.member', [$guild, 2]));
+        $this->assertFalse(Gate::forUser($leader)->allows('guild.member', [$guild, 3]));
+        $this->assertTrue(Gate::forUser($vice)->allows('guild.member', [$guild, 1]));
+        $this->assertFalse(Gate::forUser($vice)->allows('guild.member', [$guild, 2]));
+        $this->assertFalse(Gate::forUser($member)->allows('guild.member', [$guild, 1]));
+    }
+
+    public function test_guild_leader_cannot_be_deleted(): void
+    {
+        $acc = $this->account('leader');
+        $leader = $this->player($acc, 'Sir Leader');
+        Guilds::create('Good Guild', $leader);
+        $this->actingAs($acc);
+
+        $this->delete("/account/characters/{$leader}", ['password' => 'segredo123'])->assertSessionHasErrors('password');
+        $this->assertFalse(CharacterDeletion::where('player_id', $leader)->exists());
+
+        $this->post('/account/terminate', ['password' => 'segredo123', 'confirm' => '1'])->assertSessionHasErrors('password');
+        $this->assertFalse(AccountDeletion::where('account_id', $acc->id)->exists());
+
+        // Exclusão agendada antes de virar líder não é concluída enquanto ele lidera.
+        CharacterDeletion::create(['player_id' => $leader, 'account_id' => $acc->id, 'delete_at' => now()->subMinute()]);
+        AccountDeletion::create(['account_id' => $acc->id, 'delete_at' => now()->subMinute(), 'ip' => '127.0.0.1']);
+        $this->assertSame(0, CharacterDeletion::processDue());
+        $this->assertSame(0, AccountDeletion::processDue());
+        $this->assertSame(0, (int) DB::connection('canary')->table('players')->where('id', $leader)->value('deletion'));
+    }
+
+    public function test_character_scheduled_for_deletion_cannot_found_guild(): void
+    {
+        $acc = $this->account('leader');
+        $leader = $this->player($acc, 'Sir Leader');
+        CharacterDeletion::create(['player_id' => $leader, 'account_id' => $acc->id, 'delete_at' => now()->addDays(30)]);
+
+        $this->actingAs($acc)->post('/guilds', ['name' => 'Good Guild', 'leader' => $leader, 'password' => 'segredo123'])->assertSessionHasErrors('leader');
+        $this->assertNull(Guilds::findByName('Good Guild'));
+    }
+
+    public function test_invite_flow(): void
+    {
+        $leaderAcc = $this->account('leader');
+        $guildId = Guilds::create('Good Guild', $this->player($leaderAcc, 'Sir Leader'));
+        $member = $this->account('member');
+        $this->join($guildId, $this->player($member, 'Member Guy'), 1);
+        $acc = $this->account('joiner');
+        $joiner = $this->player($acc, 'New Guy');
+        $other = $this->player($acc, 'Other Guy');
+        GuildApplication::create(['guild_id' => 999, 'player_id' => $joiner, 'account_id' => $acc->id, 'status' => 'pending']);
+
+        // Membro comum não convida.
+        $this->actingAs($member)->post('/guilds/Good Guild/invites', ['character_name' => 'New Guy'])->assertForbidden();
+
+        $this->actingAs($leaderAcc)->post('/guilds/Good Guild/invites', ['character_name' => 'nobody'])->assertSessionHasErrors('character_name');
+        $this->post('/guilds/Good Guild/invites', ['character_name' => 'member guy'])->assertSessionHasErrors('character_name');
+        $this->post('/guilds/Good Guild/invites', ['character_name' => 'new guy'])->assertSessionHasNoErrors();
+        $this->post('/guilds/Good Guild/invites', ['character_name' => 'New Guy'])->assertSessionHasErrors('character_name');
+        $this->post('/guilds/Good Guild/invites', ['character_name' => 'Other Guy'])->assertSessionHasNoErrors();
+        $this->get('/guilds/Good Guild')->assertOk()->assertSee('Convidados (2)')->assertSee('New Guy');
+
+        // Líder cancela um convite; só o dono do personagem aceita.
+        $this->delete("/guilds/Good Guild/invites/{$other}")->assertSessionHasNoErrors();
+        $this->post("/guilds/Good Guild/invites/{$joiner}/accept")->assertNotFound();
+
+        $this->actingAs($acc)->get('/account')->assertOk()->assertSee('Convites de Guilda')->assertSee('Good Guild');
+        DB::connection('canary')->table('players_online')->insert(['player_id' => $joiner]);
+        $this->post("/guilds/Good Guild/invites/{$joiner}/accept")->assertSessionHasErrors('guild');
+        DB::connection('canary')->table('players_online')->delete();
+
+        $this->post("/guilds/Good Guild/invites/{$joiner}/accept")->assertRedirect('/guilds/Good%20Guild');
+        $this->assertSame($guildId, (int) DB::connection('canary')->table('guild_membership')->where('player_id', $joiner)->value('guild_id'));
+        $this->assertFalse(DB::connection('canary')->table('guild_invites')->where('player_id', $joiner)->exists());
+        $this->assertSame('withdrawn', GuildApplication::where('player_id', $joiner)->value('status'));
+    }
+
+    public function test_decline_invite_and_leave_guild(): void
+    {
+        $leaderAcc = $this->account('leader');
+        $leader = $this->player($leaderAcc, 'Sir Leader');
+        $guildId = Guilds::create('Good Guild', $leader);
+        $acc = $this->account('joiner');
+        $joiner = $this->player($acc, 'New Guy');
+        DB::connection('canary')->table('guild_invites')->insert(['player_id' => $joiner, 'guild_id' => $guildId, 'date' => time()]);
+
+        $this->actingAs($acc)->post("/guilds/Good Guild/invites/{$joiner}/decline")->assertSessionHasNoErrors();
+        $this->assertFalse(DB::connection('canary')->table('guild_invites')->where('player_id', $joiner)->exists());
+
+        // Membro sai; o líder não pode sair.
+        $this->join($guildId, $joiner, 1);
+        $this->get('/guilds/Good Guild')->assertSee('Sair da Guilda');
+        $this->post('/guilds/Good Guild/leave', ['player' => $leader])->assertNotFound();
+        $this->post('/guilds/Good Guild/leave', ['player' => $joiner])->assertRedirect('/guilds/Good%20Guild');
+        $this->assertFalse(DB::connection('canary')->table('guild_membership')->where('player_id', $joiner)->exists());
+
+        $this->actingAs($leaderAcc)->post('/guilds/Good Guild/leave', ['player' => $leader])->assertSessionHasErrors('guild');
+        $this->assertTrue(DB::connection('canary')->table('guild_membership')->where('player_id', $leader)->exists());
+    }
+
+    private function rankId(int $guildId, int $level): int
+    {
+        return (int) DB::connection('canary')->table('guild_ranks')->where('guild_id', $guildId)->where('level', $level)->orderBy('id')->value('id');
+    }
+
+    private function membership(int $playerId): ?object
+    {
+        return DB::connection('canary')->table('guild_membership')->where('player_id', $playerId)->first();
+    }
+
+    public function test_manage_members(): void
+    {
+        $leaderAcc = $this->account('leader');
+        $leader = $this->player($leaderAcc, 'Sir Leader');
+        $guildId = Guilds::create('Good Guild', $leader);
+        $viceAcc = $this->account('vice');
+        $vice = $this->player($viceAcc, 'Vice Guy');
+        $this->join($guildId, $vice, 2);
+        $memberAcc = $this->account('member');
+        $member = $this->player($memberAcc, 'Member Guy');
+        $this->join($guildId, $member, 1);
+        $base = '/guilds/Good Guild/members/';
+
+        // Membro comum: não abre o painel nem mexe nos outros, mas muda o próprio título.
+        $this->actingAs($memberAcc)->get('/guilds/Good Guild/manage')->assertForbidden();
+        $this->put($base.$vice, ['nick' => 'x'])->assertForbidden();
+        $this->put($base.$member, ['nick' => 'Healer'])->assertSessionHasNoErrors();
+        $this->assertSame('Healer', $this->membership($member)->nick);
+        $this->put($base.$member, ['nick' => 'Ação!'])->assertSessionHasErrors('nick', null, 'member');
+        $this->put($base.$member, ['nick' => 'Healer', 'rank' => $this->rankId($guildId, 2)])->assertForbidden();
+
+        // Vice: mexe só em membro e só entre ranks de membro.
+        $this->actingAs($viceAcc)->get('/guilds/Good Guild/manage')->assertOk()->assertSee('Member Guy')->assertDontSee('Novo rank');
+        $this->put($base.$member, ['rank' => $this->rankId($guildId, 2)])->assertForbidden();
+        $this->put($base.$leader, ['nick' => 'x'])->assertForbidden();
+        $this->delete($base.$leader)->assertForbidden();
+
+        // Líder: promove, não mexe no próprio rank, expulsa.
+        $this->actingAs($leaderAcc)->get('/guilds/Good Guild/manage')->assertOk()->assertSee('Novo rank');
+        $this->put($base.$member, ['rank' => $this->rankId($guildId, 2), 'nick' => 'Braço Direito'])->assertSessionHasErrors('nick', null, 'member');
+        $this->put($base.$member, ['rank' => $this->rankId($guildId, 2), 'nick' => 'Right Hand'])->assertSessionHasNoErrors();
+        $this->assertSame($this->rankId($guildId, 2), (int) $this->membership($member)->rank_id);
+        $this->put($base.$member, ['rank' => $this->rankId($guildId, 3)])->assertForbidden();
+        $this->put($base.$leader, ['nick' => 'Boss', 'rank' => $this->rankId($guildId, 3)])->assertSessionHasNoErrors();
+        $this->assertSame('Boss', $this->membership($leader)->nick);
+        $this->put($base.$leader, ['rank' => $this->rankId($guildId, 2)])->assertForbidden();
+
+        $this->delete($base.$vice)->assertSessionHasNoErrors();
+        $this->assertNull($this->membership($vice));
+    }
+
+    public function test_manage_ranks(): void
+    {
+        $leaderAcc = $this->account('leader');
+        $guildId = Guilds::create('Good Guild', $this->player($leaderAcc, 'Sir Leader'));
+        $viceAcc = $this->account('vice');
+        $this->join($guildId, $this->player($viceAcc, 'Vice Guy'), 2);
+        $ranks = fn () => DB::connection('canary')->table('guild_ranks')->where('guild_id', $guildId)->pluck('name', 'id');
+
+        $this->actingAs($viceAcc)->post('/guilds/Good Guild/ranks', ['rank_name' => 'Recruta', 'rank_level' => 1])->assertForbidden();
+
+        $this->actingAs($leaderAcc);
+        $names = $ranks()->all();
+        $names[$this->rankId($guildId, 3)] = 'Grao Mestre';
+        $this->put('/guilds/Good Guild/ranks', ['names' => $names])->assertSessionHasNoErrors();
+        $this->assertContains('Grao Mestre', $ranks()->all());
+        $names[$this->rankId($guildId, 1)] = 'grao mestre';
+        $this->put('/guilds/Good Guild/ranks', ['names' => $names])->assertSessionHasErrors(null, null, 'ranks');
+
+        $this->post('/guilds/Good Guild/ranks', ['rank_name' => 'Recruta', 'rank_level' => 3])->assertSessionHasErrors('rank_level');
+        $this->post('/guilds/Good Guild/ranks', ['rank_name' => 'grao MESTRE', 'rank_level' => 1])->assertSessionHasErrors('rank_name');
+        $this->post('/guilds/Good Guild/ranks', ['rank_name' => 'Recruta', 'rank_level' => 1])->assertSessionHasNoErrors();
+        $extra = (int) $ranks()->search('Recruta');
+        $this->assertGreaterThan(0, $extra);
+
+        // Originais não saem; extra com membro também não; extra vazio sai.
+        $this->delete('/guilds/Good Guild/ranks/'.$this->rankId($guildId, 1))->assertSessionHasErrors(null, null, 'ranks');
+        DB::connection('canary')->table('guild_membership')->where('rank_id', $this->rankId($guildId, 2))->update(['rank_id' => $extra]);
+        $this->delete("/guilds/Good Guild/ranks/{$extra}")->assertSessionHasErrors(null, null, 'ranks');
+        DB::connection('canary')->table('guild_membership')->where('rank_id', $extra)->update(['rank_id' => $this->rankId($guildId, 1)]);
+        $this->delete("/guilds/Good Guild/ranks/{$extra}")->assertSessionHasNoErrors();
+        $this->assertCount(3, $ranks());
     }
 
     public function test_create_guild_and_view_it(): void

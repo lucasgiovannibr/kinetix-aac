@@ -10,6 +10,7 @@ use App\Models\CharacterOption;
 use App\Models\Ticket;
 use App\Support\AccountBadges;
 use App\Support\CanaryKv;
+use App\Support\Guilds;
 use App\Support\Loyalty;
 use App\Support\TwoFactor;
 use Illuminate\Http\Request;
@@ -33,7 +34,7 @@ class AccountController extends Controller
 
         $deletions = CharacterDeletion::where('account_id', $account->id)->get()->keyBy('player_id');
 
-        return view('account.show', compact('account', 'players', 'online', 'options', 'reports', 'openTickets', 'deletions') + ['vip' => $this->vip($account), 'loyalty' => Loyalty::points($account)]);
+        return view('account.show', compact('account', 'players', 'online', 'options', 'reports', 'openTickets', 'deletions') + ['vip' => $this->vip($account), 'loyalty' => Loyalty::points($account), 'guildInvites' => Guilds::invitesForAccount($account->id)]);
     }
 
     /** Gerenciar Conta: dados da conta e troca de senha. */

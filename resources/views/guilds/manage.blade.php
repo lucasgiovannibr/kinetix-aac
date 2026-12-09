@@ -1,0 +1,96 @@
+@extends('layouts.app')
+
+@section('title', 'Gerenciar — '.$guild->name)
+
+@php
+    $levelBadge = [3 => ['gold', 'Líder'], 2 => ['info', 'Vice-líder'], 1 => ['neutral', 'Membro']];
+@endphp
+
+@section('content')
+    <x-status />
+
+    <x-panel :title="'Gerenciar — '.$guild->name" icon="settings">
+        <x-back-link :href="route('guilds.show', $guild->name)" class="mb-3">Voltar para a Guilda</x-back-link>
+        @if ($errors->member->any())<x-alert type="error" class="mb-3">{{ $errors->member->first() }}</x-alert>@endif
+
+        <p class="mb-2 text-xs font-semibold">Membros ({{ $members->count() }})</p>
+        <div class="space-y-2">
+            @foreach ($members as $m)
+                <x-card compact class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-xs font-semibold">
+                                <a href="{{ route('characters', ['name' => $m->name]) }}" class="rt-link">{{ $m->name }}</a>
+                                @if ($m->online)<span class="ml-1 inline-block size-1.5 rounded-full bg-green-500 align-middle" title="Online"></span>@endif
+                                @unless ($m->editable)<span class="ml-1 font-normal text-muted">· {{ $m->rank }}@if ($m->nick && ! $m->own) ({{ $m->nick }})@endif</span>@endunless
+                            </p>
+                            <p class="text-[10px] text-muted">{{ $m->vocation_name }} · level {{ $m->level }}</p>
+                        </div>
+                        @if ($m->editable)
+                            <form method="POST" action="{{ route('guilds.members.destroy', [$guild->name, $m->id]) }}" data-confirm="Expulsar {{ $m->name }} da guilda?">
+                                @csrf @method('DELETE')
+                                <x-button variant="danger" size="sm" icon="user-x">Expulsar</x-button>
+                            </form>
+                        @endif
+                    </div>
+
+                    @if ($m->editable || $m->own)
+                        <form method="POST" action="{{ route('guilds.members.update', [$guild->name, $m->id]) }}" class="flex items-center gap-2">
+                            @csrf @method('PUT')
+                            @if ($m->editable)
+                                <div class="min-w-0 flex-1"><x-form-select name="rank" :id="'rank-'.$m->id" :options="$m->rankOptions->all()" :selected="$m->rank_id" aria-label="Rank de {{ $m->name }}" /></div>
+                            @endif
+                            <div class="min-w-0 flex-1"><x-field name="nick" :id="'nick-'.$m->id" :value="$m->nick" maxlength="{{ $nickMax }}" placeholder="Título" aria-label="Título de {{ $m->name }}" /></div>
+                            <x-button size="sm" icon="save">Salvar</x-button>
+                        </form>
+                    @endif
+                </x-card>
+            @endforeach
+        </div>
+        <p class="mt-2 text-[10px] text-muted">Mudanças em personagens online valem no próximo login deles. O título de cada personagem também pode ser mudado pelo dono na página da guilda.</p>
+    </x-panel>
+
+    @if ($canRanks)
+        <x-panel title="Ranks" icon="list-ordered">
+            @if ($errors->ranks->any())<x-alert type="error" class="mb-3">{{ $errors->ranks->first() }}</x-alert>@endif
+
+            <form method="POST" action="{{ route('guilds.ranks.update', $guild->name) }}" id="ranks-form">
+                @csrf @method('PUT')
+                <x-table>
+                    <thead><tr><th>Nome</th><th>Poder</th><th class="text-center">Membros</th><th class="text-right">Ações</th></tr></thead>
+                    <tbody>
+                        @foreach ($ranks as $rank)
+                            <tr>
+                                <td><x-field :name="'names['.$rank->id.']'" :id="'rank-name-'.$rank->id" :value="$rank->name" maxlength="{{ $rankNameMax }}" required aria-label="Nome do rank {{ $rank->name }}" /></td>
+                                <td><x-badge :variant="$levelBadge[$rank->level][0]" soft>{{ $levelBadge[$rank->level][1] }}</x-badge></td>
+                                <td class="text-center">{{ $rank->members }}</td>
+                                <td class="text-right">
+                                    @if (! $rank->original && $rank->members === 0)
+                                        <x-button variant="danger" size="sm" icon="trash-2" form="rank-delete-{{ $rank->id }}">Apagar</x-button>
+                                    @elseif (! $rank->original)
+                                        <span class="text-[10px] text-muted">Tem membros</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </x-table>
+                <div class="mt-3 flex justify-end"><x-button size="sm" icon="save">Salvar Nomes</x-button></div>
+            </form>
+            @foreach ($ranks->where('original', false) as $rank)
+                <form method="POST" action="{{ route('guilds.ranks.destroy', [$guild->name, $rank->id]) }}" id="rank-delete-{{ $rank->id }}" data-confirm="Apagar o rank {{ $rank->name }}?">@csrf @method('DELETE')</form>
+            @endforeach
+
+            <x-card class="mt-4">
+                <p class="mb-2 text-xs font-semibold">Novo rank ({{ $ranks->count() }}/{{ $maxRanks }})</p>
+                <form method="POST" action="{{ route('guilds.ranks.store', $guild->name) }}" class="grid grid-cols-1 sm:grid-cols-[1fr_12rem_auto] gap-3 sm:items-end">
+                    @csrf
+                    <x-field name="rank_name" label="Nome" maxlength="{{ $rankNameMax }}" required />
+                    <x-form-select name="rank_level" label="Poder" :options="[2 => 'Vice-líder', 1 => 'Membro']" :selected="1" />
+                    <x-button icon="plus" :disabled="$ranks->count() >= $maxRanks">Criar Rank</x-button>
+                </form>
+            </x-card>
+            <p class="mt-2 text-[10px] text-muted">Vice-líderes convidam, aceitam candidaturas e gerenciam membros. Os 3 ranks originais não podem ser apagados. O jogo mostra nomes novos depois que todos os membros saírem do jogo.</p>
+        </x-panel>
+    @endif
+@endsection

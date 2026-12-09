@@ -160,6 +160,12 @@ return [
     'custom' => [],
 
     'attributes' => [
+        'nick' => 'título',
+        'rank' => 'rank',
+        'names' => 'nomes dos ranks',
+        'names.*' => 'nome do rank',
+        'rank_name' => 'nome do rank',
+        'rank_level' => 'nível do rank',
         'displayed_achievements' => 'conquistas exibidas',
         'account' => 'conta',
         'amount' => 'lance',
