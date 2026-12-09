@@ -62,7 +62,7 @@
                         <tr><th>Criado em:</th><td>{{ $account->creation ? $date($account->creation) : '—' }}</td></tr>
                         @php $accountBadges = \App\Support\AccountBadges::visible($account); @endphp
                         @if ($accountBadges)
-                            <tr><th>Badges da Conta:</th><td><span class="flex flex-wrap gap-1">@foreach ($accountBadges as $id)<span class="bd-chip" title="{{ \App\Support\AccountBadges::BADGES[$id][3] }}"><x-icon name="award" class="w-3 h-3" />{{ \App\Support\AccountBadges::BADGES[$id][0] }}</span>@endforeach</span></td></tr>
+                            <tr><th>Badges da Conta:</th><td><span class="flex flex-wrap gap-1">@foreach ($accountBadges as $id)<x-badge variant="gold" soft pill icon="award" title="{{ \App\Support\AccountBadges::BADGES[$id][3] }}">{{ \App\Support\AccountBadges::BADGES[$id][0] }}</x-badge>@endforeach</span></td></tr>
                         @endif
                     </tbody>
                 </x-table>

@@ -8,6 +8,7 @@ Site do servidor (Laravel 13 + Blade + Tailwind v4 + JS puro, sem React). Leia `
 - "Voltar para ...": `<x-back-link :href="...">`.
 - Mensagens: `<x-alert type="success|error|warning|info">`; retorno de controller com `->with('status')` → `<x-status />`.
 - Caixas internas: `<x-card>` (`as`, `title`, `compact`); número com legenda: `<x-stat label="...">`.
+- Selos/etiquetas (status, tipo, conquista): `<x-badge variant="neutral|success|danger|warning|info|gold|purple">` (`soft`, `pill`, `icon`); tipo de PvP: `<x-world.pvp-badge :type>`. Proibido `<span class="rounded bg-... text-[10px]">` montado à mão.
 - Tabelas: `<x-table>` (lista com cabeçalho) ou `<x-table variant="info">` (pares rótulo → valor); `scroll` para tabelas largas. Proibido `<table class="...">` com estilo próprio.
 - Formulários: `<x-field>` para input com label/erro; `<x-select>` para filtros; paginação numerada: `<x-pagination :paginator="$x" label="..." />`.
 - Painel de página: `<x-panel title icon>`.

@@ -17,7 +17,7 @@
         <x-card class="mb-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="text-sm font-bold">{{ $poll->title }}</h3>
-                <span @class(['rounded px-2 py-0.5 text-[10px] font-bold uppercase text-white', 'bg-[var(--color-success)]' => $open, 'bg-[#7a6f5c]' => ! $open])>{{ $open ? 'Aberta' : 'Encerrada' }}</span>
+                <x-badge :variant="$open ? 'success' : 'neutral'" class="uppercase">{{ $open ? 'Aberta' : 'Encerrada' }}</x-badge>
             </div>
             <p class="mt-1 text-[10px] text-[var(--text-muted)]">
                 {{ $poll->starts_at->setTimezone($tz)->locale('pt_BR')->translatedFormat('j M Y, H:i') }} - {{ $poll->ends_at->setTimezone($tz)->locale('pt_BR')->translatedFormat('j M Y, H:i') }}

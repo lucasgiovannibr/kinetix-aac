@@ -45,6 +45,7 @@ As regras curtas (o "o quê") estão no `CLAUDE.md` / `AGENTS.md`; este document
 | `<x-select>` | `<select class="hs-select">` (24 usos) | `<x-select name="status" :options="$opts" placeholder="Todos" />` |
 | `<x-pagination>` | `@include('partials.pager')` | `<x-pagination :paginator="$guilds" label="guildas" />` |
 | `<x-icon>` (reescrito) | 50 desenhos SVG colados à mão + 4 `<svg>` soltos nas views | Lucide via Blade Icons: 2.400+ ícones por nome, logos em `resources/svg/brands` |
+| `<x-badge>` | 5 estilos de selo (`tk-status`, `wd-pvp`, `lg-badge`, `bd-chip`, `sh-bonus`) + 2 montados com Tailwind solto | `<x-badge variant="success">` · `soft` · `pill` · `<x-world.pvp-badge>` |
 | `<x-table>` | 8 estilos de tabela (`rt-table`, `chr-table`, `chr-list`, `si-table`, `dl-table`, `vp-table`, `mng-info` e tabelas com Tailwind solto): 42 tabelas | `<x-table scroll>` (lista) · `<x-table variant="info">` (rótulo → valor) |
 
 Componentes antigos ajustados: `x-status` agora usa `x-alert`; `x-field` usa as classes `rt-hint` / `rt-error`.
@@ -115,7 +116,6 @@ Regra de ouro: **página não define cor nem desenho de controle**; só layout (
 | 🔴 Agora | Colocar o projeto no Git | 10 min |
 | 🔴 Agora | Instalar o Laravel Boost | 5 min |
 | 🔴 Antes de publicar | Trocar logo, fundo e nome visuais do RubinOT pela marca própria | variável |
-| 🟠 Próximo | `<x-badge>` para `tk-status`, `wd-pvp`, `lg-badge`, `bd-chip`, `sh-bonus` | pequeno |
 | 🟠 Próximo | Usar `x-field` em todos os formulários + criar `<x-textarea>`, `<x-checkbox>`, `<x-form-select>` (select grande com label/erro) | médio |
 | 🟡 Depois | Mover as 95 cores hex para tokens em `@theme` | médio |
 | 🟡 Depois | Transformar os parciais `_card`, `_article`, `_steps` em componentes de domínio | pequeno |

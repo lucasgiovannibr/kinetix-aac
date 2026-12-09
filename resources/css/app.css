@@ -119,10 +119,6 @@ body {
 .chr-choice-box:hover { background: var(--hover-bg); }
 .peer:checked + .chr-choice-box { border-color: var(--btn-primary-via); background: #dde8f5; color: var(--btn-primary-to); }
 .peer:focus-visible + .chr-choice-box { box-shadow: 0 0 0 2px var(--color-primary); }
-.tk-status { display: inline-block; padding: 1px 6px; font-size: 10px; font-weight: 700; border-radius: 3px; color: #fff; white-space: nowrap; }
-.tk-status-open { background: #c78a1b; }
-.tk-status-answered { background: var(--color-success); }
-.tk-status-closed { background: #7a6a5a; }
 .tk-filter { padding: .2rem .6rem; border: 1px solid var(--box-inner-border); border-radius: 3px; background: var(--box-inner-bg); }
 .tk-filter:hover { background: var(--hover-bg); }
 .tk-filter.is-active { color: #fff; border-color: var(--btn-primary-border); background: linear-gradient(to bottom, var(--btn-primary-from), var(--btn-primary-to)); }
@@ -229,9 +225,6 @@ body {
 .lg-card-required .lg-cardIcon { background: rgb(145 70 255 / .15); color: #9146ff; }
 .lg-card-forbidden { border-color: rgb(200 40 40 / .35); }
 .lg-card-forbidden .lg-cardIcon { background: rgb(200 40 40 / .12); color: #b42323; }
-.lg-badge { padding: .1rem .375rem; border-radius: .25rem; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
-.lg-badge-required { background: rgb(145 70 255 / .15); color: #9146ff; }
-.lg-badge-forbidden { background: rgb(200 40 40 / .12); color: #b42323; }
 
 /* Criar ticket */
 .tk-cat { display: block; cursor: pointer; padding: .5rem .6rem; background: var(--box-inner-bg); border: 1px solid var(--box-inner-border); border-radius: .25rem; transition: background .15s, border-color .15s; }
@@ -260,15 +253,9 @@ body {
 .sh-steps li.is-done .sh-step-n { background: var(--color-success); }
 .sh-card { position: relative; display: block; padding: .75rem .5rem; text-align: center; background: var(--box-inner-bg); border: 1px solid var(--box-inner-border); border-radius: .25rem; box-shadow: var(--box-inner-shadow); transition: transform .15s, border-color .15s; cursor: pointer; }
 a.sh-card:hover { transform: translateY(-2px); border-color: #d4a017; }
-.sh-bonus { position: absolute; top: .35rem; right: .35rem; padding: 0 .35rem; font-size: 9px; font-weight: 700; color: #fff; background: var(--color-success); border-radius: 3px; }
 .sh-price { display: inline-block; margin-top: .4rem; padding: .15rem .6rem; font-size: 12px; font-weight: 700; color: #fff; background: linear-gradient(#2a6db5, #164070); border-radius: 3px; }
 
 /* Mundos */
-.wd-pvp { display: inline-block; margin-right: .25rem; padding: 0 .4rem; font-size: 10px; font-weight: 700; color: #fff; border-radius: 3px; background: #6b7280; }
-.wd-pvp-optional-pvp { background: #2a8a3e; }
-.wd-pvp-open-pvp { background: #c27a0e; }
-.wd-pvp-retro-open-pvp, .wd-pvp-retro-hardcore-pvp { background: #a01818; }
-.wd-pvp-hardcore-pvp { background: #5b1a8a; }
 .conn-logo-twitch { background: #9146ff; color: #fff; border-color: #772ce8; }
 
 /* Excluir personagem */
@@ -292,7 +279,6 @@ a.sh-card:hover { transform: translateY(-2px); border-color: #d4a017; }
 .bd-row.is-locked:hover { background: transparent; }
 .bd-icon { display: grid; place-items: center; flex-shrink: 0; width: 2rem; height: 2rem; border-radius: 9999px; background: rgb(184 134 11 / .18); color: #8a6408; }
 .bd-row.is-locked .bd-icon { background: rgb(0 0 0 / .08); color: var(--text-muted); }
-.bd-chip { display: inline-flex; align-items: center; gap: .25rem; padding: .15rem .5rem; border-radius: 9999px; font-size: 11px; font-weight: 600; background: rgb(184 134 11 / .18); color: #6d4f06; }
 
 /* Recovery Key */
 .rk-key { padding: .75rem; text-align: center; font-family: ui-monospace, monospace; font-size: 18px; font-weight: 700; letter-spacing: .12em; background: var(--box-inner-bg); border: 2px dashed #b8860b; border-radius: .25rem; user-select: all; word-break: break-all; }

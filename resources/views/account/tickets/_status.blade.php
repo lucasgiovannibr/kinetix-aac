@@ -1,1 +1,1 @@
-<span class="tk-status tk-status-{{ $ticket->status }}">{{ $ticket->statusLabel() }}</span>
+<x-badge :variant="match ($ticket->status) { 'open' => 'warning', 'answered' => 'success', default => 'neutral' }">{{ $ticket->statusLabel() }}</x-badge>

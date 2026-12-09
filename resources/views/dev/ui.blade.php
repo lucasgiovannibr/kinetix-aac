@@ -43,6 +43,29 @@
         </div>
     </x-panel>
 
+    <x-panel title="Selos (x-badge)" icon="award">
+        <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+                @foreach (['neutral', 'success', 'danger', 'warning', 'info', 'gold', 'purple'] as $variant)
+                    <x-badge :variant="$variant">{{ $variant }}</x-badge>
+                @endforeach
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+                @foreach (['neutral', 'success', 'danger', 'warning', 'info', 'gold', 'purple'] as $variant)
+                    <x-badge :variant="$variant" soft>{{ $variant }} soft</x-badge>
+                @endforeach
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+                <x-badge variant="gold" soft pill icon="award">Veterano</x-badge>
+                <x-badge variant="success" class="uppercase">Aberta</x-badge>
+                <x-world.pvp-badge type="Optional PvP" />
+                <x-world.pvp-badge type="Open PvP" />
+                <x-world.pvp-badge type="Retro Open PvP" />
+                <x-world.pvp-badge type="Hardcore PvP" />
+            </div>
+        </div>
+    </x-panel>
+
     <x-panel title="Tabelas (x-table)" icon="file-text">
         <div class="grid gap-3 md:grid-cols-2">
             <x-table scroll>

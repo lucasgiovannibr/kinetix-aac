@@ -135,6 +135,7 @@ Toda a interface é montada com componentes Blade em `resources/views/components
 | `x-card`, `x-stat` | Caixa interna; número com legenda |
 | `x-alert`, `x-status` | Mensagens: success, error, warning, info |
 | `x-field`, `x-select` | Campo de formulário com label/erro; select de filtros |
+| `x-badge` | Selo curto (status, tipo, conquista): 7 cores, `soft`, `pill`, `icon` |
 | `x-table` | Tabela: lista com cabeçalho ou `variant="info"` (rótulo → valor) |
 | `x-pagination` | Paginação numerada |
 | `x-icon` | Ícones do [Lucide](https://lucide.dev/icons) via Blade Icons (`<x-icon name="crown" />`); logos de marcas em `resources/svg/brands` |

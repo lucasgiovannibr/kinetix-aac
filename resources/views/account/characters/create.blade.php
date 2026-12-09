@@ -2,10 +2,6 @@
 
 @section('title', 'Criar Novo Personagem')
 
-@php
-    $pvpSlug = \Illuminate\Support\Str::slug($world['pvp']);
-@endphp
-
 @section('content')
     <x-panel title="Criar Novo Personagem" icon="user">
         <a href="{{ route('account') }}" class="rt-link mb-3 inline-flex items-center gap-1 text-[11px]"><x-icon name="chevron-left" class="w-3 h-3" />Voltar para Minha Conta</a>
@@ -47,7 +43,7 @@
                     <p class="mb-1.5 flex items-center gap-1 font-semibold"><x-icon name="book-open" class="w-3 h-3" />{{ $world['name'] }}</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
                         <p class="flex justify-between gap-2"><span class="text-[var(--text-muted)]">Jogadores Online:</span><span class="flex items-center gap-1"><x-icon name="users" class="w-3 h-3" />{{ number_format($world['online'], 0, ',', '.') }}</span></p>
-                        <p class="flex justify-between gap-2"><span class="text-[var(--text-muted)]">Tipo de PvP:</span><span class="wd-pvp wd-pvp-{{ $pvpSlug }} !mr-0">{{ $world['pvp'] }}</span></p>
+                        <p class="flex justify-between gap-2"><span class="text-[var(--text-muted)]">Tipo de PvP:</span><x-world.pvp-badge :type="$world['pvp']" /></p>
                         <p class="flex justify-between gap-2"><span class="text-[var(--text-muted)]">Localização:</span><span>{{ $world['location'] }}</span></p>
                         <p class="flex justify-between gap-2"><span class="text-[var(--text-muted)]">Status:</span>{!! $world['up'] ? '<span class="font-semibold text-[var(--color-success)]">Online</span>' : '<span class="font-semibold text-[var(--color-danger)]">Offline</span>' !!}</p>
                         @if ($world['created'])<p class="flex justify-between gap-2"><span class="text-[var(--text-muted)]">Data de Criação:</span><span class="flex items-center gap-1"><x-icon name="calendar" class="w-3 h-3" />{{ $world['created']->translatedFormat('M. \d\e Y') }}</span></p>@endif

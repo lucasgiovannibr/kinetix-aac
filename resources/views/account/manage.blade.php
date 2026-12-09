@@ -41,7 +41,7 @@
                 <x-button variant="secondary" size="sm" icon="settings" :href="route('account.badges')">Editar</x-button>
             </div>
             @if ($badges)
-                <div class="mt-2 flex flex-wrap gap-1.5">@foreach ($badges as $id)<span class="bd-chip"><x-icon name="award" class="w-3 h-3" />{{ \App\Support\AccountBadges::BADGES[$id][0] }}</span>@endforeach</div>
+                <div class="mt-2 flex flex-wrap gap-1.5">@foreach ($badges as $id)<x-badge variant="gold" soft pill icon="award">{{ \App\Support\AccountBadges::BADGES[$id][0] }}</x-badge>@endforeach</div>
             @else
                 <p class="mt-1 text-[11px] text-[var(--text-muted)]">Nenhuma badge desbloqueada ainda.</p>
             @endif

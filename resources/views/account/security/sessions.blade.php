@@ -15,7 +15,7 @@
                 <div class="mng-row">
                     <span class="grid size-8 shrink-0 place-items-center rounded-full border border-[var(--box-inner-border)] bg-[#f4ecd8]"><x-icon :name="$s->mobile ? 'zap' : 'eye'" class="w-3.5 h-3.5" /></span>
                     <div class="flex-1 min-w-0">
-                        <p class="text-xs font-semibold">{{ $s->agent }} @if ($s->current)<span class="ml-1 rounded bg-[var(--color-success)] px-1.5 py-px text-[9px] font-bold text-white">ESTA SESSÃO</span>@endif</p>
+                        <p class="text-xs font-semibold">{{ $s->agent }} @if ($s->current)<x-badge variant="success" class="ml-1">ESTA SESSÃO</x-badge>@endif</p>
                         <p class="text-[10px] text-[var(--text-muted)]">IP {{ $s->ip ?? '—' }} · Última atividade {{ $s->last->locale('pt_BR')->diffForHumans() }}</p>
                     </div>
                     @unless ($s->current)

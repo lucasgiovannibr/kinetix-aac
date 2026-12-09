@@ -26,7 +26,7 @@
                         <td><a href="{{ route('worlds.show', $world['name']) }}" class="rt-link font-semibold">{{ $world['name'] }}</a></td>
                         <td class="text-center">{!! $world['up'] ? e($n($world['online'])) : '<span class="font-semibold text-[var(--color-danger)]">Offline</span>' !!}</td>
                         <td>{{ $world['location'] }}</td>
-                        <td><span class="wd-pvp wd-pvp-{{ \Illuminate\Support\Str::slug($world['pvp']) }}">{{ $world['pvp'] }}</span></td>
+                        <td><x-world.pvp-badge :type="$world['pvp']" /></td>
                     </tr>
                 </tbody>
             </x-table>
@@ -34,10 +34,10 @@
 
     <x-panel title="Legenda" icon="book-open">
         <ul class="space-y-1 text-[11px]">
-            <li><span class="wd-pvp wd-pvp-optional-pvp">Optional PvP</span> Só é possível atacar outro jogador se os dois estiverem em guerra de guilda.</li>
-            <li><span class="wd-pvp wd-pvp-open-pvp">Open PvP</span> Qualquer jogador fora da área de proteção pode ser atacado, com punição por mortes injustas.</li>
-            <li><span class="wd-pvp wd-pvp-retro-open-pvp">Retro Open PvP</span> Open PvP com as regras antigas de combate e de skulls.</li>
-            <li><span class="wd-pvp wd-pvp-hardcore-pvp">Hardcore PvP</span> Ataque livre, sem punição por mortes injustas.</li>
+            <li><x-world.pvp-badge type="Optional PvP" class="mr-1" /> Só é possível atacar outro jogador se os dois estiverem em guerra de guilda.</li>
+            <li><x-world.pvp-badge type="Open PvP" class="mr-1" /> Qualquer jogador fora da área de proteção pode ser atacado, com punição por mortes injustas.</li>
+            <li><x-world.pvp-badge type="Retro Open PvP" class="mr-1" /> Open PvP com as regras antigas de combate e de skulls.</li>
+            <li><x-world.pvp-badge type="Hardcore PvP" class="mr-1" /> Ataque livre, sem punição por mortes injustas.</li>
         </ul>
     </x-panel>
 @endsection

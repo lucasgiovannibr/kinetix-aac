@@ -16,6 +16,9 @@
     --btn-danger-text: #fff0f0; --btn-danger-border: #b66;
     --btn-danger-hover-from: #ab5a5a; --btn-danger-hover-via: #9b4a4a; --btn-danger-hover-to: #8b3a3a;
     --btn-danger-hover-text: #fff; --btn-danger-hover-border: #c77;
+
+    --badge-neutral: #7a6a5a;
+    --badge-purple: #6b2fa0;
 }
 
 @layer components {
@@ -85,6 +88,18 @@
     .rt-alert-warning .rt-alert-title, .rt-alert-warning > svg { color: var(--color-danger); }
     .rt-alert-info { font-size: 11px; font-weight: 400; color: var(--text-muted); background: rgb(0 0 0 / .06); border-color: var(--box-inner-border); }
     .rt-alert-info.rt-alert-icon { align-items: center; gap: .4rem; }
+
+    /* ---------- <x-badge> ---------- */
+    /* --badge-c é a cor da variante; "soft" usa a mesma cor clareada no fundo e escurecida no texto */
+    .rt-badge { --badge-c: var(--badge-neutral); display: inline-flex; align-items: center; gap: .25rem; padding: 1px 6px; font-size: 10px; font-weight: 700; line-height: 1.4; white-space: nowrap; vertical-align: middle; color: #fff; background: var(--badge-c); border-radius: 3px; }
+    .rt-badge-success { --badge-c: var(--color-success); }
+    .rt-badge-danger { --badge-c: var(--color-danger); }
+    .rt-badge-warning { --badge-c: var(--color-warning); }
+    .rt-badge-info { --badge-c: var(--color-info); }
+    .rt-badge-gold { --badge-c: var(--color-primary-dark); }
+    .rt-badge-purple { --badge-c: var(--badge-purple); }
+    .rt-badge-soft { color: color-mix(in oklab, var(--badge-c) 70%, black); background: color-mix(in oklab, var(--badge-c) 18%, transparent); }
+    .rt-badge-pill { padding-inline: .5rem; border-radius: 9999px; }
 
     /* ---------- Formulários: <x-field>, <x-select>, <x-checkbox> ---------- */
     .rt-label { display: block; margin-bottom: .25rem; font-size: 12px; font-weight: 500; color: var(--foreground); }

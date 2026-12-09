@@ -30,7 +30,7 @@
                     <x-icon name="coins" class="w-7 h-7 mx-auto text-[#c8900f]" />
                     <span class="mt-1 block text-sm font-bold">{{ $n($p['coins']) }}</span>
                     <span class="block text-[10px] text-[var(--text-muted)]">{{ $coinsName }}</span>
-                    @if (! empty($p['bonus']))<span class="sh-bonus">+{{ $n($p['bonus']) }} bônus</span>@endif
+                    @if (! empty($p['bonus']))<x-badge variant="success" class="absolute top-1.5 right-1.5">+{{ $n($p['bonus']) }} bônus</x-badge>@endif
                     <span class="sh-price">{{ \App\Support\Shop::money($p['price']) }}</span>
                 </a>
             @endforeach

@@ -3,7 +3,7 @@
 @section('title', $doc['title'])
 
 @php
-    $badges = ['required' => ['Obrigatório', 'lg-badge-required'], 'forbidden' => ['Não permitido', 'lg-badge-forbidden']];
+    $badges = ['required' => ['Obrigatório', 'purple'], 'forbidden' => ['Não permitido', 'danger']];
     $number = 0;
 @endphp
 
@@ -25,7 +25,7 @@
                         <div class="min-w-0 space-y-1">
                             <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold">
                                 <span class="text-[var(--text-muted)]">{{ $i + 1 }}.</span>{{ $title }}
-                                @if ($badge)<span class="lg-badge {{ $badges[$badge][1] }}">{{ $badges[$badge][0] }}</span>@endif
+                                @if ($badge)<x-badge :variant="$badges[$badge][1]" soft>{{ $badges[$badge][0] }}</x-badge>@endif
                             </p>
                             <p class="text-xs leading-relaxed text-[var(--text-muted)]">{{ $text }}</p>
                         </div>
