@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Canary\Account;
 use App\Models\CharacterDeletion;
 use App\Models\GuildApplication;
+use App\Models\GuildProfile;
 use App\Policies\GuildPolicy;
+use App\Support\GuildLogo;
 use App\Support\Guilds;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -23,6 +25,14 @@ class GuildController extends Controller
             ->selectSub(fn ($q) => $q->from('guild_membership')->whereColumn('guild_membership.guild_id', 'guilds.id')->selectRaw('count(*)'), 'members')
             ->paginate(15)->withQueryString();
 
+        // Resumo da lista: a descrição (ou o MOTD, se não houver) e o logo enviado pela guilda.
+        $profiles = GuildProfile::whereIn('guild_id', $guilds->pluck('id'))->get()->keyBy('guild_id');
+        $guilds->getCollection()->each(function ($g) use ($profiles) {
+            $profile = $profiles[$g->id] ?? null;
+            $g->summary = $profile?->description ?: trim((string) $g->motd);
+            $g->logo = $profile?->logoUrl($g->name);
+        });
+
         return view('guilds.index', compact('guilds', 'search'));
     }
 
@@ -33,6 +43,7 @@ class GuildController extends Controller
         $db = Guilds::db();
 
         $accountId = $request->user()?->id;
+        $profile = GuildProfile::where('guild_id', $guild->id)->first();
 
         return view('guilds.show', [
             'guild' => $guild,
@@ -42,6 +53,8 @@ class GuildController extends Controller
             'leader' => $members->firstWhere('id', $guild->ownerid),
             'canManage' => Gate::allows('guild.members', $guild),
             'canInvite' => Gate::allows('guild.invite', $guild),
+            'description' => $profile?->description,
+            'logo' => $profile?->logoUrl($guild->name),
             'invites' => Guilds::invites($guild->id),
             'accountId' => $accountId,
             // Personagens da conta nesta guilda: mudam o próprio título e saem (menos o líder, que passa a liderança ou dissolve).
@@ -60,6 +73,7 @@ class GuildController extends Controller
         $accountId = (int) $request->user()->id;
         $level = Guilds::accountRankLevel($guild->id, $accountId);
         $ranks = Guilds::ranks($guild->id);
+        $profile = GuildProfile::firstOrNew(['guild_id' => $guild->id]);
         $members = Guilds::members($guild->id)->each(function ($m) use ($level, $ranks, $accountId) {
             $m->own = (int) $m->account_id === $accountId;
             $m->editable = GuildPolicy::levelCanManage($level, $m->rank_level);
@@ -73,6 +87,12 @@ class GuildController extends Controller
             'members' => $members,
             'ranks' => $ranks,
             'canRanks' => Gate::allows('guild.ranks', $guild),
+            'canProfile' => Gate::allows('guild.profile', $guild),
+            'profile' => $profile,
+            'logo' => $profile->logoUrl($guild->name),
+            'motdMax' => Guilds::MOTD_MAX,
+            'descriptionMax' => Guilds::DESCRIPTION_MAX,
+            'logoMaxKb' => GuildLogo::MAX_KB,
             'maxRanks' => Guilds::MAX_RANKS,
             'nickMax' => Guilds::NICK_MAX,
             'rankNameMax' => Guilds::RANK_NAME_MAX,

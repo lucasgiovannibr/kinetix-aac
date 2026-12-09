@@ -6,10 +6,15 @@ use App\Models\AccountDeletion;
 use App\Models\Canary\Account;
 use App\Models\CharacterDeletion;
 use App\Models\GuildApplication;
+use App\Models\GuildMemberJoin;
+use App\Models\GuildProfile;
+use App\Support\GuildLogo;
 use App\Support\Guilds;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class GuildTest extends TestCase
@@ -239,6 +244,56 @@ class GuildTest extends TestCase
         DB::connection('canary')->table('guild_membership')->where('rank_id', $extra)->update(['rank_id' => $this->rankId($guildId, 1)]);
         $this->delete("/guilds/Good Guild/ranks/{$extra}")->assertSessionHasNoErrors();
         $this->assertCount(3, $ranks());
+    }
+
+    public function test_guild_profile_and_logo(): void
+    {
+        Storage::fake(GuildLogo::DISK);
+        $leaderAcc = $this->account('leader');
+        $guildId = Guilds::create('Good Guild', $this->player($leaderAcc, 'Sir Leader'));
+        $viceAcc = $this->account('vice');
+        $this->join($guildId, $this->player($viceAcc, 'Vice Guy'), 2);
+        $memberAcc = $this->account('member');
+        $this->join($guildId, $this->player($memberAcc, 'Member Guy'), 1);
+
+        $this->actingAs($memberAcc)->put('/guilds/Good Guild/profile', ['motd' => 'Oi'])->assertForbidden();
+        $this->post('/guilds/Good Guild/logo', ['logo' => UploadedFile::fake()->image('logo.png', 80, 40)])->assertForbidden();
+
+        // Vice edita o perfil.
+        $this->actingAs($viceAcc)->put('/guilds/Good Guild/profile', ['motd' => str_repeat('a', 256)])->assertSessionHasErrors('motd');
+        $this->put('/guilds/Good Guild/profile', ['motd' => ' Juntos ', 'description' => "Linha um\r\n\r\n\r\n\r\nLinha dois"])->assertSessionHasNoErrors();
+        $this->assertSame('Juntos', DB::connection('canary')->table('guilds')->where('id', $guildId)->value('motd'));
+        $this->assertSame("Linha um\n\nLinha dois", GuildProfile::where('guild_id', $guildId)->value('description'));
+
+        // Logo: grande demais é recusado; o válido vira PNG 64x64 servido pela rota.
+        $this->post('/guilds/Good Guild/logo', ['logo' => UploadedFile::fake()->create('logo.png', GuildLogo::MAX_KB + 50, 'image/png')])->assertSessionHasErrors('logo');
+        $this->post('/guilds/Good Guild/logo', ['logo' => UploadedFile::fake()->image('logo.png', 200, 100)])->assertSessionHasNoErrors();
+        Storage::disk(GuildLogo::DISK)->assertExists(GuildLogo::path($guildId));
+        $this->assertSame([64, 64], array_slice(getimagesizefromstring(Storage::disk(GuildLogo::DISK)->get(GuildLogo::path($guildId))), 0, 2));
+        $this->get('/guilds/Good Guild/logo')->assertOk()->assertHeader('Content-Type', 'image/png');
+
+        $this->get('/guilds/Good Guild')->assertOk()->assertSee('Linha dois')->assertSee('"Juntos"', false)->assertSee('/guilds/Good%20Guild/logo?v=', false);
+        $this->get('/guilds')->assertOk()->assertSee('Linha um')->assertSee('/guilds/Good%20Guild/logo?v=', false);
+
+        $this->delete('/guilds/Good Guild/logo')->assertSessionHasNoErrors();
+        Storage::disk(GuildLogo::DISK)->assertMissing(GuildLogo::path($guildId));
+        $this->get('/guilds/Good Guild/logo')->assertNotFound();
+    }
+
+    public function test_member_join_date_is_shown(): void
+    {
+        $this->travelTo(now()->setDate(2026, 12, 1)->setTime(12, 0));
+        $leaderAcc = $this->account('leader');
+        $guildId = Guilds::create('Good Guild', $leader = $this->player($leaderAcc, 'Sir Leader'));
+        $acc = $this->account('joiner');
+        $joiner = $this->player($acc, 'New Guy');
+        $this->travelTo(now()->setDate(2026, 12, 5));
+        Guilds::join($guildId, $joiner);
+        // Membro antigo, de antes deste registro, fica sem data.
+        $this->join($guildId, $this->player($acc, 'Old Guy'), 1);
+
+        $this->assertSame($guildId, GuildMemberJoin::where('player_id', $leader)->value('guild_id'));
+        $this->get('/guilds/Good Guild')->assertOk()->assertSee('Entrou em')->assertSee('01/12/2026')->assertSee('05/12/2026')->assertSee('Ocultar offline');
     }
 
     public function test_create_guild_and_view_it(): void

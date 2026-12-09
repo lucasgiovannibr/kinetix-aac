@@ -220,7 +220,7 @@ Cada controller com Form Request para validação, `data-confirm` nos botões de
 1. ✅ `GuildPolicy` (habilidades `guild.*` no Gate) + patches do Canary (6.2 itens 0–2) + bloquear exclusão de personagem/conta de líder + bloquear fundar guilda com personagem agendado para exclusão.
 2. ✅ Convites (convidar, cancelar, aceitar, recusar — na página da guilda e em Minha Conta) + "Sair da guilda". Ainda não guarda quem convidou.
 3. ✅ Painel **Gerenciar** (`/guilds/{name}/manage`): membros (rank, título, expulsar) e ranks (renomear, criar extras até 10, apagar extras vazios). O dono muda o título do próprio personagem na página da guilda.
-4. Perfil: descrição, MOTD, logo + página pública no layout do print (data de entrada, ocultar offline).
+4. ✅ Perfil (painel Gerenciar, líder e vice): descrição (tabela `guild_profiles`), MOTD, logo (PNG 64×64 em `storage/app/private/guild-logos`, servido por `/guilds/{name}/logo`) + página pública com descrição, data de entrada (`guild_member_joins`; quem já era membro fica com "—") e ocultar offline.
 5. Candidaturas abrir/fechar + bloco de requisitos + limite de 1 pendente por personagem.
 6. Guerras: declarar, aceitar, recusar, cancelar, expiração de 72 h, render-se (coluna `surrender_guild`).
 7. Passar liderança e dissolver.

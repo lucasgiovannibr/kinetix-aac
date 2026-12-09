@@ -161,6 +161,9 @@ return [
 
     'attributes' => [
         'nick' => 'título',
+        'motd' => 'mensagem do dia',
+        'description' => 'descrição',
+        'logo' => 'logo',
         'rank' => 'rank',
         'names' => 'nomes dos ranks',
         'names.*' => 'nome do rank',

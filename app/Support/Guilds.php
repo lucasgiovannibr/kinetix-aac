@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Canary\PlayerOnline;
 use App\Models\CharacterDeletion;
 use App\Models\GuildApplication;
+use App\Models\GuildMemberJoin;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +24,11 @@ class Guilds
 
     /** Título do membro: limite da coluna `guild_membership.nick`. */
     public const NICK_MAX = 15;
+
+    /** Limite da coluna `guilds.motd`. */
+    public const MOTD_MAX = 255;
+
+    public const DESCRIPTION_MAX = 1000;
 
     public static function db()
     {
@@ -46,8 +52,10 @@ class Guilds
             ->get(['players.id', 'players.name', 'players.level', 'players.vocation', 'players.account_id',
                 'guild_membership.rank_id', 'guild_ranks.name as rank', 'guild_ranks.level as rank_level', 'guild_membership.nick']);
         $online = PlayerOnline::whereIn('player_id', $rows->pluck('id'))->pluck('player_id')->all();
+        $joins = GuildMemberJoin::where('guild_id', $guildId)->whereIn('player_id', $rows->pluck('id'))->pluck('joined_at', 'player_id');
 
-        return $rows->each(function ($m) use ($online) {
+        return $rows->each(function ($m) use ($online, $joins) {
+            $m->joined_at = $joins[$m->id] ?? null;
             $m->rank_id = (int) $m->rank_id;
             $m->rank_level = (int) $m->rank_level;
             $m->online = in_array($m->id, $online, true);
@@ -146,6 +154,7 @@ class Guilds
             }
             $rank = $db->table('guild_ranks')->where('guild_id', $id)->orderByDesc('level')->value('id');
             $db->table('guild_membership')->insert(['player_id' => $leaderId, 'guild_id' => $id, 'rank_id' => $rank, 'nick' => '']);
+            static::recordJoin($id, $leaderId);
 
             return $id;
         });
@@ -181,7 +190,14 @@ class Guilds
     public static function join(int $guildId, int $playerId): void
     {
         static::addMember($guildId, $playerId);
+        static::recordJoin($guildId, $playerId);
         static::clearPending($playerId);
+    }
+
+    /** Guarda a data de entrada (mostrada na lista de membros). */
+    public static function recordJoin(int $guildId, int $playerId): void
+    {
+        GuildMemberJoin::updateOrCreate(['player_id' => $playerId], ['guild_id' => $guildId, 'joined_at' => now()]);
     }
 
     /** Apaga os convites e retira as candidaturas pendentes do personagem (ele entrou ou fundou uma guilda). */

@@ -50,6 +50,34 @@
         <p class="mt-2 text-[10px] text-muted">Mudanças em personagens online valem no próximo login deles. O título de cada personagem também pode ser mudado pelo dono na página da guilda.</p>
     </x-panel>
 
+    @if ($canProfile)
+        <x-panel title="Perfil da Guilda" icon="image">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
+                <x-guild.logo :name="$guild->name" :src="$logo" size="gd-logo-lg" />
+                <div class="min-w-0 flex-1 space-y-2">
+                    <form method="POST" action="{{ route('guilds.logo.store', $guild->name) }}" enctype="multipart/form-data" class="flex flex-col gap-2 sm:flex-row sm:items-start">
+                        @csrf
+                        <div class="min-w-0 flex-1"><x-field type="file" name="logo" accept="image/png,image/jpeg,image/gif" required aria-label="Arquivo do logo" :hint="'PNG, JPG ou GIF até '.$logoMaxKb.' KB. Vira 64×64 px (GIF animado fica parado).'" /></div>
+                        <x-button size="sm" icon="upload">Enviar Logo</x-button>
+                    </form>
+                    @if ($logo)
+                        <form method="POST" action="{{ route('guilds.logo.destroy', $guild->name) }}" data-confirm="Remover o logo e voltar ao escudo padrão?">
+                            @csrf @method('DELETE')
+                            <x-button variant="secondary" size="sm" icon="trash-2">Remover Logo</x-button>
+                        </form>
+                    @endif
+                </div>
+            </div>
+
+            <form method="POST" action="{{ route('guilds.profile.update', $guild->name) }}" class="mt-4 space-y-3 border-t border-line pt-4">
+                @csrf @method('PUT')
+                <x-field name="motd" label="Mensagem do dia" :value="$guild->motd" maxlength="{{ $motdMax }}" mark="optional" hint="Frase curta mostrada entre aspas no topo da página da guilda." />
+                <x-textarea name="description" label="Descrição" :value="$profile->description" rows="6" maxlength="{{ $descriptionMax }}" mark="optional" :hint="'Até '.$descriptionMax.' caracteres. Aparece na página da guilda e, resumida, na lista de guildas.'" />
+                <div class="flex justify-end"><x-button size="sm" icon="save">Salvar Perfil</x-button></div>
+            </form>
+        </x-panel>
+    @endif
+
     @if ($canRanks)
         <x-panel title="Ranks" icon="list-ordered">
             @if ($errors->ranks->any())<x-alert type="error" class="mb-3">{{ $errors->ranks->first() }}</x-alert>@endif
