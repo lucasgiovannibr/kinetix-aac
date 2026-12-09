@@ -66,6 +66,16 @@
         </div>
     </x-panel>
 
+    <x-panel title="Coins (x-coin)" icon="coins">
+        <div class="flex flex-wrap items-center gap-4 text-xs">
+            <span class="inline-flex items-center gap-1"><x-coin />1.500 Coins</span>
+            <span class="inline-flex items-center gap-1"><x-coin trusted />250 Coins (trusted)</span>
+            <x-coin :size="24" />
+            <x-coin trusted :size="24" />
+            <x-coin :size="36" />
+        </div>
+    </x-panel>
+
     <x-panel title="Tabelas (x-table)" icon="file-text">
         <div class="grid gap-3 md:grid-cols-2">
             <x-table scroll>

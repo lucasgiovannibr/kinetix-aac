@@ -101,10 +101,10 @@
                         <dt>Início do Leilão:</dt><dd>{{ $a->start->translatedFormat('d \d\e M. \d\e Y, H:i') }}</dd>
                         @if ((int) $a->status <= 1)
                             <dt>Tempo Restante:</dt><dd><strong>{{ \App\Support\Bazaar::remaining($a->end) }}</strong><span class="block text-[10px] text-muted">{{ $a->end->translatedFormat('d \d\e M. \d\e Y, H:i') }}</span></dd>
-                            <dt>{{ $a->current_bid > 0 ? 'Lance Atual:' : 'Lance Mínimo:' }}</dt><dd class="bz-coins">{{ $n($a->bid_value) }}</dd>
+                            <dt>{{ $a->current_bid > 0 ? 'Lance Atual:' : 'Lance Mínimo:' }}</dt><dd class="bz-coins"><x-coin class="mr-1" />{{ $n($a->bid_value) }}</dd>
                         @else
                             <dt>Fim do Leilão:</dt><dd>{{ $a->end->translatedFormat('d \d\e M. \d\e Y, H:i') }}</dd>
-                            <dt>{{ $a->current_bid > 0 ? 'Lance Vencedor:' : 'Lance Mínimo:' }}</dt><dd class="bz-coins">{{ $n($a->bid_value) }}</dd>
+                            <dt>{{ $a->current_bid > 0 ? 'Lance Vencedor:' : 'Lance Mínimo:' }}</dt><dd class="bz-coins"><x-coin class="mr-1" />{{ $n($a->bid_value) }}</dd>
                             <dt>Status:</dt><dd>{{ $a->status_label }}</dd>
                         @endif
                         @if ($tab === 'bids')

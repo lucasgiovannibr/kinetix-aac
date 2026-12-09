@@ -91,6 +91,9 @@
     .rt-alert-info { font-size: 11px; font-weight: 400; color: var(--text-muted); background: rgb(0 0 0 / .06); border-color: var(--box-inner-border); }
     .rt-alert-info.rt-alert-icon { align-items: center; gap: .4rem; }
 
+    /* ---------- <x-coin> ---------- */
+    .rt-coin { display: inline-block; flex-shrink: 0; vertical-align: -2px; image-rendering: pixelated; }
+
     /* ---------- <x-badge> ---------- */
     /* --badge-c é a cor da variante; "soft" usa a mesma cor clareada no fundo e escurecida no texto */
     .rt-badge { --badge-c: var(--badge-neutral); display: inline-flex; align-items: center; gap: .25rem; padding: 1px 6px; font-size: 10px; font-weight: 700; line-height: 1.4; white-space: nowrap; vertical-align: middle; color: #fff; background: var(--badge-c); border-radius: 3px; }

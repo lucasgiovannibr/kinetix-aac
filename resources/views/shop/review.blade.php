@@ -13,7 +13,7 @@
         <x-table variant="info" class="mb-3">
             <tbody>
                 <tr><th>Produto</th><td class="font-semibold">{{ $item['name'] }}</td></tr>
-                @if ($item['coins'])<tr><th>{{ config('ot.shop.coins_name') }}</th><td>{{ number_format($item['coins'], 0, ',', '.') }}</td></tr>@endif
+                @if ($item['coins'])<tr><th>{{ config('ot.shop.coins_name') }}</th><td><span class="inline-flex items-center gap-1"><x-coin />{{ number_format($item['coins'], 0, ',', '.') }}</span></td></tr>@endif
                 @if ($item['days'])<tr><th>Tempo VIP</th><td>{{ $item['days'] }} dias</td></tr>@endif
                 <tr><th>Conta</th><td>{{ auth()->user()->name }}</td></tr>
                 <tr><th>Valor</th><td class="text-sm font-bold">{{ \App\Support\Shop::money($item['price']) }}{{ $item['type'] === 'subscription' ? ' / mês' : '' }}</td></tr>

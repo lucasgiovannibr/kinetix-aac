@@ -24,7 +24,7 @@
                         @if ($vip['active'] && $vip['ends_at']?->isFuture())<span class="text-muted">(até {{ $fmt($vip['ends_at']->timestamp) }})</span>@endif
                     </td>
                 </tr>
-                <tr><th><x-icon name="coins" class="w-3 h-3" />Coins</th>
+                <tr><th><x-coin class="mr-1.5" />Coins</th>
                     <td>{{ number_format($account->coins + $account->coins_transferable, 0, ',', '.') }} <span class="text-[10px] text-muted">(Incluindo: {{ number_format($account->coins_transferable, 0, ',', '.') }} transferíveis)</span></td>
                 </tr>
                 <tr><th><x-icon name="award" class="w-3 h-3" />Tournament Coins</th><td>{{ number_format($account->tournament_coins, 0, ',', '.') }}</td></tr>

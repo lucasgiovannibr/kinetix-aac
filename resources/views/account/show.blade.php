@@ -81,7 +81,7 @@
                             @endif
                         </p>
                     @endif
-                    <p class="mt-1 text-[11px] text-muted">Coins: <strong>{{ number_format($account->coins, 0, ',', '.') }}</strong></p>
+                    <p class="mt-1 flex items-center gap-1 text-[11px] text-muted"><x-coin />Coins: <strong>{{ number_format($account->coins, 0, ',', '.') }}</strong></p>
                 </div>
             </div>
             <div class="flex flex-col gap-1.5 md:w-[158px] shrink-0">
