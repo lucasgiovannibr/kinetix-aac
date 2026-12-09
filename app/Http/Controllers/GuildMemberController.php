@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateGuildMemberRequest;
+use App\Models\GuildEvent;
 use App\Policies\GuildPolicy;
 use App\Support\Guilds;
 use Illuminate\Http\RedirectResponse;
@@ -24,6 +25,7 @@ class GuildMemberController extends Controller
         }
 
         Guilds::db()->table('guild_membership')->where('player_id', $member->id)->where('guild_id', $guild->id)->delete();
+        GuildEvent::record($guild->id, 'left', $member->name, actor: $member->name);
 
         return redirect()->route('guilds.show', $guild->name)->with('status', "{$member->name} saiu de {$guild->name}.".$this->onlineNotice($member));
     }
@@ -48,6 +50,9 @@ class GuildMemberController extends Controller
         }
 
         Guilds::db()->table('guild_membership')->where('player_id', $member->id)->update($changes);
+        if (isset($rank)) {
+            GuildEvent::record($guild->id, 'rank_changed', $member->name, $rank->name);
+        }
 
         return back()->with('status', "Alterações de {$member->name} salvas.".$this->onlineNotice($member));
     }
@@ -59,6 +64,7 @@ class GuildMemberController extends Controller
         Gate::authorize('guild.member', [$guild, $member->rank_level]);
 
         Guilds::db()->table('guild_membership')->where('player_id', $member->id)->where('guild_id', $guild->id)->delete();
+        GuildEvent::record($guild->id, 'kicked', $member->name);
 
         return back()->with('status', "{$member->name} foi expulso da guilda.".$this->onlineNotice($member));
     }

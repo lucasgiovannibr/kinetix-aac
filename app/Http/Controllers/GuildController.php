@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Canary\Account;
 use App\Models\CharacterDeletion;
 use App\Models\GuildApplication;
+use App\Models\GuildEvent;
 use App\Models\GuildProfile;
 use App\Policies\GuildPolicy;
 use App\Support\GuildLogo;
@@ -52,6 +53,7 @@ class GuildController extends Controller
             'hall' => $db->table('houses')->where('guildid', $guild->id)->value('name'),
             'leader' => $members->firstWhere('id', $guild->ownerid),
             'canManage' => Gate::allows('guild.members', $guild),
+            'canViewEvents' => Gate::allows('guild.events', $guild),
             'canInvite' => Gate::allows('guild.invite', $guild),
             'description' => $profile?->description,
             'logo' => $profile?->logoUrl($guild->name),
@@ -142,8 +144,9 @@ class GuildController extends Controller
             return $back('leader', 'Este personagem está agendado para exclusão. Cancele a exclusão antes de criar a guilda.');
         }
 
-        Guilds::create($name, $leader->id);
+        $guildId = Guilds::create($name, $leader->id);
         Guilds::clearPending($leader->id);
+        GuildEvent::record($guildId, 'created', actor: $leader->name);
 
         return redirect()->route('guilds.show', $name)->with('status', "Guilda {$name} criada! {$leader->name} é o líder.");
     }
@@ -213,10 +216,13 @@ class GuildController extends Controller
 
         $app = GuildApplication::where('guild_id', $guild->id)->where('status', 'pending')->findOrFail($application);
         $player = Guilds::db()->table('players')->where('id', $app->player_id)->where('deletion', 0)->first();
-        $deciderName = Guilds::members($guild->id)->where('account_id', $account->id)->sortByDesc('rank_level')->first()?->name;
+        $deciderName = Guilds::actorName($guild->id, $account->id);
 
         if ($request->input('decision') !== 'accept' || ! $player) {
             $app->update(['status' => 'rejected', 'decided_by' => $deciderName]);
+            if ($player) {
+                GuildEvent::record($guild->id, 'application_rejected', $player->name, actor: $deciderName);
+            }
 
             return back()->with('status', 'Candidatura recusada.');
         }
@@ -231,6 +237,7 @@ class GuildController extends Controller
 
         $app->update(['status' => 'accepted', 'decided_by' => $deciderName]);
         Guilds::join($guild->id, $player->id);
+        GuildEvent::record($guild->id, 'application_accepted', $player->name, actor: $deciderName);
 
         return back()->with('status', "{$player->name} agora é membro da guilda.");
     }
@@ -244,6 +251,7 @@ class GuildController extends Controller
         $profile = GuildProfile::firstOrNew(['guild_id' => $guild->id]);
         $profile->applications_open = ! ($profile->exists ? $profile->applications_open : true);
         $profile->save();
+        GuildEvent::record($guild->id, $profile->applications_open ? 'applications_opened' : 'applications_closed');
 
         return back()->with('status', $profile->applications_open ? 'A guilda voltou a aceitar candidaturas.' : 'Candidaturas fechadas. As pendentes continuam na lista.');
     }

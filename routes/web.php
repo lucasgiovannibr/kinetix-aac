@@ -18,6 +18,7 @@ use App\Http\Controllers\ConnectionController;
 use App\Http\Controllers\DeathController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\GuildController;
+use App\Http\Controllers\GuildEventController;
 use App\Http\Controllers\GuildInviteController;
 use App\Http\Controllers\GuildLeadershipController;
 use App\Http\Controllers\GuildMemberController;
@@ -82,6 +83,7 @@ Route::get('/guilds/{name}', [GuildController::class, 'show'])->name('guilds.sho
 Route::get('/guilds/{name}/logo', [GuildProfileController::class, 'showLogo'])->name('guilds.logo');
 Route::middleware('auth')->group(function () {
     Route::post('/guilds/{name}/leader', [GuildLeadershipController::class, 'transfer'])->middleware('throttle:6,1')->name('guilds.leader.transfer');
+    Route::get('/guilds/{name}/events', [GuildEventController::class, 'index'])->name('guilds.events');
     Route::delete('/guilds/{name}', [GuildLeadershipController::class, 'dissolve'])->middleware('throttle:6,1')->name('guilds.destroy');
 });
 Route::get('/guilds/{name}/wars', [GuildWarActionController::class, 'index'])->name('guilds.wars');

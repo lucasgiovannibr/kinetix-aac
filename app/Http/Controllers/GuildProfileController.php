@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\GuildEvent;
 use App\Models\GuildProfile;
 use App\Support\GuildLogo;
 use App\Support\Guilds;
@@ -27,6 +28,8 @@ class GuildProfileController extends Controller
         Guilds::db()->table('guilds')->where('id', $guild->id)->update(['motd' => trim((string) $data['motd'])]);
         GuildProfile::updateOrCreate(['guild_id' => $guild->id], ['description' => $this->cleanText($data['description'] ?? null)]);
 
+        GuildEvent::record($guild->id, 'profile');
+
         return back()->with('status', 'Perfil da guilda salvo.');
     }
 
@@ -45,6 +48,8 @@ class GuildProfileController extends Controller
         }
         GuildProfile::updateOrCreate(['guild_id' => $guild->id], ['logo_path' => $path])->touch();
 
+        GuildEvent::record($guild->id, 'logo');
+
         return back()->with('status', 'Logo da guilda atualizado.');
     }
 
@@ -55,6 +60,7 @@ class GuildProfileController extends Controller
 
         GuildLogo::delete($guild->id);
         GuildProfile::where('guild_id', $guild->id)->update(['logo_path' => null]);
+        GuildEvent::record($guild->id, 'logo_removed');
 
         return back()->with('status', 'Logo removido. A guilda volta a usar o escudo padrão.');
     }

@@ -31,6 +31,7 @@ class GuildPolicy
         'guild.ranks' => 'manageRanks',
         'guild.wars' => 'manageWars',
         'guild.leadership' => 'manageLeadership',
+        'guild.events' => 'viewEvents',
     ];
 
     /** Aceitar/recusar candidaturas e abrir/fechar a guilda para candidaturas. */
@@ -105,6 +106,12 @@ class GuildPolicy
     public function manageLeadership(Account $account, object $guild): bool
     {
         return $this->level($account, $guild) >= self::LEADER;
+    }
+
+    /** Ver o registro de eventos: qualquer membro. */
+    public function viewEvents(Account $account, object $guild): bool
+    {
+        return $this->level($account, $guild) >= self::MEMBER;
     }
 
     private function level(Account $account, object $guild): int

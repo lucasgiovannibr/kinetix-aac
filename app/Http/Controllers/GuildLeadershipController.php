@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CharacterDeletion;
+use App\Models\GuildEvent;
 use App\Policies\GuildPolicy;
 use App\Support\Guilds;
 use App\Support\GuildWars;
@@ -35,7 +36,9 @@ class GuildLeadershipController extends Controller
             return $fail("{$heir->name} está agendado para exclusão e não pode liderar a guilda.");
         }
 
+        $oldLeader = Guilds::db()->table('players')->where('id', $guild->ownerid)->value('name');
         Guilds::transferLeadership($guild, $heir->id);
+        GuildEvent::record($guild->id, 'leadership', $heir->name, actor: $oldLeader);
         $online = $heir->online || ($members->firstWhere('id', (int) $guild->ownerid)?->online ?? false);
 
         return redirect()->route('guilds.show', $guild->name)->with('status', "{$heir->name} agora é o líder de {$guild->name}."

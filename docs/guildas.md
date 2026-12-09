@@ -199,7 +199,7 @@ Cada controller com Form Request para validação, `data-confirm` nos botões de
 1. ✅ **`server_initialization.lua`** (feito): trocar a limpeza para não apagar convites válidos nem o histórico:
    `DELETE FROM guild_wars WHERE status = 0 AND started + 72*3600 <= agora` (e manter `2`/`3`, ou apagá-los só depois de N dias).
 2. ✅ **`death.lua` → `endGuildWarIfLimitReached`** (feito): só encerrar se `fragsLimit > 0` (proteção extra além da validação do site).
-3. *(Opcional)* **`IOGuild::loadGuild`:** ler `motd` para o MOTD do site aparecer no canal da guilda (exige recompilar).
+3. ✅ **MOTD no jogo:** em vez de mudar `IOGuild::loadGuild` (exigiria recompilar), o script de login `guild_motd.lua` copia `guilds.motd` para a guilda em memória.
 4. *(Opcional, taxa de guerra)*: cobrar `payment` dentro do jogo (Lua no aceite ou no login do líder), nunca pelo site.
 
 ---
@@ -224,6 +224,8 @@ Cada controller com Form Request para validação, `data-confirm` nos botões de
 5. ✅ Candidaturas abrir/fechar (`guild_profiles.applications_open`) + bloco de requisitos + limite de 1 pendente por personagem + personagem agendado para exclusão não se candidata.
 6. ✅ Guerras (página `/guilds/{name}/wars`, só o líder age): declarar (10–1000 kills, 7–180 dias), aceitar, recusar, cancelar, expiração de 72 h, render-se com senha (coluna `surrender_guild`, vencedor = o outro lado).
 7. ✅ Passar liderança (só para um vice; o antigo líder vira vice) e dissolver (bloqueado com guerra ativa/pendente ou membro online; histórico de guerras fica). Ambos pedem senha, no painel Liderança do Gerenciar.
-8. Depois: log de eventos, taxa de guerra (no servidor), MOTD no jogo.
+8. ✅ Registro de eventos (tabela `guild_events`, página `/guilds/{name}/events`, só membros): fundação, convites, entradas, saídas, expulsões, ranks, perfil, candidaturas, liderança e guerras (nas duas guildas). Só o que passa pelo site; fim de guerra por kills/tempo fica na página de Guerras. Apagado ao dissolver.
+   ✅ MOTD no jogo sem recompilar: `data/scripts/creaturescripts/player/guild_motd.lua` lê `guilds.motd` no login e chama `guild:setMotd()` (vale a partir do próximo login; precisa reiniciar o servidor ou recarregar os scripts).
+   Taxa de guerra continua fora (decisão 7.5): quando entrar, cobrar dentro do jogo, nunca pelo site.
 
 Cada etapa com feature test (`tests/Feature/GuildTest.php` ou arquivos por área) e conferência no navegador (desktop e celular).

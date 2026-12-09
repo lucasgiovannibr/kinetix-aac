@@ -12,6 +12,7 @@
             <x-back-link :href="route('guilds')">Voltar para Guildas</x-back-link>
             <x-button variant="secondary" size="sm" icon="swords" :href="route('guilds.wars', $guild->name)">Guerras{{ $activeWars ? " ({$activeWars})" : '' }}</x-button>
             @auth<x-button variant="secondary" size="sm" icon="user-plus" :href="route('guilds.applications', $guild->name)">Candidaturas</x-button>@endauth
+            @if ($canViewEvents)<x-button variant="secondary" size="sm" icon="scroll-text" :href="route('guilds.events', $guild->name)">Registro</x-button>@endif
             @if ($canManage)<x-button size="sm" icon="settings" :href="route('guilds.manage', $guild->name)">Gerenciar</x-button>@endif
         </div>
 

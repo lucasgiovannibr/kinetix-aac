@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\GuildEvent;
 use App\Support\Guilds;
 use App\Support\GuildWars;
 use Illuminate\Http\RedirectResponse;
@@ -58,6 +59,7 @@ class GuildWarActionController extends Controller
         }
 
         GuildWars::declare($guild, $enemy, (int) $data['frags'], (int) $data['days']);
+        $this->log('war_declared', $guild->id, $guild->name, $enemy->id, $enemy->name, "{$data['frags']} frags, {$data['days']} dias");
 
         return back()->with('status', "Guerra declarada contra {$enemy->name}. A liderança deles tem ".GuildWars::INVITE_HOURS.' horas para responder.');
     }
@@ -76,6 +78,7 @@ class GuildWarActionController extends Controller
         if (! GuildWars::transition($w->id, GuildWars::INVITE, ['status' => GuildWars::ACTIVE, 'started' => $now, 'ended' => $now + $w->duration_days * 86400])) {
             return back()->withErrors(['war' => 'Este convite já foi respondido.']);
         }
+        $this->log('war_accepted', $w->guild2, $w->name2, $w->guild1, $w->name1);
 
         return back()->with('status', "Guerra contra {$w->name1} começou. Ela vale no jogo para quem entrar a partir de agora.");
     }
@@ -83,7 +86,9 @@ class GuildWarActionController extends Controller
     public function decline(string $name, int $war): RedirectResponse
     {
         [, $w] = $this->load($name, $war, 'guild2', GuildWars::INVITE);
-        GuildWars::transition($w->id, GuildWars::INVITE, ['status' => GuildWars::DECLINED, 'ended' => now()->timestamp]);
+        if (GuildWars::transition($w->id, GuildWars::INVITE, ['status' => GuildWars::DECLINED, 'ended' => now()->timestamp])) {
+            $this->log('war_declined', $w->guild2, $w->name2, $w->guild1, $w->name1);
+        }
 
         return back()->with('status', "Convite de guerra de {$w->name1} recusado.");
     }
@@ -91,7 +96,9 @@ class GuildWarActionController extends Controller
     public function cancel(string $name, int $war): RedirectResponse
     {
         [, $w] = $this->load($name, $war, 'guild1', GuildWars::INVITE);
-        GuildWars::transition($w->id, GuildWars::INVITE, ['status' => GuildWars::CANCELLED, 'ended' => now()->timestamp]);
+        if (GuildWars::transition($w->id, GuildWars::INVITE, ['status' => GuildWars::CANCELLED, 'ended' => now()->timestamp])) {
+            $this->log('war_cancelled', $w->guild1, $w->name1, $w->guild2, $w->name2);
+        }
 
         return back()->with('status', "Convite de guerra para {$w->name2} cancelado.");
     }
@@ -104,10 +111,20 @@ class GuildWarActionController extends Controller
             return back()->withErrors(['surrender' => 'Senha incorreta.']);
         }
 
-        GuildWars::transition($w->id, GuildWars::ACTIVE, ['status' => GuildWars::ENDED, 'ended' => now()->timestamp, 'surrender_guild' => $guild->id]);
-        $enemy = (int) $guild->id === $w->guild1 ? $w->name2 : $w->name1;
+        $mine = (int) $guild->id === $w->guild1;
+        [$enemyId, $enemy] = $mine ? [$w->guild2, $w->name2] : [$w->guild1, $w->name1];
+        if (GuildWars::transition($w->id, GuildWars::ACTIVE, ['status' => GuildWars::ENDED, 'ended' => now()->timestamp, 'surrender_guild' => $guild->id])) {
+            $this->log('war_surrendered', $guild->id, $guild->name, $enemyId, $enemy);
+        }
 
         return back()->with('status', "{$guild->name} se rendeu. {$enemy} venceu a guerra.");
+    }
+
+    /** Registra a ação nas duas guildas: `$type` na que agiu e `{$type}_by` na outra. */
+    private function log(string $type, int $guildId, string $guildName, int $otherId, string $otherName, ?string $detail = null): void
+    {
+        GuildEvent::record($guildId, $type, $otherName, $detail);
+        GuildEvent::create(['guild_id' => $otherId, 'type' => $type.'_by', 'target' => $guildName, 'detail' => $detail]);
     }
 
     /**

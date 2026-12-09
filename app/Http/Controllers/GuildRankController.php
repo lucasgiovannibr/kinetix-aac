@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreGuildRankRequest;
 use App\Http\Requests\UpdateGuildRanksRequest;
+use App\Models\GuildEvent;
 use App\Support\Guilds;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
@@ -22,10 +23,15 @@ class GuildRankController extends Controller
         Gate::authorize('guild.ranks', $guild);
 
         $ranks = Guilds::ranks($guild->id)->keyBy('id');
+        $renamed = false;
         foreach ($request->validated('names') as $id => $rankName) {
             if (isset($ranks[$id]) && $ranks[$id]->name !== $rankName) {
                 Guilds::db()->table('guild_ranks')->where('id', $id)->where('guild_id', $guild->id)->update(['name' => $rankName]);
+                $renamed = true;
             }
+        }
+        if ($renamed) {
+            GuildEvent::record($guild->id, 'ranks_renamed');
         }
 
         return back()->with('status', 'Nomes dos ranks salvos.'.self::CACHE_NOTICE);
@@ -47,6 +53,8 @@ class GuildRankController extends Controller
 
         Guilds::db()->table('guild_ranks')->insert(['guild_id' => $guild->id, 'name' => $rankName, 'level' => (int) $request->validated('rank_level')]);
 
+        GuildEvent::record($guild->id, 'rank_created', detail: $rankName);
+
         return back()->with('status', "Rank {$rankName} criado.".self::CACHE_NOTICE);
     }
 
@@ -64,6 +72,7 @@ class GuildRankController extends Controller
         }
 
         Guilds::db()->table('guild_ranks')->where('id', $target->id)->delete();
+        GuildEvent::record($guild->id, 'rank_deleted', detail: $target->name);
 
         return back()->with('status', "Rank {$target->name} apagado.");
     }

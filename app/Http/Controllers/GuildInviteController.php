@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CharacterDeletion;
+use App\Models\GuildEvent;
 use App\Support\Guilds;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,6 +44,7 @@ class GuildInviteController extends Controller
         }
 
         Guilds::db()->table('guild_invites')->insert(['player_id' => $player->id, 'guild_id' => $guild->id, 'date' => time()]);
+        GuildEvent::record($guild->id, 'invited', $player->name);
 
         return back()->with('status', "{$player->name} foi convidado para a guilda.");
     }
@@ -52,6 +54,7 @@ class GuildInviteController extends Controller
         $guild = Guilds::findByName($name) ?? abort(404);
         Gate::authorize('guild.invite', $guild);
         $this->invite($guild->id, $player)->delete() ?: abort(404);
+        GuildEvent::record($guild->id, 'invite_cancelled', Guilds::db()->table('players')->where('id', $player)->value('name'));
 
         return back()->with('status', 'Convite cancelado.');
     }
@@ -66,6 +69,7 @@ class GuildInviteController extends Controller
             return back()->withErrors(['guild' => $error]);
         }
         Guilds::join($guild->id, $character->id);
+        GuildEvent::record($guild->id, 'joined', $character->name, actor: $character->name);
 
         return redirect()->route('guilds.show', $guild->name)->with('status', "{$character->name} agora é membro de {$guild->name}.");
     }
@@ -75,6 +79,7 @@ class GuildInviteController extends Controller
         $guild = Guilds::findByName($name) ?? abort(404);
         $character = $this->ownCharacter($request, $player);
         $this->invite($guild->id, $character->id)->delete() ?: abort(404);
+        GuildEvent::record($guild->id, 'invite_declined', $character->name, actor: $character->name);
 
         return back()->with('status', "Convite de {$guild->name} para {$character->name} recusado.");
     }

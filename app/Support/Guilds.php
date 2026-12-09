@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Canary\PlayerOnline;
 use App\Models\CharacterDeletion;
 use App\Models\GuildApplication;
+use App\Models\GuildEvent;
 use App\Models\GuildMemberJoin;
 use App\Models\GuildProfile;
 use App\Policies\GuildPolicy;
@@ -98,6 +99,16 @@ class Guilds
             ->max('guild_ranks.level');
     }
 
+    /** Nome do personagem de maior rank da conta na guilda (quem aparece como autor no registro), ou null. */
+    public static function actorName(int $guildId, int $accountId): ?string
+    {
+        return static::db()->table('guild_membership')
+            ->join('players', 'players.id', '=', 'guild_membership.player_id')
+            ->join('guild_ranks', 'guild_ranks.id', '=', 'guild_membership.rank_id')
+            ->where('guild_membership.guild_id', $guildId)->where('players.account_id', $accountId)
+            ->orderByDesc('guild_ranks.level')->value('players.name');
+    }
+
     /** Personagens da conta que podem fundar ou entrar numa guilda: vivos e sem guilda. */
     public static function freeCharacters(int $accountId): Collection
     {
@@ -177,6 +188,7 @@ class Guilds
         GuildLogo::delete($guild->id);
         GuildProfile::where('guild_id', $guild->id)->delete();
         GuildMemberJoin::where('guild_id', $guild->id)->delete();
+        GuildEvent::where('guild_id', $guild->id)->delete();
         GuildApplication::where('guild_id', $guild->id)->where('status', 'pending')->update(['status' => 'rejected']);
     }
 

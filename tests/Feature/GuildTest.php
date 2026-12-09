@@ -6,6 +6,7 @@ use App\Models\AccountDeletion;
 use App\Models\Canary\Account;
 use App\Models\CharacterDeletion;
 use App\Models\GuildApplication;
+use App\Models\GuildEvent;
 use App\Models\GuildMemberJoin;
 use App\Models\GuildProfile;
 use App\Support\GuildLogo;
@@ -411,6 +412,39 @@ class GuildTest extends TestCase
         $this->assertSame(0, $canary->table('guild_ranks')->where('guild_id', $guild)->count());
         $this->assertSame(0, GuildProfile::where('guild_id', $guild)->count());
         $this->assertSame(0, GuildMemberJoin::where('guild_id', $guild)->count());
+        $this->assertSame(0, GuildEvent::where('guild_id', $guild)->count());
+    }
+
+    public function test_event_log_records_site_actions_for_members_only(): void
+    {
+        $leaderAcc = $this->account('leader');
+        $this->player($leaderAcc, 'Sir Leader');
+        $this->actingAs($leaderAcc)->post('/guilds', ['name' => 'Guild A', 'leader' => Guilds::freeCharacters($leaderAcc->id)->first()->id, 'password' => 'segredo123']);
+        $guild = Guilds::findByName('Guild A')->id;
+        $joinerAcc = $this->account('joiner');
+        $joiner = $this->player($joinerAcc, 'New Guy');
+        $other = Guilds::create('Guild B', $this->player($this->account('other'), 'Other Leader'));
+
+        $this->post('/guilds/Guild A/invites', ['character_name' => 'New Guy'])->assertSessionHasNoErrors();
+        $this->actingAs($joinerAcc)->post("/guilds/Guild A/invites/{$joiner}/accept")->assertSessionHasNoErrors();
+        $this->actingAs($leaderAcc)->post('/guilds/Guild A/wars', ['enemy' => 'Guild B', 'frags' => 100, 'days' => 30])->assertSessionHasNoErrors();
+        $this->delete("/guilds/Guild A/members/{$joiner}")->assertSessionHasNoErrors();
+
+        $this->assertSame(['created', 'invited', 'joined', 'war_declared', 'kicked'], GuildEvent::where('guild_id', $guild)->orderBy('id')->pluck('type')->all());
+        $this->assertSame('war_declared_by', GuildEvent::where('guild_id', $other)->value('type'));
+
+        $this->get('/guilds/Guild A')->assertSee('Registro');
+        $this->get('/guilds/Guild A/events')->assertOk()
+            ->assertSee('Sir Leader fundou a guilda.')
+            ->assertSee('Sir Leader convidou New Guy.')
+            ->assertSee('Sir Leader declarou guerra contra Guild B (100 frags, 30 dias).')
+            ->assertSee('Sir Leader expulsou New Guy.');
+
+        // Quem saiu (ou nunca foi membro) não vê; visitante vai para o login.
+        $this->actingAs($joinerAcc)->get('/guilds/Guild A/events')->assertForbidden();
+        $this->get('/guilds/Guild A')->assertDontSee(route('guilds.events', 'Guild A'));
+        auth()->logout();
+        $this->get('/guilds/Guild A/events')->assertRedirect('/login');
     }
 
     public function test_create_guild_and_view_it(): void
