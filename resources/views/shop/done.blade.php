@@ -31,14 +31,14 @@
             @endif
         </x-card>
 
-        <table class="mng-info mt-3">
+        <x-table variant="info" class="mt-3">
             <tbody>
                 <tr><th>Produto</th><td>{{ $order->product_name }}</td></tr>
                 <tr><th>Valor</th><td>{{ \App\Support\Shop::money($order->amount, $order->currency) }}</td></tr>
                 <tr><th>Criado em</th><td>{{ $order->created_at->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}</td></tr>
                 @if ($order->paid_at)<tr><th>Pago em</th><td>{{ $order->paid_at->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}</td></tr>@endif
             </tbody>
-        </table>
+        </x-table>
         <p class="mt-2 text-[10px] text-[var(--text-muted)]">Algum problema com a compra? <a href="{{ route('account.tickets.create', ['category' => 'payment']) }}" class="rt-link">Abra um ticket</a> informando o número do pedido.</p>
     </x-panel>
 @endsection

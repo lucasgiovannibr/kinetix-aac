@@ -20,7 +20,7 @@
             <form method="POST" action="{{ route('account.characters.destroy', $character->id) }}">
                 @csrf
                 @method('DELETE')
-                <table class="dl-table">
+                <x-table variant="info">
                     <tbody>
                         <tr><th>Personagem</th><td>{{ $character->name }}</td></tr>
                         <tr>
@@ -31,7 +31,7 @@
                             </td>
                         </tr>
                     </tbody>
-                </table>
+                </x-table>
                 <div class="mt-3 flex justify-center gap-2">
                     <x-button variant="danger" size="sm" icon="file-warning">Excluir personagem</x-button>
                     <x-button variant="secondary" size="sm" :href="route('account')">Voltar</x-button>

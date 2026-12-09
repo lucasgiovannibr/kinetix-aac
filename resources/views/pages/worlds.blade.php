@@ -12,26 +12,24 @@
             <p class="mb-3 text-xs">Recorde Geral: <strong>{{ $n($world['record']) }} {{ $world['record'] === 1 ? 'jogador' : 'jogadores' }}</strong> online ao mesmo tempo.</p>
         @endif
 
-        <div class="overflow-x-auto">
-            <table class="w-full text-xs">
+        <x-table scroll>
                 <thead>
-                    <tr class="bg-[var(--box-inner-bg)] border-b border-[var(--box-inner-border)]">
-                        <th class="py-1.5 px-2 text-left">Mundo</th>
-                        <th class="py-1.5 px-2 text-center">Online</th>
-                        <th class="py-1.5 px-2 text-left">Localização</th>
-                        <th class="py-1.5 px-2 text-left">Tipo de PvP</th>
+                    <tr>
+                        <th>Mundo</th>
+                        <th class="text-center">Online</th>
+                        <th>Localização</th>
+                        <th>Tipo de PvP</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr class="border-b border-[var(--box-inner-border)] bg-[var(--box-inner-bg)]/30">
-                        <td class="py-1.5 px-2"><a href="{{ route('worlds.show', $world['name']) }}" class="rt-link font-semibold">{{ $world['name'] }}</a></td>
-                        <td class="py-1.5 px-2 text-center">{!! $world['up'] ? e($n($world['online'])) : '<span class="font-semibold text-[var(--color-danger)]">Offline</span>' !!}</td>
-                        <td class="py-1.5 px-2">{{ $world['location'] }}</td>
-                        <td class="py-1.5 px-2"><span class="wd-pvp wd-pvp-{{ \Illuminate\Support\Str::slug($world['pvp']) }}">{{ $world['pvp'] }}</span></td>
+                    <tr>
+                        <td><a href="{{ route('worlds.show', $world['name']) }}" class="rt-link font-semibold">{{ $world['name'] }}</a></td>
+                        <td class="text-center">{!! $world['up'] ? e($n($world['online'])) : '<span class="font-semibold text-[var(--color-danger)]">Offline</span>' !!}</td>
+                        <td>{{ $world['location'] }}</td>
+                        <td><span class="wd-pvp wd-pvp-{{ \Illuminate\Support\Str::slug($world['pvp']) }}">{{ $world['pvp'] }}</span></td>
                     </tr>
                 </tbody>
-            </table>
-        </div>
+            </x-table>
     </x-panel>
 
     <x-panel title="Legenda" icon="book-open">

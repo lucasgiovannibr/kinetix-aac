@@ -111,17 +111,21 @@
     .rt-link { color: var(--text-link); transition: color .15s; }
     .rt-link:hover { color: var(--text-link-hover); text-decoration: underline; }
 
-    /* ---------- Tabela padrão ---------- */
+    /* ---------- <x-table> ---------- */
+    /* list: cabeçalho em cima, linhas zebradas com destaque no hover (padrão dos Rankings) */
     .rt-table { width: 100%; font-size: 12px; border-collapse: collapse; }
-    .rt-table th, .rt-table td { padding: .4rem .5rem; text-align: left; border-bottom: 1px solid var(--box-inner-border); }
+    .rt-table th, .rt-table td { padding: .25rem .5rem; text-align: left; vertical-align: middle; }
     .rt-table th { font-weight: 600; }
-    .rt-table thead th {
-        color: #fff; font-size: 11px; text-transform: uppercase; letter-spacing: .04em;
-        background: linear-gradient(to bottom, var(--box-header-from), var(--box-header-to));
-    }
-    .rt-table th.text-right, .rt-table td.text-right { text-align: right; }
-    .rt-table-striped tbody tr:nth-child(odd) { background: color-mix(in oklab, var(--box-inner-bg) 30%, transparent); }
-    .rt-table-striped tbody tr:hover { background: var(--hover-bg); }
+    .rt-table thead th { padding-block: .375rem; white-space: nowrap; background: var(--box-inner-bg); border-bottom: 1px solid var(--box-inner-border); }
+    .rt-table tbody tr { border-bottom: 1px solid var(--box-inner-border); }
+    .rt-table tbody tr:nth-child(odd) { background: color-mix(in oklab, var(--box-inner-bg) 30%, transparent); }
+    .rt-table tbody tr:hover { background: var(--hover-bg); }
+    .rt-table th > svg { display: inline-block; margin-right: .4rem; vertical-align: -2px; }
+
+    /* info: pares rótulo → valor (<th> na coluna da esquerda) */
+    .rt-table-info th, .rt-table-info td { padding-block: .35rem; vertical-align: top; }
+    .rt-table-info tbody th { width: 38%; background: color-mix(in oklab, var(--box-inner-bg) 60%, transparent); }
+    .rt-table-info tbody tr:nth-child(odd), .rt-table-info tbody tr:hover { background: transparent; }
 
     .rt-divider { position: relative; margin: 1rem 0; text-align: center; font-size: 12px; }
     .rt-divider::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--box-inner-border); }

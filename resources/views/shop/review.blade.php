@@ -10,7 +10,7 @@
         @include('shop._notconfigured')
         @include('shop._steps', ['step' => 2])
 
-        <table class="mng-info mb-3">
+        <x-table variant="info" class="mb-3">
             <tbody>
                 <tr><th>Produto</th><td class="font-semibold">{{ $item['name'] }}</td></tr>
                 @if ($item['coins'])<tr><th>{{ config('ot.shop.coins_name') }}</th><td>{{ number_format($item['coins'], 0, ',', '.') }}</td></tr>@endif
@@ -18,7 +18,7 @@
                 <tr><th>Conta</th><td>{{ auth()->user()->name }}</td></tr>
                 <tr><th>Valor</th><td class="text-sm font-bold">{{ \App\Support\Shop::money($item['price']) }}{{ $item['type'] === 'subscription' ? ' / mês' : '' }}</td></tr>
             </tbody>
-        </table>
+        </x-table>
 
         <x-card class="mb-3 text-[11px] space-y-1">
             <p>O pagamento é feito na página segura do <strong>Stripe</strong>. Os dados do pagamento não passam pelo nosso site.</p>

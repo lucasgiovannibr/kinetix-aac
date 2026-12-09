@@ -20,7 +20,7 @@ As regras curtas (o "o quê") estão no `CLAUDE.md` / `AGENTS.md`; este document
 |---|----------|---------|
 | 1 | **Botões escritos à mão** em 127 lugares, com 5 variações (`rt-btn`, `-secondary`, `-success`, `-danger`, `-sm`) + `pager-btn` duplicando o mesmo visual | Qualquer ajuste visual exigia editar dezenas de arquivos; fácil esquecer um |
 | 2 | **CSS fora de camada (`@layer`)**: as classes do site venciam as utilities do Tailwind. Por isso apareciam `!py-2`, `!p-2`, `!w-auto`, e `class="rt-btn py-2"` simplesmente **não fazia nada** (9 botões "grandes" eram iguais aos normais) | Bugs visuais silenciosos e uso de `!important` |
-| 3 | **22 prefixos de CSS por página** (`tk-`, `chr-`, `si-`, `dl-`, `vp-`, `mng-`…) e **8 estilos de tabela diferentes** (`rt-table`, `chr-table`, `chr-list`, `si-table`, `dl-table`, `vp-table`, `mng-info`, `ev-table`) | Visual inconsistente entre páginas; CSS cresce a cada página nova |
+| 3 | **22 prefixos de CSS por página** (`tk-`, `chr-`, `si-`, `dl-`, `vp-`, `mng-`…) e **8 estilos de tabela diferentes** (resolvido: agora é tudo `<x-table>`) | Visual inconsistente entre páginas; CSS cresce a cada página nova |
 | 4 | **95 cores hex soltas** em `app.css`, fora dos tokens | Trocar a paleta/marca vira caça ao tesouro |
 | 5 | Formulários: `x-field` existe, mas só 9 arquivos usam; vários blocos label + input + `@error` escritos à mão | Mensagem de erro e acessibilidade inconsistentes |
 | 6 | View acessando classes do backend (`\App\Http\Controllers\TicketController::SORTS`, `\App\Models\Ticket::CATEGORIES`) | Acoplamento: a view conhece o controller |
@@ -44,6 +44,7 @@ As regras curtas (o "o quê") estão no `CLAUDE.md` / `AGENTS.md`; este document
 | `<x-stat>` | cartões "número + legenda" | `<x-stat label="Membros">{{ $n }}</x-stat>` |
 | `<x-select>` | `<select class="hs-select">` (24 usos) | `<x-select name="status" :options="$opts" placeholder="Todos" />` |
 | `<x-pagination>` | `@include('partials.pager')` | `<x-pagination :paginator="$guilds" label="guildas" />` |
+| `<x-table>` | 8 estilos de tabela (`rt-table`, `chr-table`, `chr-list`, `si-table`, `dl-table`, `vp-table`, `mng-info` e tabelas com Tailwind solto): 42 tabelas | `<x-table scroll>` (lista) · `<x-table variant="info">` (rótulo → valor) |
 
 Componentes antigos ajustados: `x-status` agora usa `x-alert`; `x-field` usa as classes `rt-hint` / `rt-error`.
 
@@ -113,7 +114,6 @@ Regra de ouro: **página não define cor nem desenho de controle**; só layout (
 | 🔴 Agora | Colocar o projeto no Git | 10 min |
 | 🔴 Agora | Instalar o Laravel Boost | 5 min |
 | 🔴 Antes de publicar | Trocar logo, fundo e nome visuais do RubinOT pela marca própria | variável |
-| 🟠 Próximo | Unificar as 8 tabelas em `<x-table>` (variantes `default`, `striped`, `info` para chave/valor) | médio |
 | 🟠 Próximo | `<x-badge>` para `tk-status`, `wd-pvp`, `lg-badge`, `bd-chip`, `sh-bonus` | pequeno |
 | 🟠 Próximo | Usar `x-field` em todos os formulários + criar `<x-textarea>`, `<x-checkbox>`, `<x-form-select>` (select grande com label/erro) | médio |
 | 🟡 Depois | Mover as 95 cores hex para tokens em `@theme` | médio |

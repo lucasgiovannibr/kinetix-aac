@@ -106,10 +106,6 @@ body {
 
 
 /* Gerenciar Conta */
-.mng-info { width: 100%; font-size: 11px; border-collapse: collapse; }
-.mng-info th, .mng-info td { padding: .35rem .25rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--box-inner-border); }
-.mng-info th { width: 40%; font-weight: 600; }
-.mng-info th svg { display: inline-block; margin-right: .4rem; vertical-align: -2px; }
 .mng-row {
     display: flex; align-items: center; gap: .75rem; padding: .6rem .75rem;
     background: var(--box-inner-bg); border: 1px solid var(--box-inner-border); border-radius: .25rem; box-shadow: var(--box-inner-shadow);
@@ -179,13 +175,6 @@ body {
 .hs-page.is-active { font-weight: 700; cursor: default; border-color: var(--btn-primary-active-border, var(--btn-primary-border)); background: linear-gradient(to bottom, var(--btn-primary-active-from), var(--btn-primary-active-via), var(--btn-primary-active-to)); }
 
 /* Página de personagem */
-.chr-table, .chr-list { width: 100%; font-size: 11px; border-collapse: collapse; }
-.chr-table th, .chr-table td { padding: .3rem .5rem; text-align: left; vertical-align: top; border: 1px solid #c9b998; }
-.chr-table th { width: 28%; font-weight: 400; background: #e3d6b8; }
-.chr-table td { background: #f4ecd8; }
-.chr-list th { padding: .3rem .4rem; text-align: left; font-weight: 600; background: #e3d6b8; border-bottom: 1px solid #c9b998; }
-.chr-list td { padding: .25rem .4rem; background: #f4ecd8; border-bottom: 1px solid #e3d6b8; }
-.chr-list tr:nth-child(even) td { background: #efe5cd; }
 .chr-view {
     display: inline-block; padding: 1px 8px; font-size: 10px; font-weight: 600; color: #fff; border-radius: 2px;
     border: 1px solid var(--btn-primary-border); background: linear-gradient(to bottom, var(--btn-primary-from), var(--btn-primary-to));
@@ -193,13 +182,6 @@ body {
 .chr-view:hover { filter: brightness(1.15); }
 
 /* Páginas informativas */
-.si-table { width: 100%; font-size: 11px; border-collapse: collapse; }
-.si-table th {
-    padding: .35rem .5rem; text-align: left; font-weight: 600; color: #fff;
-    background: linear-gradient(to bottom, var(--box-header-from), var(--box-header-to)); border: 1px solid var(--box-header-border, #164070);
-}
-.si-table td { padding: .3rem .5rem; background: #f4ecd8; border: 1px solid #c9b998; }
-.si-table tbody tr:nth-child(even) td { background: #ece1c6; }
 .dl-card {
     display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: .75rem;
     background: var(--box-inner-bg); border: 1px solid var(--box-inner-border); border-radius: .25rem; box-shadow: var(--box-inner-shadow);
@@ -291,18 +273,11 @@ a.sh-card:hover { transform: translateY(-2px); border-color: #d4a017; }
 
 /* Excluir personagem */
 .dl-warning { display: flex; gap: .6rem; padding: .6rem .75rem; background: #f6dcc8; border: 1px solid #e0b49a; border-radius: .25rem; }
-.dl-table { width: 100%; font-size: 12px; border: 1px solid var(--box-inner-border); border-collapse: collapse; }
-.dl-table th { width: 38%; padding: .5rem .75rem; text-align: left; font-weight: 500; background: #a89d86; color: #2a2116; border-bottom: 1px solid var(--box-inner-border); }
-.dl-table td { padding: .5rem .75rem; background: var(--box-inner-bg); border-bottom: 1px solid var(--box-inner-border); }
 
 /* Página VIP */
-.vp-table { width: 100%; font-size: 12px; border: 1px solid var(--box-inner-border); border-collapse: collapse; }
-.vp-table th { padding: .4rem .6rem; text-align: left; font-weight: 600; background: #a89d86; color: #2a2116; border-bottom: 1px solid var(--box-inner-border); }
-.vp-table td { padding: .35rem .6rem; border-bottom: 1px solid var(--box-inner-border); }
-.vp-table tbody tr:nth-child(odd) td { background: var(--box-inner-bg); }
-.vp-table th.vp-col-vip { background: #c9a74a; color: #2a1d05; }
-.vp-table td.vp-col-vip { background: rgb(232 200 110 / .25) !important; font-weight: 600; }
-.vp-table tr.vp-current td { background: rgb(80 160 80 / .2) !important; font-weight: 600; }
+.rt-table th.vp-col-vip { background: #c9a74a; color: #2a1d05; }
+.rt-table td.vp-col-vip { background: rgb(232 200 110 / .25); font-weight: 600; }
+.rt-table tr.vp-current td { background: rgb(80 160 80 / .2); font-weight: 600; }
 .vp-yes { font-weight: 700; color: var(--color-success); }
 .vp-no { font-weight: 700; color: var(--color-danger); }
 .vp-tip { display: inline-grid; place-items: center; width: 13px; height: 13px; margin-left: 3px; border-radius: 9999px; border: 1px solid currentColor; font-size: 9px; font-style: italic; font-weight: 700; color: var(--text-muted); cursor: help; vertical-align: middle; }

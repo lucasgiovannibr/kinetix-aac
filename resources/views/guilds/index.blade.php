@@ -27,12 +27,11 @@
         @if ($guilds->isEmpty())
             <p class="py-6 text-center text-xs text-[var(--text-muted)]">Nenhuma guilda encontrada.</p>
         @else
-            <div class="overflow-x-auto">
-                <table class="w-full text-xs">
-                    <thead><tr class="bg-[var(--box-inner-bg)] border-b border-[var(--box-inner-border)]"><th class="py-1.5 px-3 text-left w-20">Logo</th><th class="py-1.5 px-3 text-left">Descrição</th><th class="py-1.5 px-3 text-right">Ações</th></tr></thead>
+            <x-table scroll>
+                    <thead><tr><th class="px-3 w-20">Logo</th><th class="px-3">Descrição</th><th class="px-3 text-right">Ações</th></tr></thead>
                     <tbody>
                         @foreach ($guilds as $i => $g)
-                            <tr @class(['border-b border-[var(--box-inner-border)] hover:bg-[var(--hover-bg)]', 'bg-[var(--box-inner-bg)]/30' => $i % 2 === 0])>
+                            <tr>
                                 <td class="py-2 px-3 align-top"><a href="{{ route('guilds.show', $g->name) }}" class="inline-flex">@include('guilds._logo', ['name' => $g->name])</a></td>
                                 <td class="py-2 px-3 align-top">
                                     <div class="font-bold text-sm">{{ $g->name }}</div>
@@ -43,8 +42,7 @@
                             </tr>
                         @endforeach
                     </tbody>
-                </table>
-            </div>
+                </x-table>
         @endif
         <x-pagination :paginator="$guilds" label="guildas" />
     </x-panel>

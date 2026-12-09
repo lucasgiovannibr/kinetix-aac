@@ -36,7 +36,7 @@
                     </div>
                     @if ($plan)<span class="sh-price !mt-0">{{ \App\Support\Shop::money($plan['price']) }} / mês</span>@endif
                 </div>
-                <table class="dl-table mt-3">
+                <x-table variant="info" class="mt-3">
                     <tbody>
                         <tr><th>Situação</th><td class="font-semibold {{ $subscription->status === 'past_due' ? 'text-[var(--color-danger)]' : 'text-[var(--color-success)]' }}">{{ $subscription->status === 'past_due' ? 'Pagamento pendente' : 'Ativa' }}</td></tr>
                         @if ($subscription->current_period_end)
@@ -44,7 +44,7 @@
                         @endif
                         <tr><th>Renovação automática</th><td>{{ $subscription->cancel_at_period_end ? 'Cancelada' : 'Ligada' }}</td></tr>
                     </tbody>
-                </table>
+                </x-table>
                 @unless ($subscription->cancel_at_period_end)
                     <form method="POST" action="{{ route('shop.subscriptions.cancel') }}" class="mt-3 flex justify-center" onsubmit="return confirm('Cancelar a renovação da assinatura? O VIP continua até o fim do período já pago.')">
                         @csrf

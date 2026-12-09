@@ -41,8 +41,7 @@
                 @endif
             </div>
         @else
-            <div class="overflow-x-auto">
-                <table class="rt-table rt-table-striped">
+            <x-table scroll>
                     <thead><tr><th class="w-14">#</th><th>Assunto</th><th>Categoria</th><th>Atualizado</th><th class="text-right">Situação</th></tr></thead>
                     <tbody>
                         @foreach ($tickets as $ticket)
@@ -55,8 +54,7 @@
                             </tr>
                         @endforeach
                     </tbody>
-                </table>
-            </div>
+                </x-table>
             @if ($tickets->hasPages())
                 <nav class="mt-3 flex items-center justify-between border-t border-[var(--box-inner-border)] pt-3">
                     <x-button :href="$tickets->previousPageUrl()" :disabled="$tickets->onFirstPage()" type="button">Anterior</x-button>

@@ -52,8 +52,7 @@
 
     @if ($orders->isNotEmpty())
         <x-panel title="Suas Compras" icon="ticket" id="historico">
-            <div class="overflow-x-auto">
-                <table class="chr-list min-w-max">
+            <x-table scroll class="min-w-max">
                     <thead><tr><th>#</th><th>Produto</th><th>Valor</th><th>Data</th><th class="text-right">Situação</th></tr></thead>
                     <tbody>
                         @foreach ($orders as $o)
@@ -66,8 +65,7 @@
                             </tr>
                         @endforeach
                     </tbody>
-                </table>
-            </div>
+                </x-table>
         </x-panel>
     @endif
 @endsection

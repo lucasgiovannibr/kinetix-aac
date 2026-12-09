@@ -11,7 +11,7 @@
 
         <form method="POST" action="{{ route('account.game-code') }}">
             @csrf
-            <table class="dl-table">
+            <x-table variant="info">
                 <tbody>
                     <tr>
                         <th><label for="code" class="inline-flex items-center gap-1"><x-icon name="ticket" class="w-3 h-3" />Game Code:</label></th>
@@ -21,7 +21,7 @@
                         </td>
                     </tr>
                 </tbody>
-            </table>
+            </x-table>
             <div class="mt-3 flex justify-center gap-2">
                 <x-button icon="sparkles">Resgatar Código</x-button>
                 <x-button variant="secondary" :href="route('account.manage')">Voltar</x-button>
@@ -32,8 +32,7 @@
 
     @if ($history->isNotEmpty())
         <x-panel title="Códigos Resgatados" icon="hourglass">
-            <div class="overflow-x-auto">
-                <table class="chr-list min-w-max">
+            <x-table scroll class="min-w-max">
                     <thead><tr><th>Código</th><th>Prêmio</th><th>Data</th></tr></thead>
                     <tbody>
                         @foreach ($history as $h)
@@ -44,8 +43,7 @@
                             </tr>
                         @endforeach
                     </tbody>
-                </table>
-            </div>
+                </x-table>
         </x-panel>
     @endif
 @endsection

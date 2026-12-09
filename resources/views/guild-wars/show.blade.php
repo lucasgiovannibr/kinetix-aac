@@ -22,14 +22,14 @@
 
     @if ($topKillers->isNotEmpty())
         <x-panel title="Maiores Matadores" icon="award">
-            <table class="chr-list">
+            <x-table>
                 <thead><tr><th class="w-10">#</th><th>Personagem</th><th class="text-right">Kills</th></tr></thead>
                 <tbody>
                     @foreach ($topKillers as $name => $count)
                         <tr><td>{{ $loop->iteration }}.</td><td><a href="{{ route('characters', ['name' => $name]) }}" class="rt-link">{{ $name }}</a></td><td class="text-right font-semibold">{{ $count }}</td></tr>
                     @endforeach
                 </tbody>
-            </table>
+            </x-table>
         </x-panel>
     @endif
 
@@ -37,8 +37,7 @@
         @if ($kills->isEmpty())
             <p class="py-3 text-center text-xs text-[var(--text-muted)]">Nenhuma kill nesta guerra.</p>
         @else
-            <div class="overflow-x-auto">
-                <table class="chr-list min-w-max">
+            <x-table scroll class="min-w-max">
                     <thead><tr><th>Hora</th><th>Matador</th><th>Vítima</th></tr></thead>
                     <tbody>
                         @foreach ($kills as $k)
@@ -49,8 +48,7 @@
                             </tr>
                         @endforeach
                     </tbody>
-                </table>
-            </div>
+                </x-table>
         @endif
     </x-panel>
 @endsection

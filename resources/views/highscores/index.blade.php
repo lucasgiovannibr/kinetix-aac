@@ -60,16 +60,15 @@
         @if ($players->isEmpty())
             <p class="py-6 text-center text-xs text-[var(--text-muted)]">Nenhum personagem encontrado com estes filtros.</p>
         @else
-            <div class="overflow-x-auto">
-                <table class="w-full min-w-max text-xs">
+            <x-table scroll class="min-w-max">
                     <thead>
-                        <tr class="bg-[var(--box-inner-bg)] border-b border-[var(--box-inner-border)]">
-                            <th class="py-1.5 px-2 text-left w-12">Posição</th>
-                            <th class="py-1.5 px-2 text-left">Nome</th>
-                            <th class="py-1.5 px-2 text-left">Vocação</th>
-                            <th class="py-1.5 px-2 text-left">Mundo</th>
-                            <th class="py-1.5 px-2 text-right w-14">Nível</th>
-                            <th class="py-1.5 px-2 text-right">{{ $valueTitle }}</th>
+                        <tr>
+                            <th class="w-12">Posição</th>
+                            <th>Nome</th>
+                            <th>Vocação</th>
+                            <th>Mundo</th>
+                            <th class="text-right w-14">Nível</th>
+                            <th class="text-right">{{ $valueTitle }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -77,8 +76,8 @@
                             @php
                                 $rank = $offset + $i + 1;
                             @endphp
-                            <tr @class(['border-b border-[var(--box-inner-border)] hover:bg-[var(--hover-bg)]', 'bg-[var(--box-inner-bg)]/30' => $i % 2 === 0])>
-                                <td class="py-1 px-2">
+                            <tr>
+                                <td>
                                     <span @class([
                                         'font-bold text-[#ffd700] rank-gold' => $rank === 1,
                                         'font-bold text-[#c0c0c0] rank-silver' => $rank === 2,
@@ -86,16 +85,15 @@
                                         'text-[var(--text-muted)]' => $rank > 3,
                                     ])>{{ $rank }}.</span>
                                 </td>
-                                <td class="py-1 px-2"><a class="text-[var(--text-link)] hover:text-[var(--text-link-hover)] hover:underline" href="/characters?name={{ rawurlencode($p->name) }}">{{ $p->name }}</a></td>
-                                <td class="py-1 px-2 text-[var(--text-muted)]">{{ $p->vocation }}</td>
-                                <td class="py-1 px-2 text-[var(--text-muted)]">{{ config('ot.client.world_name') }}</td>
-                                <td class="py-1 px-2 text-right">{{ $p->level }}</td>
-                                <td class="py-1 px-2 text-right font-semibold tabular-nums">{{ $num($p->value) }}</td>
+                                <td><a class="text-[var(--text-link)] hover:text-[var(--text-link-hover)] hover:underline" href="/characters?name={{ rawurlencode($p->name) }}">{{ $p->name }}</a></td>
+                                <td class="text-[var(--text-muted)]">{{ $p->vocation }}</td>
+                                <td class="text-[var(--text-muted)]">{{ config('ot.client.world_name') }}</td>
+                                <td class="text-right">{{ $p->level }}</td>
+                                <td class="text-right font-semibold tabular-nums">{{ $num($p->value) }}</td>
                             </tr>
                         @endforeach
                     </tbody>
-                </table>
-            </div>
+                </x-table>
 
             <div class="py-3 flex flex-col items-center gap-2">
                 <div class="text-[10px] text-[var(--text-muted)]">Mostrando {{ $num($players->firstItem()) }}-{{ $num($players->lastItem()) }} de {{ $num($players->total()) }} characters</div>

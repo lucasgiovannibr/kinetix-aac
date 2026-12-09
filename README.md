@@ -135,6 +135,7 @@ Toda a interface é montada com componentes Blade em `resources/views/components
 | `x-card`, `x-stat` | Caixa interna; número com legenda |
 | `x-alert`, `x-status` | Mensagens: success, error, warning, info |
 | `x-field`, `x-select` | Campo de formulário com label/erro; select de filtros |
+| `x-table` | Tabela: lista com cabeçalho ou `variant="info"` (rótulo → valor) |
 | `x-pagination` | Paginação numerada |
 | `x-icon` | Ícones (traço estilo Lucide) |
 

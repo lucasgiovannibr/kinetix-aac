@@ -17,7 +17,7 @@
         </x-panel>
     @elseif ($character)
         <x-panel title="Informações do Personagem" icon="user">
-            <table class="chr-table">
+            <x-table variant="info">
                 <tbody>
                     <tr><th>Nome:</th><td>{{ $character->name }}</td></tr>
                     <tr><th>Sexo:</th><td>{{ (int) $character->sex === 0 ? 'Female' : 'Male' }}</td></tr>
@@ -33,16 +33,16 @@
                     @if (trim($character->comment) !== '')<tr><th>Comentário:</th><td class="whitespace-pre-line break-words">{{ $character->comment }}</td></tr>@endif
                     <tr><th>Status da Conta:</th><td>@if ($vip)<span class="font-semibold text-[var(--color-success)]">Conta VIP</span>@else Conta Gratuita @endif</td></tr>
                 </tbody>
-            </table>
+            </x-table>
         </x-panel>
 
         @if ($deaths->isNotEmpty())
             <x-panel title="Mortes Recentes" icon="skull">
-                <table class="chr-table">
+                <x-table variant="info">
                     <tbody>
                         @foreach ($deaths as $d)
                             <tr>
-                                <th class="whitespace-nowrap">{{ $date($d->time) }}</th>
+                                <th class="w-px whitespace-nowrap">{{ $date($d->time) }}</th>
                                 <td>
                                     Morreu no nível {{ $d->level }} para
                                     @if ($d->is_player)<a href="{{ route('characters', ['name' => $d->killed_by]) }}" class="rt-link">{{ $d->killed_by }}</a>@else{{ $d->killed_by }}@endif@if ($d->mostdamage_by && $d->mostdamage_by !== $d->killed_by) e
@@ -51,13 +51,13 @@
                             </tr>
                         @endforeach
                     </tbody>
-                </table>
+                </x-table>
             </x-panel>
         @endif
 
         @if ($account)
             <x-panel title="Informações da Conta" icon="user">
-                <table class="chr-table">
+                <x-table variant="info">
                     <tbody>
                         <tr><th>Criado em:</th><td>{{ $account->creation ? $date($account->creation) : '—' }}</td></tr>
                         @php $accountBadges = \App\Support\AccountBadges::visible($account); @endphp
@@ -65,13 +65,12 @@
                             <tr><th>Badges da Conta:</th><td><span class="flex flex-wrap gap-1">@foreach ($accountBadges as $id)<span class="bd-chip" title="{{ \App\Support\AccountBadges::BADGES[$id][3] }}"><x-icon name="award" class="w-3 h-3" />{{ \App\Support\AccountBadges::BADGES[$id][0] }}</span>@endforeach</span></td></tr>
                         @endif
                     </tbody>
-                </table>
+                </x-table>
             </x-panel>
         @endif
 
         <x-panel title="Personagens nesta Conta" icon="users">
-            <div class="overflow-x-auto">
-                <table class="chr-list">
+            <x-table scroll>
                     <thead><tr><th>Nome</th><th>Vocação</th><th class="text-center">Nível</th><th>Mundo</th><th class="w-14"></th></tr></thead>
                     <tbody>
                         @foreach ($others as $p)
@@ -100,8 +99,7 @@
                             </tr>
                         @endforeach
                     </tbody>
-                </table>
-            </div>
+                </x-table>
         </x-panel>
     @endif
 @endsection

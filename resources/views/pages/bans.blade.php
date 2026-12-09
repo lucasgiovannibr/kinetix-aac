@@ -20,28 +20,26 @@
         @if ($bans->isEmpty())
             <p class="py-6 text-center text-xs text-[var(--text-muted)]">Nenhum banimento ativo.</p>
         @else
-            <div class="overflow-x-auto">
-                <table class="w-full text-xs">
+            <x-table scroll>
                     <thead>
-                        <tr class="bg-[var(--box-inner-bg)] border-b border-[var(--box-inner-border)]">
-                            <th class="py-1.5 px-2 text-left">Personagem</th>
-                            <th class="py-1.5 px-2 text-left">Motivo</th>
-                            <th class="py-1.5 px-2 text-left whitespace-nowrap">Banido</th>
-                            <th class="py-1.5 px-2 text-left whitespace-nowrap">Expira</th>
+                        <tr>
+                            <th>Personagem</th>
+                            <th>Motivo</th>
+                            <th class="whitespace-nowrap">Banido</th>
+                            <th class="whitespace-nowrap">Expira</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach ($bans as $i => $b)
-                            <tr @class(['border-b border-[var(--box-inner-border)] hover:bg-[var(--hover-bg)]', 'bg-[var(--box-inner-bg)]/30' => $i % 2 === 0])>
-                                <td class="py-1 px-2">@if ($b->name)<a href="{{ route('characters', ['name' => $b->name]) }}" class="rt-link">{{ $b->name }}</a>@else <span class="text-[var(--text-muted)]">—</span>@endif</td>
-                                <td class="py-1 px-2">{{ $b->reason }}</td>
-                                <td class="py-1 px-2 whitespace-nowrap">{{ $fmt($b->banned_at) }}</td>
-                                <td class="py-1 px-2 whitespace-nowrap">{!! $b->permanent ? '<span class="font-semibold text-[var(--color-danger)]">Permanente</span>' : e($fmt($b->expires_at)) !!}</td>
+                            <tr>
+                                <td>@if ($b->name)<a href="{{ route('characters', ['name' => $b->name]) }}" class="rt-link">{{ $b->name }}</a>@else <span class="text-[var(--text-muted)]">—</span>@endif</td>
+                                <td>{{ $b->reason }}</td>
+                                <td class="whitespace-nowrap">{{ $fmt($b->banned_at) }}</td>
+                                <td class="whitespace-nowrap">{!! $b->permanent ? '<span class="font-semibold text-[var(--color-danger)]">Permanente</span>' : e($fmt($b->expires_at)) !!}</td>
                             </tr>
                         @endforeach
                     </tbody>
-                </table>
-            </div>
+                </x-table>
         @endif
         <x-pagination :paginator="$bans" label="banimentos" />
     </div></div>

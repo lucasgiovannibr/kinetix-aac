@@ -43,6 +43,26 @@
         </div>
     </x-panel>
 
+    <x-panel title="Tabelas (x-table)" icon="file-text">
+        <div class="grid gap-3 md:grid-cols-2">
+            <x-table scroll>
+                <thead><tr><th>Nome</th><th>Vocação</th><th class="text-right">Nível</th></tr></thead>
+                <tbody>
+                    <tr><td><a href="#" class="rt-link">Knight Hero</a></td><td>Elite Knight</td><td class="text-right">312</td></tr>
+                    <tr><td><a href="#" class="rt-link">Mage Lord</a></td><td>Master Sorcerer</td><td class="text-right">287</td></tr>
+                    <tr><td><a href="#" class="rt-link">Druid Bloom</a></td><td>Elder Druid</td><td class="text-right">250</td></tr>
+                </tbody>
+            </x-table>
+            <x-table variant="info">
+                <tbody>
+                    <tr><th><x-icon name="user" class="w-3 h-3" />Nome</th><td>Knight Hero</td></tr>
+                    <tr><th><x-icon name="award" class="w-3 h-3" />Vocação</th><td>Elite Knight</td></tr>
+                    <tr><th><x-icon name="zap" class="w-3 h-3" />Nível</th><td>312</td></tr>
+                </tbody>
+            </x-table>
+        </div>
+    </x-panel>
+
     <x-panel title="Formulários (x-field, x-select)" icon="pen-line">
         <div class="grid gap-3 sm:grid-cols-2">
             <x-field name="demo_name" label="Nome do Personagem" icon="user" placeholder="Ex: Knight Hero" hint="Entre 3 e 29 letras." />

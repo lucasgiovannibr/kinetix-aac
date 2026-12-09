@@ -19,38 +19,36 @@
         @if ($totalWeek === 0)
             <p class="py-6 text-center text-xs text-[var(--text-muted)]">Nenhuma morte nos últimos 7 dias.</p>
         @else
-            <div class="overflow-x-auto">
-                <table class="w-full text-xs">
+            <x-table scroll>
                     <thead>
-                        <tr class="bg-[var(--box-inner-bg)] border-b border-[var(--box-inner-border)]">
-                            <th class="py-1.5 px-2 text-left">Raça</th>
-                            <th class="py-1.5 px-2 text-center border-l border-[var(--box-inner-border)]">Último Dia</th>
-                            <th class="py-1.5 px-2 text-center border-l border-[var(--box-inner-border)]">Última Semana</th>
+                        <tr>
+                            <th>Raça</th>
+                            <th class="text-center border-l border-[var(--box-inner-border)]">Último Dia</th>
+                            <th class="text-center border-l border-[var(--box-inner-border)]">Última Semana</th>
                         </tr>
                     </thead>
                     <tbody>
                         @if ($players)
                             <tr class="border-b border-[var(--box-inner-border)] bg-[var(--box-inner-bg)]/30 font-semibold">
-                                <td class="py-1 px-2">Jogadores</td>
-                                <td class="py-1 px-2 text-center border-l border-[var(--box-inner-border)]">{{ $n($players->day) }}</td>
-                                <td class="py-1 px-2 text-center border-l border-[var(--box-inner-border)]">{{ $n($players->week) }}</td>
+                                <td>Jogadores</td>
+                                <td class="text-center border-l border-[var(--box-inner-border)]">{{ $n($players->day) }}</td>
+                                <td class="text-center border-l border-[var(--box-inner-border)]">{{ $n($players->week) }}</td>
                             </tr>
                         @endif
                         @foreach ($creatures as $i => $c)
                             <tr @class(['border-b border-[var(--box-inner-border)] hover:bg-[var(--hover-bg)]', 'bg-[var(--box-inner-bg)]/30' => $i % 2 === 1])>
-                                <td class="py-1 px-2">{{ $c->race }}</td>
-                                <td class="py-1 px-2 text-center border-l border-[var(--box-inner-border)]">{{ $n($c->day) }}</td>
-                                <td class="py-1 px-2 text-center border-l border-[var(--box-inner-border)]">{{ $n($c->week) }}</td>
+                                <td>{{ $c->race }}</td>
+                                <td class="text-center border-l border-[var(--box-inner-border)]">{{ $n($c->day) }}</td>
+                                <td class="text-center border-l border-[var(--box-inner-border)]">{{ $n($c->week) }}</td>
                             </tr>
                         @endforeach
                         <tr class="bg-[var(--box-inner-bg)] font-bold">
-                            <td class="py-1.5 px-2">Total</td>
-                            <td class="py-1.5 px-2 text-center border-l border-[var(--box-inner-border)]">{{ $n($totalDay) }}</td>
-                            <td class="py-1.5 px-2 text-center border-l border-[var(--box-inner-border)]">{{ $n($totalWeek) }}</td>
+                            <td>Total</td>
+                            <td class="text-center border-l border-[var(--box-inner-border)]">{{ $n($totalDay) }}</td>
+                            <td class="text-center border-l border-[var(--box-inner-border)]">{{ $n($totalWeek) }}</td>
                         </tr>
                     </tbody>
-                </table>
-            </div>
+                </x-table>
         @endif
     </div></div>
 

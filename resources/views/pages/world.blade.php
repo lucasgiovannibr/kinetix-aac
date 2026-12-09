@@ -10,7 +10,7 @@
 @section('content')
     <x-panel :title="'Informações do Mundo - '.$world['name']" icon="users">
         <x-back-link :href="route('worlds')" class="mb-3">Voltar para Visão Geral</x-back-link>
-        <table class="mng-info">
+        <x-table variant="info">
             <tbody>
                 <tr><th>Status:</th><td>{!! $world['up'] ? '<span class="font-semibold text-[var(--color-success)]">Online</span>' : '<span class="font-semibold text-[var(--color-danger)]">Offline</span>' !!}</td></tr>
                 <tr><th>Jogadores Online:</th><td>{{ $n($world['online']) }}</td></tr>
@@ -19,7 +19,7 @@
                 <tr><th>Tipo de PvP:</th><td>{{ $world['pvp'] }}</td></tr>
                 @if ($world['created'])<tr><th>Data de Criação:</th><td>{{ $world['created']->translatedFormat('j \d\e M. \d\e Y') }}</td></tr>@endif
             </tbody>
-        </table>
+        </x-table>
     </x-panel>
 
     <x-panel :title="'Jogadores Online ('.$n($world['online']).')'" icon="users">
@@ -33,8 +33,7 @@
         @if ($players->isEmpty())
             <p class="py-4 text-center text-xs text-[var(--text-muted)]">Nenhum jogador online{{ $letter ? " com a letra {$letter}" : '' }}.</p>
         @else
-            <div class="overflow-x-auto">
-                <table class="chr-list min-w-max">
+            <x-table scroll class="min-w-max">
                     <thead>
                         <tr>
                             @foreach (['name' => 'Nome', 'level' => 'Nível', 'vocation' => 'Vocação'] as $key => $label)
@@ -51,8 +50,7 @@
                             </tr>
                         @endforeach
                     </tbody>
-                </table>
-            </div>
+                </x-table>
         @endif
     </x-panel>
 @endsection

@@ -9,7 +9,7 @@
         <x-back-link :href="route('account')" class="mb-3">Voltar para Conta</x-back-link>
 
         <x-card class="mb-4">
-            <table class="mng-info">
+            <x-table variant="info">
                 <tbody>
                     <tr><th><x-icon name="user" class="w-3 h-3" />Nome</th><td class="font-semibold text-[var(--text-link)]">{{ $character->name }}</td></tr>
                     <tr><th><x-icon name="award" class="w-3 h-3" />Vocação</th><td>{{ $character->vocation_name }}</td></tr>
@@ -19,7 +19,7 @@
                     <tr><th><x-icon name="eye" class="w-3 h-3" />Status</th>
                         <td>{!! $online ? '<span class="font-semibold text-[var(--color-success)]">Online</span>' : '<span class="text-[var(--color-danger)]">Offline</span>' !!}</td></tr>
                 </tbody>
-            </table>
+            </x-table>
         </x-card>
 
         <form method="POST" action="{{ route('account.characters.update', $character->id) }}" class="space-y-4">

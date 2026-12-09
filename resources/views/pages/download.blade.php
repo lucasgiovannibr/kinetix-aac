@@ -36,15 +36,13 @@
     </x-panel>
 
     <x-panel title="Requisitos do Sistema" icon="settings">
-        <div class="overflow-x-auto">
-            <table class="si-table">
+        <x-table scroll>
                 <thead><tr><th>Item</th><th>Mínimo</th><th>Recomendado</th></tr></thead>
                 <tbody>
                     @foreach (config('ot.download.requirements') as [$item, $min, $rec])
                         <tr><td class="font-semibold">{{ $item }}</td><td>{{ $min }}</td><td>{{ $rec }}</td></tr>
                     @endforeach
                 </tbody>
-            </table>
-        </div>
+            </x-table>
     </x-panel>
 @endsection

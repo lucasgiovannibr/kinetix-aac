@@ -13,7 +13,7 @@
     <x-panel title="Informações Gerais" icon="user">
         <x-back-link :href="route('account')" class="mb-3">Voltar para Conta</x-back-link>
 
-        <table class="mng-info">
+        <x-table variant="info">
             <tbody>
                 <tr><th><x-icon name="mail" class="w-3 h-3" />Endereço de E-mail</th><td>{{ $account->email }}</td></tr>
                 <tr><th><x-icon name="hourglass" class="w-3 h-3" />Criado</th><td>{{ $account->creation ? $fmt($account->creation) : '—' }}</td></tr>
@@ -30,7 +30,7 @@
                 <tr><th><x-icon name="award" class="w-3 h-3" />Tournament Coins</th><td>{{ number_format($account->tournament_coins, 0, ',', '.') }}</td></tr>
                 <tr><th><x-icon name="sparkles" class="w-3 h-3" />Pontos de Lealdade</th><td>{{ number_format($loyalty, 0, ',', '.') }} <a href="{{ route('vip') }}" class="rt-link text-[10px]">(ver títulos)</a></td></tr>
             </tbody>
-        </table>
+        </x-table>
 
         <div class="mt-3 border-t border-[var(--box-inner-border)] pt-3">
             <div class="flex items-start justify-between gap-2">
@@ -192,13 +192,13 @@
         <div id="perfil-body">
             @error('profile')<p class="mb-2 text-center text-[11px] font-medium text-[var(--color-danger)]">{{ $message }}</p>@enderror
             @if (! $editing)
-                <table class="mng-info">
+                <x-table variant="info">
                     <tbody>
                         <tr><th><x-icon name="user" class="w-3 h-3" />Nome Completo</th><td>{{ $profile->full_name }}</td></tr>
                         <tr><th><x-icon name="globe" class="w-3 h-3" />País</th><td>{{ $profile->country }}</td></tr>
                         <tr><th><x-icon name="phone" class="w-3 h-3" />Telefone</th><td>{{ $profile->phone ?: '—' }}</td></tr>
                     </tbody>
-                </table>
+                </x-table>
                 @if ($nextEdit)
                     <x-alert type="info" icon="info" class="mt-3">Você pode editar suas informações a cada 30 dias. Próxima edição disponível em {{ $nextEdit->format('d/m/Y') }}.</x-alert>
                 @else
@@ -253,7 +253,7 @@
                 Sua conta não possui punições registradas.
             </div>
         @else
-            <table class="rt-table rt-table-striped">
+            <x-table>
                 <thead><tr><th>Motivo</th><th>Aplicada em</th><th>Termina em</th><th class="text-right">Situação</th></tr></thead>
                 <tbody>
                     @foreach ($punishments as $p)
@@ -265,7 +265,7 @@
                         </tr>
                     @endforeach
                 </tbody>
-            </table>
+            </x-table>
         @endif
     </x-panel>
 

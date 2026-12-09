@@ -16,8 +16,7 @@
 
 @section('content')
     <x-panel title="Benefícios VIP" icon="crown">
-        <div class="overflow-x-auto">
-            <table class="vp-table">
+        <x-table scroll>
                 <thead>
                     <tr>
                         <th>Benefício</th>
@@ -37,8 +36,7 @@
                         </tr>
                     @endforeach
                 </tbody>
-            </table>
-        </div>
+            </x-table>
         <div class="mt-3 flex flex-wrap justify-center gap-2">
             @auth
                 <x-button icon="crown" :href="route('shop')">Comprar Tempo VIP</x-button>
@@ -75,8 +73,7 @@
                 </x-card>
             @endif
 
-            <div class="overflow-x-auto">
-                <table class="vp-table">
+            <x-table scroll>
                     <thead><tr><th>Título</th><th class="text-center">Pontos Necessários</th><th class="text-center">Bônus nas Skills</th></tr></thead>
                     <tbody>
                         @foreach ($titles as [$title, $points])
@@ -87,18 +84,17 @@
                             </tr>
                         @endforeach
                     </tbody>
-                </table>
-            </div>
+                </x-table>
 
             <div class="mt-3 overflow-x-auto">
-                <table class="vp-table">
+                <x-table>
                     <thead><tr><th>Pontos Mínimos</th><th class="text-center">Bônus nas Skills</th></tr></thead>
                     <tbody>
                         @foreach (config('ot.loyalty.bonus') as [$min, $pct])
                             <tr><td>{{ $n($min) }}</td><td class="text-center">{{ $fmtPct($pct * $rules['multiplier']) }}</td></tr>
                         @endforeach
                     </tbody>
-                </table>
+                </x-table>
             </div>
 
             <p class="mt-3 text-[11px] text-[var(--text-muted)]">O bônus aumenta o progresso de todas as skills e do magic level, para todas as vocações. Ele é uma porcentagem do treino acumulado, então quem treinou mais ganha mais níveis com o mesmo bônus.</p>

@@ -59,7 +59,7 @@
 
     @if ($mine->isNotEmpty())
         <x-panel title="Minhas Candidaturas" icon="ticket">
-            <table class="chr-list">
+            <x-table>
                 <thead><tr><th>Personagem</th><th>Enviada</th><th>Situação</th><th></th></tr></thead>
                 <tbody>
                     @foreach ($mine as $app)
@@ -75,7 +75,7 @@
                         </tr>
                     @endforeach
                 </tbody>
-            </table>
+            </x-table>
         </x-panel>
     @endif
 @endsection

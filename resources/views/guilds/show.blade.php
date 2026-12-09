@@ -29,8 +29,7 @@
     </x-panel>
 
     <x-panel :title="'Membros da Guilda ('.$members->count().')'" icon="users">
-        <div class="overflow-x-auto">
-            <table class="chr-list min-w-max">
+        <x-table scroll class="min-w-max">
                 <thead><tr><th>Rank</th><th>Nome e Título</th><th>Vocação</th><th class="text-center">Nível</th><th class="text-right">Status</th></tr></thead>
                 <tbody>
                     @php
@@ -49,7 +48,6 @@
                         @endphp
                     @endforeach
                 </tbody>
-            </table>
-        </div>
+            </x-table>
     </x-panel>
 @endsection

@@ -28,7 +28,7 @@
 
             <form method="POST" action="{{ route('account.terminate') }}">
                 @csrf
-                <table class="dl-table">
+                <x-table variant="info">
                     <tbody>
                         <tr>
                             <th><label for="password" class="inline-flex items-center gap-1"><x-icon name="lock" class="w-3 h-3" />Senha:</label></th>
@@ -45,7 +45,7 @@
                             </td>
                         </tr>
                     </tbody>
-                </table>
+                </x-table>
                 <div class="mt-3 flex justify-center gap-2">
                     <x-button variant="danger" icon="file-warning">Solicitar Exclusão</x-button>
                     <x-button variant="secondary" :href="route('account.manage')">Voltar</x-button>

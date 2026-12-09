@@ -18,7 +18,7 @@
         @else
             <p class="mb-3 text-xs">A Recovery Key permite trocar a senha da conta pela página "Perdeu a Conta?", mesmo sem acesso ao e-mail. Cada chave vale uma vez; comprar uma nova substitui a anterior.</p>
 
-            <table class="dl-table mb-3">
+            <x-table variant="info" class="mb-3">
                 <tbody>
                     <tr><th>Situação</th>
                         <td>
@@ -30,7 +30,7 @@
                     </tr>
                     @if ($product)<tr><th>Preço</th><td>{{ \App\Support\Shop::money($product['price']) }}</td></tr>@endif
                 </tbody>
-            </table>
+            </x-table>
 
             @if ($pending)
                 <p class="mb-3 text-center text-[11px] text-[var(--text-muted)]">Há uma compra aguardando confirmação do pagamento (<a href="{{ route('shop.done', $pending) }}" class="rt-link">pedido #{{ $pending->id }}</a>). A chave aparece aqui assim que o pagamento for confirmado.</p>
