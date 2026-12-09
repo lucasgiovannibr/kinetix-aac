@@ -376,6 +376,43 @@ class GuildTest extends TestCase
         $this->assertSame(GuildWars::CANCELLED, (int) $wars()->where('id', $new)->value('status'));
     }
 
+    public function test_transfer_leadership_and_dissolve(): void
+    {
+        $leaderAcc = $this->account('leader');
+        $leader = $this->player($leaderAcc, 'Old Leader');
+        $guild = Guilds::create('Guild A', $leader);
+        $viceAcc = $this->account('vice');
+        $vice = $this->player($viceAcc, 'Vice Guy');
+        $this->join($guild, $vice, 2);
+        $member = $this->player($this->account('member'), 'Member Guy');
+        $this->join($guild, $member, 1);
+        $canary = DB::connection('canary');
+
+        // Só o líder; só para vice; senha obrigatória.
+        $this->actingAs($viceAcc)->post('/guilds/Guild A/leader', ['player' => $vice, 'password' => 'segredo123'])->assertForbidden();
+        $this->actingAs($leaderAcc)->get('/guilds/Guild A/manage')->assertOk()->assertSee('Passar Liderança')->assertSee('Dissolver Guilda');
+        $this->post('/guilds/Guild A/leader', ['player' => $member, 'password' => 'segredo123'])->assertSessionHasErrors('leadership', null, 'leadership');
+        $this->post('/guilds/Guild A/leader', ['player' => $vice, 'password' => 'errada'])->assertSessionHasErrors('leadership', null, 'leadership');
+        $this->post('/guilds/Guild A/leader', ['player' => $vice, 'password' => 'segredo123'])->assertRedirect('/guilds/Guild%20A');
+        $this->assertSame($vice, (int) $canary->table('guilds')->where('id', $guild)->value('ownerid'));
+        $this->assertSame(Guilds::rankIdForLevel($guild, 3), (int) $this->membership($vice)->rank_id);
+        $this->assertSame(Guilds::rankIdForLevel($guild, 2), (int) $this->membership($leader)->rank_id);
+        $this->get('/guilds/Guild A/manage')->assertOk()->assertDontSee('Passar Liderança');
+
+        // Dissolver: bloqueado com guerra pendente; depois apaga a guilda e os dados do site.
+        $other = Guilds::create('Guild B', $this->player($this->account('other'), 'Other Leader'));
+        $war = $canary->table('guild_wars')->insertGetId(['guild1' => $other, 'guild2' => $guild, 'name1' => 'Guild B', 'name2' => 'Guild A', 'status' => 0, 'started' => time(), 'ended' => 0, 'frags_limit' => 10, 'payment' => 0, 'duration_days' => 7]);
+        $this->actingAs($viceAcc)->delete('/guilds/Guild A', ['password' => 'segredo123'])->assertSessionHasErrors('leadership', null, 'leadership');
+        $canary->table('guild_wars')->where('id', $war)->update(['status' => 3]);
+        GuildProfile::create(['guild_id' => $guild, 'description' => 'x']);
+        $this->delete('/guilds/Guild A', ['password' => 'segredo123'])->assertRedirect('/guilds');
+        $this->assertNull(Guilds::findByName('Guild A'));
+        $this->assertSame(0, $canary->table('guild_membership')->where('guild_id', $guild)->count());
+        $this->assertSame(0, $canary->table('guild_ranks')->where('guild_id', $guild)->count());
+        $this->assertSame(0, GuildProfile::where('guild_id', $guild)->count());
+        $this->assertSame(0, GuildMemberJoin::where('guild_id', $guild)->count());
+    }
+
     public function test_create_guild_and_view_it(): void
     {
         $this->get('/guilds/create')->assertRedirect('/login');

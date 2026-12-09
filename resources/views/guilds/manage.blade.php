@@ -121,4 +121,39 @@
             <p class="mt-2 text-[10px] text-muted">Vice-líderes convidam, aceitam candidaturas e gerenciam membros. Os 3 ranks originais não podem ser apagados. O jogo mostra nomes novos depois que todos os membros saírem do jogo.</p>
         </x-panel>
     @endif
+
+    @if ($canLeadership)
+        <x-panel title="Liderança" icon="crown">
+            @if ($errors->leadership->any())<x-alert type="error" class="mb-3">{{ $errors->leadership->first() }}</x-alert>@endif
+
+            <x-card title="Passar liderança">
+                @if (empty($heirs))
+                    <p class="text-xs text-muted">A liderança só passa para um vice-líder. Promova um membro a vice na lista de membros acima.</p>
+                @else
+                    <form method="POST" action="{{ route('guilds.leader.transfer', $guild->name) }}" class="space-y-3" data-confirm="Passar a liderança? Você vira vice-líder e só o novo líder pode devolver.">
+                        @csrf
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <x-form-select name="player" label="Novo líder" icon="crown" :options="$heirs" />
+                            <x-field name="password" id="leader-password" type="password" label="Senha da conta" icon="lock" autocomplete="current-password" required />
+                        </div>
+                        <div class="flex justify-end"><x-button icon="crown">Passar Liderança</x-button></div>
+                    </form>
+                @endif
+            </x-card>
+
+            <x-card title="Dissolver guilda" class="mt-3">
+                <form method="POST" action="{{ route('guilds.destroy', $guild->name) }}" class="space-y-3" data-confirm="Dissolver {{ $guild->name }}? Todos saem da guilda e isso não pode ser desfeito.">
+                    @csrf
+                    @method('DELETE')
+                    <x-alert type="warning">
+                        A guilda é apagada de vez: todos os membros saem e os ranks e convites somem.
+                        @if ($balance > 0)O saldo do banco da guilda ({{ number_format($balance, 0, ',', '.') }} gold) é perdido.@endif
+                        Não dá para dissolver com guerra ativa ou convite de guerra pendente, nem com membros online.
+                    </x-alert>
+                    <x-field name="password" id="dissolve-password" type="password" label="Senha da conta" icon="lock" autocomplete="current-password" required />
+                    <div class="flex justify-end"><x-button variant="danger" icon="trash-2">Dissolver Guilda</x-button></div>
+                </form>
+            </x-card>
+        </x-panel>
+    @endif
 @endsection

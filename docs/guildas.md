@@ -223,7 +223,7 @@ Cada controller com Form Request para validação, `data-confirm` nos botões de
 4. ✅ Perfil (painel Gerenciar, líder e vice): descrição (tabela `guild_profiles`), MOTD, logo (PNG 64×64 em `storage/app/private/guild-logos`, servido por `/guilds/{name}/logo`) + página pública com descrição, data de entrada (`guild_member_joins`; quem já era membro fica com "—") e ocultar offline.
 5. ✅ Candidaturas abrir/fechar (`guild_profiles.applications_open`) + bloco de requisitos + limite de 1 pendente por personagem + personagem agendado para exclusão não se candidata.
 6. ✅ Guerras (página `/guilds/{name}/wars`, só o líder age): declarar (10–1000 kills, 7–180 dias), aceitar, recusar, cancelar, expiração de 72 h, render-se com senha (coluna `surrender_guild`, vencedor = o outro lado).
-7. Passar liderança e dissolver.
+7. ✅ Passar liderança (só para um vice; o antigo líder vira vice) e dissolver (bloqueado com guerra ativa/pendente ou membro online; histórico de guerras fica). Ambos pedem senha, no painel Liderança do Gerenciar.
 8. Depois: log de eventos, taxa de guerra (no servidor), MOTD no jogo.
 
 Cada etapa com feature test (`tests/Feature/GuildTest.php` ou arquivos por área) e conferência no navegador (desktop e celular).

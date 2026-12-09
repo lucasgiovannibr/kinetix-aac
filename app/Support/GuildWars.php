@@ -93,6 +93,16 @@ class GuildWars
             ->exists();
     }
 
+    /** A guilda tem guerra ativa ou convite de guerra ainda válido (enviado ou recebido)? */
+    public static function hasOpenWarsFor(int $guildId): bool
+    {
+        return Guilds::db()->table('guild_wars')
+            ->where(fn ($q) => $q->where('guild1', $guildId)->orWhere('guild2', $guildId))
+            ->where(fn ($q) => $q->where('status', self::ACTIVE)
+                ->orWhere(fn ($q) => $q->where('status', self::INVITE)->where('started', '>', now()->subHours(self::INVITE_HOURS)->timestamp)))
+            ->exists();
+    }
+
     public static function declare(object $guild, object $enemy, int $frags, int $days): int
     {
         return Guilds::db()->table('guild_wars')->insertGetId([

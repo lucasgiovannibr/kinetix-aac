@@ -7,6 +7,7 @@ use App\Models\CharacterDeletion;
 use App\Models\GuildApplication;
 use App\Models\GuildMemberJoin;
 use App\Models\GuildProfile;
+use App\Policies\GuildPolicy;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -136,6 +137,47 @@ class Guilds
     public static function acceptsApplications(int $guildId): bool
     {
         return (bool) (GuildProfile::where('guild_id', $guildId)->value('applications_open') ?? true);
+    }
+
+    /** Id do rank original (menor id) do nível informado. */
+    public static function rankIdForLevel(int $guildId, int $level): ?int
+    {
+        $id = static::db()->table('guild_ranks')->where('guild_id', $guildId)->where('level', $level)->min('id');
+
+        return $id === null ? null : (int) $id;
+    }
+
+    /** Passa a liderança: novo líder no rank de líder e em `ownerid`; o antigo vai para o rank de vice. */
+    public static function transferLeadership(object $guild, int $newLeaderId): void
+    {
+        $leaderRank = static::rankIdForLevel($guild->id, GuildPolicy::LEADER);
+        $viceRank = static::rankIdForLevel($guild->id, GuildPolicy::VICE);
+
+        static::db()->transaction(function () use ($guild, $newLeaderId, $leaderRank, $viceRank) {
+            $memberships = static::db()->table('guild_membership')->where('guild_id', $guild->id);
+            (clone $memberships)->where('player_id', $guild->ownerid)->update(['rank_id' => $viceRank]);
+            (clone $memberships)->where('player_id', $newLeaderId)->update(['rank_id' => $leaderRank]);
+            static::db()->table('guilds')->where('id', $guild->id)->update(['ownerid' => $newLeaderId]);
+        });
+    }
+
+    /**
+     * Apaga a guilda: membros, ranks e convites no jogo; perfil, logo, datas de entrada e candidaturas pendentes no site.
+     * O histórico de guerras fica (a guerra guarda os nomes das guildas).
+     */
+    public static function dissolve(object $guild): void
+    {
+        static::db()->transaction(function () use ($guild) {
+            foreach (['guild_invites', 'guild_membership', 'guild_ranks'] as $table) {
+                static::db()->table($table)->where('guild_id', $guild->id)->delete();
+            }
+            static::db()->table('guilds')->where('id', $guild->id)->delete();
+        });
+
+        GuildLogo::delete($guild->id);
+        GuildProfile::where('guild_id', $guild->id)->delete();
+        GuildMemberJoin::where('guild_id', $guild->id)->delete();
+        GuildApplication::where('guild_id', $guild->id)->where('status', 'pending')->update(['status' => 'rejected']);
     }
 
     public static function isOnline(int $playerId): bool
