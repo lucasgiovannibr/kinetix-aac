@@ -104,9 +104,10 @@ class GuildTest extends TestCase
 
         $this->get('/guild-wars')->assertOk()
             ->assertSee('Guerras Ativas')->assertSee('10 kills para vencer')
-            ->assertSee('Blue Team</strong> venceu!', false)->assertSee('atingiu o limite de kills')
+            ->assertSee('Blue Team</strong> venceu!', false)->assertSee('Detalhes')
             ->assertSee('1 vitórias');
-        $this->get("/guild-wars/{$ended}")->assertOk()->assertSee('Maiores Matadores')->assertSee('Kills (2)');
+        $this->get("/guild-wars/{$ended}")->assertOk()->assertSee('Detalhes da Guerra')->assertSee('Registro de Mortes (2)')
+            ->assertSeeInOrder(['Blue One', 'matou', 'Red One']);
         $this->get('/guild-wars/999')->assertNotFound();
     }
 }

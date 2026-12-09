@@ -122,11 +122,12 @@
     /* Controle compacto de filtros (selects e inputs das listas: rankings, bazar, guildas...) */
     .rt-control {
         width: 100%; padding: .375rem .75rem; font-size: 12px; color: var(--foreground); cursor: pointer;
-        background: var(--box-inner-bg); border: 1px solid var(--box-border, var(--box-inner-border)); border-radius: .25rem; transition: all .2s;
+        background: var(--color-parchment); border: 1px solid var(--box-border, var(--box-inner-border)); border-radius: .25rem; transition: all .2s;
     }
     input.rt-control { cursor: text; }
+    .rt-control::placeholder { color: var(--color-muted); opacity: .6; }
     .rt-control:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 50%, transparent); }
-    .rt-control:disabled { cursor: default; opacity: .8; }
+    .rt-control:disabled { cursor: default; background: var(--box-inner-bg); border-color: var(--color-box); opacity: .8; }
 
     /* <x-code-input>: caixa de código (2FA, Recovery Key) */
     .rt-code { width: 5.25rem; height: 2.6rem; text-align: center; font-family: ui-monospace, monospace; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--foreground); background: var(--input-code-bg); border: 1px solid var(--box-inner-border); border-radius: .25rem; }

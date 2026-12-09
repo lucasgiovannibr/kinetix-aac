@@ -75,7 +75,7 @@ class BazaarBidTest extends TestCase
         $y = $this->account('ybuyer', 500);
         $auction = $this->auction($seller);
 
-        $this->actingAs($x)->get("/bazaar/{$auction}/bid?amount=900")->assertOk()->assertSee('Confirmar lance de 900 coins');
+        $this->actingAs($x)->get("/bazaar/{$auction}/bid?amount=900")->assertOk()->assertSee('Revise seu lance')->assertSee('Confirmar e enviar lance')->assertSee('900');
         $this->actingAs($x)->post("/bazaar/{$auction}/bid", ['amount' => 900])->assertRedirect('/bazaar/bids')->assertSessionHas('status');
         $this->assertSame([$x->id, 100, 900], $this->state($auction));
         $this->assertSame([410, 90], $this->coins($x));
@@ -112,6 +112,11 @@ class BazaarBidTest extends TestCase
         // 10% de 1000 = 100 de reserva, a conta só tem 60.
         $this->actingAs($buyer)->post("/bazaar/{$auction}/bid", ['amount' => 1000])->assertSessionHasErrors('amount');
         $this->assertSame([60, 0], $this->coins($buyer));
+
+        // Pela tela de confirmação, o lance sem saldo volta para a página do leilão com o aviso.
+        $this->actingAs($buyer)->get("/bazaar/{$auction}/bid?amount=1000")
+            ->assertRedirect("/bazaar/{$auction}")->assertSessionHasErrors(['amount' => 'Coins transferíveis insuficientes para dar este lance.']);
+        $this->actingAs($buyer)->followingRedirects()->get("/bazaar/{$auction}/bid?amount=1000")->assertSee('Coins transferíveis insuficientes para dar este lance.');
 
         $ended = $this->auction($seller, ['end_at' => time() - 60], 'Late Knight');
         $this->actingAs($buyer)->post("/bazaar/{$ended}/bid", ['amount' => 100])->assertSessionHasErrors(['amount' => 'Este leilão não está recebendo lances.']);

@@ -70,6 +70,7 @@
         <div class="flex flex-wrap items-center gap-4 text-xs">
             <span class="inline-flex items-center gap-1"><x-coin />1.500 Coins</span>
             <span class="inline-flex items-center gap-1"><x-coin :transferable="false" />250 Coins (não transferíveis)</span>
+            <span class="inline-flex items-center gap-1"><x-coin cosmetic />3 Cosmetic Tokens</span>
             <x-coin :size="24" />
             <x-coin :transferable="false" :size="24" />
             <x-coin :size="36" />
@@ -138,6 +139,7 @@
         </form>
     </x-panel>
     <x-panel title="Char Bazaar (x-bazaar.*)" icon="gavel">
+        <x-bazaar.range label="Nível" name="level" :min="100" class="mb-3 text-xs" />
         <x-bazaar.tabs :tabs="['general' => ['Geral', 'layout-dashboard'], 'items' => ['Itens', 'backpack']]" active="general" url="#">
             <div class="space-y-3">
                 <x-bazaar.stats :rows="['Pontos de Vida' => 10055, 'Bênçãos' => '6/8']">

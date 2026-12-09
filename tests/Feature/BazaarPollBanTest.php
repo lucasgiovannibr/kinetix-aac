@@ -6,6 +6,7 @@ use App\Models\Canary\Account;
 use App\Models\Poll;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 class BazaarPollBanTest extends TestCase
@@ -78,6 +79,7 @@ class BazaarPollBanTest extends TestCase
 
         $this->get('/bazaar')->assertOk()->assertSee('Sorc For Sale')->assertSee('Knight For Sale')->assertDontSee('Sold Guy')
             ->assertSee('117 Magic Level')->assertSee('Lance Atual:')->assertSee('Lance Mínimo:');
+        $this->get("/bazaar/{$sorc}")->assertOk()->assertSee('117 Magic Level');
         $this->get('/bazaar?vocation=1')->assertSee('Sorc For Sale')->assertDontSee('Knight For Sale');
         $this->get('/bazaar?level_min=100')->assertDontSee('Knight For Sale');
         $this->get('/bazaar/history')->assertOk()->assertSee('Sold Guy')->assertSee('Lance Vencedor:')->assertSee('777');
@@ -86,8 +88,45 @@ class BazaarPollBanTest extends TestCase
         $this->actingAs($seller)->get('/bazaar/my-auctions')->assertSee('Sold Guy')->assertSee('Knight For Sale');
         $this->actingAs($buyer)->get('/bazaar/bids')->assertSee('Sorc For Sale')->assertSee('(vencendo)')->assertDontSee('Knight For Sale');
         $this->post("/bazaar/{$sorc}/watch")->assertRedirect();
-        $this->get('/bazaar/watched')->assertSee('Sorc For Sale')->assertDontSee('Knight For Sale');
+        $this->get('/bazaar/watched')->assertSee('Leilões Observados')->assertSee('Sorc For Sale')->assertDontSee('Knight For Sale');
+        $this->get('/bazaar/watched?status=finished')->assertDontSee('Sorc For Sale');
+        $this->get('/bazaar/watched?status=active')->assertSee('Sorc For Sale');
         $this->post("/bazaar/{$sorc}/watch");
         $this->get('/bazaar/watched')->assertDontSee('Sorc For Sale');
+
+        // Páginas pessoais sem leilões mostram o aviso de lista vazia.
+        $this->actingAs($this->account('nobody'));
+        $this->get('/bazaar/bids')->assertOk()->assertSee('Você ainda não deu nenhum lance.')->assertSee('Ver Leilões');
+        $this->get('/bazaar/my-auctions')->assertOk()->assertSee('estão prestes a começar')->assertSee('Você não tem leilões de personagens nos últimos 30 dias.');
+    }
+
+    public function test_bazaar_skill_extras_item_and_status_filters(): void
+    {
+        $root = sys_get_temp_dir().'/bz-'.uniqid();
+        mkdir("{$root}/data/items", 0777, true);
+        file_put_contents("{$root}/config.lua", '');
+        file_put_contents("{$root}/data/items/items.xml", '<items><item id="3079" name="boots of haste"/><item id="3031" name="gold coin"/></items>');
+        config(['ot.client.canary_config' => "{$root}/config.lua"]);
+
+        $seller = $this->account('seller');
+        $db = DB::connection('canary');
+        $mage = $this->player($seller, 'Strong Mage', 300, 5);
+        $db->table('players')->where('id', $mage)->update(['maglevel' => 110, 'boss_points' => 900]);
+        $db->table('player_charms')->insert(['player_id' => $mage, 'max_charm_points' => 4000]);
+        $db->table('player_items')->insert(['player_id' => $mage, 'pid' => 8, 'sid' => 101, 'itemtype' => 3079, 'count' => 1, 'attributes' => '']);
+        $this->auction($mage, $seller->id, 1);
+        $this->auction($this->player($seller, 'Weak Knight', 80, 8), $seller->id, 1);
+        $this->auction($this->player($seller, 'Sold Druid', 90, 2), $seller->id, 3, ['current_bid' => 500, 'end_at' => time() - 3600]);
+        $this->auction($this->player($seller, 'Unsold Paladin', 90, 3), $seller->id, 3, ['end_at' => time() - 3600]);
+
+        $this->get('/bazaar')->assertOk()->assertSee('Geral')->assertSee('Skills')->assertSee('Extras')->assertSee('Resumo');
+        $this->get('/bazaar?tab=skills&ml_min=100')->assertSee('Strong Mage')->assertDontSee('Weak Knight');
+        $this->get('/bazaar?tab=skills&skill=distance&skill_min=50')->assertDontSee('Strong Mage');
+        $this->get('/bazaar?tab=extras&charm_min=3000&boss_min=500')->assertSee('Strong Mage')->assertDontSee('Weak Knight');
+        $this->get('/bazaar?search=haste&search_by=item')->assertSee('Strong Mage')->assertDontSee('Weak Knight');
+        $this->get('/bazaar?world=Outro')->assertDontSee('Strong Mage');
+        $this->get('/bazaar/history?bought=1')->assertSee('Sold Druid')->assertDontSee('Unsold Paladin');
+
+        File::deleteDirectory($root);
     }
 }

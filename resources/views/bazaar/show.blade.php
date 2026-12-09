@@ -39,6 +39,8 @@
             </div>
         </div>
 
+        @error('amount')<x-alert type="error" icon="triangle-alert" class="mt-4">{{ $message }}</x-alert>@enderror
+
         <div class="bz-hero-box mt-4">
             <div class="flex flex-wrap items-center gap-4">
                 <div class="bz-portrait">
@@ -81,7 +83,7 @@
             @if ($a->highlights)
                 <ul class="bz-hero-row space-y-1">
                     @foreach ($a->highlights as $h)
-                        <li class="flex items-center gap-1.5 text-xs text-muted"><x-icon name="sparkle" class="w-3.5 h-3.5 shrink-0 text-coin" />{{ $h }}</li>
+                        <li class="flex items-center gap-1.5 text-xs"><x-icon :name="$h['icon']" class="w-3.5 h-3.5 shrink-0 text-success" />{{ $h['text'] }}</li>
                     @endforeach
                 </ul>
             @endif

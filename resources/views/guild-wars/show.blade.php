@@ -2,53 +2,32 @@
 
 @section('title', $war->name1.' vs '.$war->name2)
 
-@php
-    $total = max(1, $war->kills1 + $war->kills2);
-@endphp
-
 @section('content')
-    <x-panel title="Estatísticas da Guerra" icon="swords">
-        <x-back-link :href="route('guild-wars')" class="mb-3">Voltar para Guerras</x-back-link>
-        <x-guild-war.card :war="$war" />
+    <x-panel title="Detalhes da Guerra" icon="swords">
+        <x-slot:actions>
+            <a href="{{ route('guild-wars') }}" class="inline-flex items-center gap-1 text-[11px] uppercase tracking-wider text-on-dark hover:underline"><x-icon name="arrow-left" class="w-3 h-3" />Voltar</a>
+        </x-slot:actions>
 
-        <div class="mt-3">
-            <div class="flex justify-between text-[10px] font-semibold"><span>{{ $war->name1 }}</span><span>{{ $war->name2 }}</span></div>
-            <div class="mt-1 flex h-3 overflow-hidden rounded border border-line">
-                <span class="bg-secondary-light" style="width: {{ $war->kills1 + $war->kills2 ? round($war->kills1 / $total * 100) : 50 }}%"></span>
-                <span class="flex-1 bg-blood"></span>
-            </div>
-        </div>
-    </x-panel>
+        <x-guild-war.card :war="$war" :details="false" />
 
-    @if ($topKillers->isNotEmpty())
-        <x-panel title="Maiores Matadores" icon="award">
-            <x-table>
-                <thead><tr><th class="w-10">#</th><th>Personagem</th><th class="text-right">Kills</th></tr></thead>
-                <tbody>
-                    @foreach ($topKillers as $name => $count)
-                        <tr><td>{{ $loop->iteration }}.</td><td><a href="{{ route('characters', ['name' => $name]) }}" class="rt-link">{{ $name }}</a></td><td class="text-right font-semibold">{{ $count }}</td></tr>
+        <section class="gw-log mt-3">
+            <header class="gw-log-head"><x-icon name="skull" class="w-4 h-4" />Registro de Mortes ({{ $kills->count() }})</header>
+            @if ($kills->isEmpty())
+                <p class="py-4 text-center text-xs text-muted">Nenhuma morte nesta guerra.</p>
+            @else
+                <ul class="px-3 py-1">
+                    @foreach ($kills as $k)
+                        <li class="flex flex-wrap items-center justify-between gap-2 border-b border-line py-1.5 text-[11px] last:border-b-0">
+                            <span>
+                                <a href="{{ route('characters', ['name' => $k->killer]) }}" class="font-semibold rt-link">{{ $k->killer }}</a>
+                                matou
+                                <a href="{{ route('characters', ['name' => $k->target]) }}" class="font-semibold rt-link">{{ $k->target }}</a>
+                            </span>
+                            <span class="whitespace-nowrap">{{ $k->when }}</span>
+                        </li>
                     @endforeach
-                </tbody>
-            </x-table>
-        </x-panel>
-    @endif
-
-    <x-panel :title="'Kills ('.$kills->count().')'" icon="skull">
-        @if ($kills->isEmpty())
-            <p class="py-3 text-center text-xs text-muted">Nenhuma kill nesta guerra.</p>
-        @else
-            <x-table scroll class="min-w-max">
-                    <thead><tr><th>Hora</th><th>Matador</th><th>Vítima</th></tr></thead>
-                    <tbody>
-                        @foreach ($kills as $k)
-                            <tr>
-                                <td class="whitespace-nowrap text-muted">{{ \Illuminate\Support\Carbon::createFromTimestamp($k->time)->setTimezone(config('app.timezone'))->format('d/m/Y H:i:s') }}</td>
-                                <td><a href="{{ route('characters', ['name' => $k->killer]) }}" class="rt-link">{{ $k->killer }}</a> <span class="text-[10px] text-muted">({{ (int) $k->killerguild === (int) $war->guild1 ? $war->name1 : $war->name2 }})</span></td>
-                                <td><a href="{{ route('characters', ['name' => $k->target]) }}" class="rt-link">{{ $k->target }}</a></td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </x-table>
-        @endif
+                </ul>
+            @endif
+        </section>
     </x-panel>
 @endsection

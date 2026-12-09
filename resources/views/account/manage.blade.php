@@ -15,30 +15,42 @@
 
         <x-table variant="info">
             <tbody>
-                <tr><th><x-icon name="mail" class="w-3 h-3" />Endereço de E-mail</th><td>{{ $account->email }}</td></tr>
-                <tr><th><x-icon name="hourglass" class="w-3 h-3" />Criado</th><td>{{ $account->creation ? $fmt($account->creation) : '—' }}</td></tr>
+                <tr><th><x-icon name="mail" class="w-3 h-3" />Endereço de E-mail</th>
+                    <td class="flex items-center justify-between gap-2">{{ $account->email }}<a href="{{ route('account.email') }}" class="text-muted hover:text-link" title="Alterar E-mail" aria-label="Alterar E-mail"><x-icon name="square-pen" class="w-3.5 h-3.5" /></a></td>
+                </tr>
                 <tr><th><x-icon name="user" class="w-3 h-3" />Nome da Conta</th><td>{{ $account->name }}</td></tr>
+                <tr><th><x-icon name="cake" class="w-3 h-3" />Data de Nascimento</th><td>{{ $birthDate ?? '—' }}</td></tr>
+                <tr><th><x-icon name="calendar" class="w-3 h-3" />Criado</th><td>{{ $account->creation ? $fmt($account->creation) : '—' }}</td></tr>
+                <tr><th><x-icon name="clock" class="w-3 h-3" />Último Login (Website)</th><td>{{ $lastWebLogin ? $fmt(\Illuminate\Support\Carbon::parse($lastWebLogin)->timestamp) : '—' }}</td></tr>
                 <tr><th><x-icon name="crown" class="w-3 h-3" />Status da Conta</th>
                     <td>
                         {{ $vip['active'] ? 'Conta VIP' : 'Conta Gratuita' }}
                         @if ($vip['active'] && $vip['ends_at']?->isFuture())<span class="text-muted">(até {{ $fmt($vip['ends_at']->timestamp) }})</span>@endif
                     </td>
                 </tr>
-                <tr><th><x-coin class="mr-1.5" />Coins</th>
-                    <td>{{ number_format($account->totalCoins(), 0, ',', '.') }} <span class="text-[10px] text-muted">(Incluindo: {{ number_format($account->coins_transferable, 0, ',', '.') }} transferíveis)</span></td>
+                <tr><th><x-icon name="coins" class="w-3 h-3" />Coins</th>
+                    <td class="inline-flex flex-wrap items-center gap-1">
+                        <strong class="text-coin">{{ number_format($account->totalCoins(), 0, ',', '.') }}</strong><x-coin :transferable="false" />
+                        <span class="text-[10px] text-muted">(Incluindo: <strong class="text-purple">{{ number_format($account->coins_transferable, 0, ',', '.') }}</strong> <x-coin /> transferíveis)</span>
+                    </td>
                 </tr>
-                <tr><th><x-icon name="award" class="w-3 h-3" />Tournament Coins</th><td>{{ number_format($account->tournament_coins, 0, ',', '.') }}</td></tr>
-                <tr><th><x-icon name="sparkles" class="w-3 h-3" />Pontos de Lealdade</th><td>{{ number_format($loyalty, 0, ',', '.') }} <a href="{{ route('vip') }}" class="rt-link text-[10px]">(ver títulos)</a></td></tr>
+                <tr><th><x-icon name="star" class="w-3 h-3" />Pontos de Lealdade</th><td><strong class="text-coin">{{ number_format($loyalty, 0, ',', '.') }}</strong></td></tr>
+                <tr><th><x-coin cosmetic class="mr-1.5" />Cosmetic Tokens</th>
+                    <td>
+                        <span class="inline-flex items-center gap-1"><strong class="text-purple">{{ number_format($cosmeticTokens, 0, ',', '.') }}</strong><x-coin cosmetic /></span>
+                        <span class="block text-[10px] text-muted">Os tokens pertencem a cada personagem e são obtidos no Reward Calendar.</span>
+                    </td>
+                </tr>
             </tbody>
         </x-table>
 
         <div class="mt-3 border-t border-line pt-3">
             <div class="flex items-start justify-between gap-2">
                 <div>
-                    <p class="flex items-center gap-1.5 text-xs font-semibold"><x-icon name="award" class="w-3.5 h-3.5" />Badges da Conta</p>
+                    <p class="flex items-center gap-1.5 text-xs font-semibold"><x-icon name="star" class="w-3.5 h-3.5" />Badges da Conta</p>
                     <p class="text-[10px] text-muted">As seguintes badges da conta são exibidas se outros jogadores procurarem seu personagem.</p>
                 </div>
-                <x-button variant="secondary" size="sm" icon="settings" :href="route('account.badges')">Editar</x-button>
+                <x-button variant="secondary" size="sm" icon="square-pen" :href="route('account.badges')">Editar</x-button>
             </div>
             @if ($badges)
                 <div class="mt-2 flex flex-wrap gap-1.5">@foreach ($badges as $id)<x-badge variant="gold" soft pill icon="award">{{ \App\Support\AccountBadges::BADGES[$id][0] }}</x-badge>@endforeach</div>
@@ -48,12 +60,12 @@
         </div>
 
         <div class="mt-3 border-t border-line pt-3">
-            <p class="mb-2 flex items-center gap-1.5 text-xs font-semibold"><x-icon name="shield-check" class="w-3.5 h-3.5" />Segurança</p>
+            <p class="mb-2 flex items-center gap-1.5 text-xs font-semibold"><x-icon name="shield" class="w-3.5 h-3.5" />Segurança</p>
             <div class="flex flex-wrap gap-1.5">
                 <x-button variant="secondary" size="sm" icon="key-round" :href="route('account.password')">Alterar Senha</x-button>
+                <x-button variant="secondary" size="sm" icon="clock" :href="route('account.temp-password')">Senha Temporária</x-button>
                 <x-button variant="secondary" size="sm" icon="mail" :href="route('account.email')">Alterar E-mail</x-button>
-                <x-button variant="secondary" size="sm" icon="shield-check" :href="route('account.sessions')">Sessões Ativas</x-button>
-                <x-button variant="secondary" size="sm" icon="hourglass" :href="route('account.temp-password')">Senha Temporária</x-button>
+                <x-button variant="secondary" size="sm" icon="shield" :href="route('account.sessions')">Sessões Ativas</x-button>
                 <x-button variant="secondary" size="sm" icon="link" :href="route('account.connections')">Contas Conectadas</x-button>
             </div>
         </div>
@@ -64,7 +76,7 @@
         $step = session('2fa_step');
         $secret = session('2fa_secret');
     @endphp
-    <x-panel title="Autenticação de Dois Fatores" icon="shield-check" id="2fa">
+    <x-panel title="Autenticação de Dois Fatores" icon="shield" id="2fa">
         @error('twofa')<x-alert type="error" class="mb-3 text-center">{{ $message }}</x-alert>@enderror
 
         @if ($twofa)
@@ -159,18 +171,18 @@
 
         @else
             <div class="mb-3 flex items-center gap-3">
-                <span class="grid size-9 place-items-center rounded-full border border-line bg-surface"><x-icon name="shield-check" class="w-4 h-4" /></span>
+                <span class="grid size-10 place-items-center rounded-full bg-surface"><x-icon name="shield" class="w-5 h-5" /></span>
                 <div>
                     <p class="text-xs font-semibold">2FA Desativado</p>
                     <p class="text-[10px] text-muted">Adicione uma camada extra de segurança à sua conta.</p>
                 </div>
             </div>
-            <div class="space-y-2">
-                @foreach ([['app', 'lock', 'Aplicativo Autenticador', 'Use apps como Google Authenticator ou Authy'], ['email', 'mail', 'Autenticação por E-mail', 'Receba um código por e-mail ao fazer login']] as [$method, $ico, $title, $desc])
+            <div class="space-y-2 border-t border-line pt-3">
+                @foreach ([['app', 'smartphone', 'Aplicativo Autenticador', 'Use apps como Google Authenticator ou Authy'], ['email', 'mail', 'Autenticação por E-mail', 'Receba um código por e-mail ao fazer login']] as [$method, $ico, $title, $desc])
                     <form method="POST" action="{{ route('account.2fa.start') }}" class="mng-row">
                         @csrf
                         <input type="hidden" name="method" value="{{ $method }}">
-                        <x-icon :name="$ico" class="w-4 h-4 shrink-0 text-primary-dark" />
+                        <x-icon :name="$ico" class="w-5 h-5 shrink-0 text-goldenrod" />
                         <div class="flex-1"><p class="text-xs font-semibold">{{ $title }}</p><p class="text-[10px] text-muted">{{ $desc }}</p></div>
                         <x-button size="sm" class="w-[64px]">Ativar</x-button>
                     </form>
@@ -182,7 +194,7 @@
 
     {{-- Informações pessoais --}}
     @php
-        $editing = $errors->has('full_name') || $errors->has('country') || $errors->has('phone') || ! $profile;
+        $editing = $errors->hasAny(['full_name', 'country', 'phone', 'birth_date']) || ! $profile;
     @endphp
     <x-panel title="Informações Pessoais" icon="home" id="perfil">
         <x-slot:actions>
@@ -196,6 +208,7 @@
                         <tr><th><x-icon name="user" class="w-3 h-3" />Nome Completo</th><td>{{ $profile->full_name }}</td></tr>
                         <tr><th><x-icon name="globe" class="w-3 h-3" />País</th><td>{{ $profile->country }}</td></tr>
                         <tr><th><x-icon name="phone" class="w-3 h-3" />Telefone</th><td>{{ $profile->phone ?: '—' }}</td></tr>
+                        <tr><th><x-icon name="cake" class="w-3 h-3" />Data de Nascimento</th><td>{{ $birthDate ?? '—' }}</td></tr>
                     </tbody>
                 </x-table>
                 @if ($nextEdit)
@@ -214,12 +227,12 @@
     </x-panel>
 
     {{-- Produtos disponíveis --}}
-    <x-panel title="Produtos Disponíveis" icon="ticket">
+    <x-panel title="Produtos Disponíveis" icon="shopping-bag">
         <div class="space-y-2">
             @foreach ([
-                ['crown', 'Minhas Assinaturas', 'Veja o status da sua assinatura VIP e gerencie ou cancele.', 'Gerenciar', route('account.subscriptions')],
+                ['refresh-cw', 'Minhas Assinaturas', 'Veja o status da sua assinatura VIP e gerencie ou cancele.', 'Gerenciar', route('account.subscriptions')],
                 ['key-round', 'Serviços Extras', 'Solicite uma Recovery Key se precisar de uma nova.', 'Comprar Recovery Key', route('account.recovery-key')],
-                ['ticket', 'Usar Game Code', 'Resgate um código de jogo por dias VIP ou Coins.', 'Resgatar Código', route('account.game-code')],
+                ['gift', 'Usar Game Code', 'Resgate um código de jogo por dias VIP ou Coins.', 'Resgatar Código', route('account.game-code')],
             ] as [$ico, $title, $desc, $btn, $href])
                 <div class="mng-row">
                     <div class="flex-1">
@@ -233,7 +246,7 @@
     </x-panel>
 
     {{-- Histórico --}}
-    <x-panel title="Histórico" icon="hourglass">
+    <x-panel title="Histórico" icon="history">
         <div class="space-y-2">
             @foreach ([['Histórico de Pagamentos', 'Contém todos os dados históricos de seus pagamentos.'], ['Histórico da Loja', 'Contém todos os dados históricos sobre suas compras, incluindo Coins e VIP.']] as [$title, $desc])
                 <div class="mng-row">
@@ -245,7 +258,7 @@
     </x-panel>
 
     {{-- Histórico de punições (account_bans / account_ban_history do Canary) --}}
-    <x-panel title="Histórico de Punições" icon="file-warning">
+    <x-panel title="Histórico de Punições" icon="ban">
         @if ($punishments->isEmpty())
             <div class="py-4 text-center text-xs text-muted">
                 <x-icon name="circle-check" class="mx-auto mb-2 w-7 h-7 text-success" />
@@ -269,10 +282,10 @@
     </x-panel>
 
     {{-- Exclusão de conta --}}
-    <x-panel title="Exclusão de Conta" icon="user">
+    <x-panel title="Exclusão de Conta" icon="user-x">
         <div class="mng-row">
             <div class="flex-1">
-                <p class="flex items-center gap-1.5 text-xs font-semibold"><x-icon name="file-warning" class="w-3.5 h-3.5 text-danger" />Excluir Conta</p>
+                <p class="flex items-center gap-1.5 text-xs font-semibold"><x-icon name="triangle-alert" class="w-3.5 h-3.5 text-danger" />Excluir Conta</p>
                 <p class="text-[10px] text-muted">
                     @if ($deletion)<span class="font-semibold text-danger">Exclusão agendada para {{ $deletion->delete_at->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}.</span>@else Exclua permanentemente sua conta e todos os dados associados.@endif
                 </p>

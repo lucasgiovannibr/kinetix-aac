@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class BazaarController extends Controller
 {
@@ -24,6 +25,7 @@ class BazaarController extends Controller
     public function history(Request $request)
     {
         $f = Bazaar::filters($request, 'desc');
+        $f['status'] = $f['status'] === 'active' ? null : $f['status'];
         $statuses = $f['status'] ? Bazaar::HISTORY_FILTERS[$f['status']][1] : [2, 3, 4, 5];
         // Encerrado e ainda não processado pelo servidor (o ciclo roda no server save) conta como "Processando".
         $ended = in_array(2, $statuses, true);
@@ -38,9 +40,11 @@ class BazaarController extends Controller
     public function mine(Request $request)
     {
         $f = Bazaar::filters($request, 'desc');
-        $page = Bazaar::filter(Bazaar::query()->where('character_auctions.seller_account_id', $request->user()->id), $f)->paginate(25)->withQueryString();
+        // Leilões por começar, em andamento e os encerrados nos últimos 30 dias.
+        $page = Bazaar::filter(Bazaar::query()->where('character_auctions.seller_account_id', $request->user()->id)
+            ->where('character_auctions.end_at', '>=', time() - 30 * 86400), $f)->paginate(25)->withQueryString();
 
-        return $this->render('mine', 'Meus Leilões', 'Personagens desta conta colocados à venda no Char Bazaar. Para leiloar um personagem, use o Char Bazaar dentro do jogo.', $page, $f, $request);
+        return $this->render('mine', 'Meus Leilões', 'Aqui você pode acompanhar seus leilões de personagens que:', $page, $f, $request);
     }
 
     public function bids(Request $request)
@@ -59,9 +63,12 @@ class BazaarController extends Controller
     {
         $f = Bazaar::filters($request);
         $ids = BazaarWatch::where('account_id', $request->user()->id)->pluck('auction_id');
-        $page = Bazaar::filter(Bazaar::query()->whereIn('character_auctions.id', $ids), $f)->paginate(25)->withQueryString();
+        $q = Bazaar::query()->whereIn('character_auctions.id', $ids)
+            ->when($f['status'] === 'active', fn ($q) => $q->where('character_auctions.status', 1)->where('character_auctions.end_at', '>', time()))
+            ->when($f['status'] && $f['status'] !== 'active', fn ($q) => $q->whereIn('character_auctions.status', Bazaar::WATCHED_FILTERS[$f['status']][1]));
+        $page = Bazaar::filter($q, $f)->paginate(25)->withQueryString();
 
-        return $this->render('watched', 'Leilões Favoritos', 'Leilões que você marcou com a estrela.', $page, $f, $request);
+        return $this->render('watched', 'Leilões Observados', 'Leilões que você está observando. Clique na estrela para remover um leilão da sua lista.', $page, $f, $request);
     }
 
     /** Detalhes do leilão: resumo no topo e os dados do personagem em abas. */
@@ -138,22 +145,38 @@ class BazaarController extends Controller
         $already = (int) $db->table('character_auction_bids')->where('auction_id', $a->id)->where('account_id', $account->id)->sum('reserved');
         $balance = (int) $db->table('accounts')->where('id', $account->id)->value('coins_transferable');
 
+        $amount = $amount ?: $minimum;
+        $isOwner = (int) $a->seller_account_id === $account->id;
+        $open = (int) $a->status === 1 && (int) $a->start_at <= time() && (int) $a->end_at > time();
+        $reserve = max(0, BazaarBidding::reserveFor($amount) - $already);
+
+        // Lance que não pode ser feito volta para a página do leilão com o aviso.
+        $error = match (true) {
+            $isOwner => 'Você não pode dar lances no seu próprio leilão.',
+            ! $open => 'Este leilão não está recebendo lances.',
+            $amount < $minimum => 'Seu lance foi muito baixo. O mínimo é '.number_format($minimum, 0, ',', '.').' coins.',
+            $reserve > $balance => 'Coins transferíveis insuficientes para dar este lance.',
+            default => null,
+        };
+        if ($error) {
+            return redirect()->route('bazaar.show', $a->id)->withErrors(['amount' => $error]);
+        }
+
         return view('bazaar.bid', [
             'auction' => Bazaar::decorate(new LengthAwarePaginator([$a], 1, 1), $account->id)->first(),
-            'amount' => $amount ?: $minimum,
-            'minimum' => $minimum,
-            'isLeader' => $isLeader,
-            'isOwner' => (int) $a->seller_account_id === $account->id,
-            'open' => (int) $a->status === 1 && (int) $a->start_at <= time() && (int) $a->end_at > time(),
-            'reserve' => max(0, BazaarBidding::reserveFor($amount ?: $minimum) - $already),
-            'balance' => $balance,
+            'amount' => $amount,
+            'reserve' => $reserve,
         ]);
     }
 
     public function placeBid(Request $request, int $auction)
     {
         $data = $request->validate(['amount' => ['required', 'integer', 'min:1', 'max:'.config('ot.bazaar.max_bid')]]);
-        $result = BazaarBidding::place($auction, $request->user()->id, (int) $data['amount']);
+        try {
+            $result = BazaarBidding::place($auction, $request->user()->id, (int) $data['amount']);
+        } catch (ValidationException $e) {
+            return redirect()->route('bazaar.show', $auction)->withErrors($e->errors());
+        }
         $price = number_format($result['current_bid'], 0, ',', '.');
 
         return redirect()->route('bazaar.bids')->with('status', $result['leading']

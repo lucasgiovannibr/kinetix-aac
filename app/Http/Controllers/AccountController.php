@@ -9,6 +9,7 @@ use App\Models\CharacterDeletion;
 use App\Models\CharacterOption;
 use App\Models\Ticket;
 use App\Support\AccountBadges;
+use App\Support\CanaryKv;
 use App\Support\Loyalty;
 use App\Support\TwoFactor;
 use Illuminate\Http\Request;
@@ -60,7 +61,17 @@ class AccountController extends Controller
             'twofa' => TwoFactor::method($account->id),
             'hasRecoveryKey' => DB::table('account_recovery_keys')->where('account_id', $account->id)->whereNull('used_at')->exists(),
             'profile' => $profile,
+            'lastWebLogin' => DB::table('account_web_logins')->where('account_id', $account->id)->value('last_login_at'),
+            'cosmeticTokens' => $this->cosmeticTokens($account),
+            'birthDate' => $profile?->birth_date ? Carbon::parse($profile->birth_date)->locale('pt_BR')->translatedFormat('j \d\e F \d\e Y') : null,
         ]);
+    }
+
+    /** Cosmetic Tokens do Daily Reward: ficam em cada personagem (kv daily-reward.cosmetic-tokens); aqui, a soma da conta. */
+    private function cosmeticTokens(Account $account): int
+    {
+        return $account->players()->pluck('id')
+            ->sum(fn ($id) => (int) CanaryKv::get("player.{$id}.daily-reward.cosmetic-tokens"));
     }
 
     /**

@@ -187,6 +187,7 @@ return [
         'password' => 'senha',
         'password_confirmation' => 'confirmação de senha',
         'phone' => 'telefone',
+        'birth_date' => 'data de nascimento',
         'player' => 'personagem',
         'recovery_key' => 'Recovery Key',
         'search' => 'busca',

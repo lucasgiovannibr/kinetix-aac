@@ -228,6 +228,8 @@ body {
     background: linear-gradient(145deg, var(--color-secondary-light), var(--color-secondary-dark)); border: 2px solid var(--color-goldenrod); box-shadow: inset 0 1px 0 #ffffff33;
 }
 .gd-logo-lg { width: 64px; height: 64px; font-size: 30px; }
+.gw-log { overflow: hidden; border: 1px solid var(--box-inner-border); border-radius: .25rem; background: var(--color-parchment); }
+.gw-log-head { display: flex; align-items: center; gap: .5rem; padding: .6rem .75rem; font-size: 12px; font-weight: 700; color: var(--btn-primary-text); background: linear-gradient(to bottom, var(--btn-primary-from), var(--btn-primary-via), var(--btn-primary-to)); }
 .gw-card { margin-bottom: .5rem; padding: .6rem .75rem; background: var(--box-inner-bg); border: 1px solid var(--box-inner-border); border-radius: .25rem; box-shadow: var(--box-inner-shadow); }
 
 /* Equipe */
@@ -305,8 +307,15 @@ body {
 .bz-skill-bar > span { display: block; height: 100%; background: var(--color-success); }
 .bz-skill.is-magic .bz-skill-bar > span { background: var(--color-info); }
 .bz-coins { font-weight: 700; color: #a8730a; }
-.bz-star { font-size: 18px; line-height: 1; color: #b8ab92; }
-.bz-star:hover, .bz-star.is-on { color: #e0a800; text-shadow: 0 0 3px #e0a80088; }
+.bz-watch { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--btn-primary-border); border-radius: 3px; color: #fff; background: linear-gradient(to bottom, var(--btn-primary-from), var(--btn-primary-to)); }
+.bz-watch.is-on svg { fill: #ffd34d; color: #ffd34d; }
+.bz-ftab { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .75rem; border: 1px solid transparent; border-radius: .25rem; font-weight: 600; }
+.bz-ftab:hover { background: var(--hover-bg); }
+.bz-ftab.is-active { color: var(--color-link); border-color: var(--box-inner-border); background: var(--box-content-bg); }
+.bz-frow { display: grid; grid-template-columns: 8rem 1fr; align-items: center; gap: .5rem; }
+@media (max-width: 639px) { .bz-frow { grid-template-columns: 1fr; } }
+.bz-slots { display: grid; grid-template-columns: repeat(2, 32px); grid-template-rows: repeat(2, 32px); gap: 4px; align-content: center; }
+.bz-slot { position: relative; display: grid; place-items: center; border: 1px solid var(--box-inner-border); border-radius: .2rem; background: var(--box-content-bg); color: var(--text-muted); }
 
 /* Loja */
 .sh-steps { display: flex; gap: .5rem; counter-reset: s; }

@@ -173,7 +173,7 @@ class AccountAuthTest extends TestCase
             ->assertSee('/account/twitch', false)
             ->assertSee('Minhas Denúncias')
             ->assertSee('Conta Gratuita')
-            ->assertSee('Seu Tempo VIP expirou em')
+            ->assertSee('Seu Tempo VIP expirou em')->assertSee('Usar Game Code')->assertSee('Assine para ganhar os benefícios')
             ->assertSee('Meus Personagens')
             ->assertSee('/account/manage');
     }
@@ -207,5 +207,23 @@ class AccountAuthTest extends TestCase
             ->assertSee('Uso de bot')
             ->assertSee('Encerrada')
             ->assertSee('/account/password');
+    }
+
+    public function test_manage_page_shows_last_web_login_and_cosmetic_tokens(): void
+    {
+        $account = $this->makeAccount();
+        $db = DB::connection('canary');
+        foreach ([3, 4] as $n => $tokens) {
+            $id = $db->table('players')->insertGetId(['name' => "Char {$n}", 'account_id' => $account->id, 'conditions' => '']);
+            $db->table('kv_store')->insert(['key_name' => "player.{$id}.daily-reward.cosmetic-tokens", 'timestamp' => 0, 'value' => "\x10".chr($tokens)]);
+        }
+
+        $this->post('/login', ['login' => 'tester', 'password' => 'segredo123'])->assertRedirect('/account');
+        $this->assertDatabaseHas('account_web_logins', ['account_id' => $account->id]);
+
+        $this->get('/account/manage')->assertOk()
+            ->assertSee('Último Login (Website)')
+            ->assertSee('Cosmetic Tokens')
+            ->assertSee('<strong class="text-purple">7</strong>', false);
     }
 }

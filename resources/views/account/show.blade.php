@@ -80,6 +80,7 @@
                                 Você ainda não tem Tempo VIP.
                             @endif
                         </p>
+                        <p class="mt-1 text-xs">Sem tempo VIP ativo. Assine para ganhar os benefícios abaixo, ou resgate um game code se tiver um.</p>
                     @endif
                     <p class="mt-1 flex items-center gap-1 text-[11px] text-muted"><x-coin />Coins: <strong>{{ number_format($account->totalCoins(), 0, ',', '.') }}</strong></p>
                 </div>
@@ -88,10 +89,11 @@
                 <x-button size="sm" icon="settings" :href="route('account.manage')">Gerenciar Conta</x-button>
                 <x-button size="sm" icon="crown" href="{{ route('vip') }}">Comprar Tempo VIP</x-button>
                 <x-button size="sm" icon="coins" href="{{ route('shop') }}">Comprar Coins</x-button>
+                <x-button size="sm" variant="success" icon="gift" :href="route('account.game-code')">Usar Game Code</x-button>
             </div>
         </div>
 
-        <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-line pt-4">
             @foreach ([
                 ['zap', 'from-orange-400 to-orange-600', 'Cada monstro derrotado concede 10% de bônus de experiência'],
                 ['hourglass', 'from-blue-500 to-blue-700', 'Armas de exercício iniciam automaticamente após a anterior terminar'],

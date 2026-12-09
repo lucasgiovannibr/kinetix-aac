@@ -101,7 +101,9 @@ class TwoFactorAndProfileTest extends TestCase
         $acc = $this->account();
         $this->actingAs($acc)->get('/account/manage')->assertSee('Informações Pessoais')->assertSee('Preencha seus dados');
         $this->post('/account/profile', ['full_name' => 'Joao 123', 'country' => 'Brazil'])->assertSessionHasErrors('full_name');
-        $this->post('/account/profile', ['full_name' => 'joão da silva', 'country' => 'Brazil', 'phone' => '+55 (31) 99999-0000'])->assertSessionHasNoErrors();
+        $this->post('/account/profile', ['full_name' => 'Joao', 'country' => 'Brazil', 'birth_date' => now()->addDay()->toDateString()])->assertSessionHasErrors('birth_date');
+        $this->post('/account/profile', ['full_name' => 'joão da silva', 'country' => 'Brazil', 'phone' => '+55 (31) 99999-0000', 'birth_date' => '1995-12-15'])->assertSessionHasNoErrors();
+        $this->get('/account/manage')->assertSee('Data de Nascimento')->assertSee('15 de dezembro de 1995');
         $this->get('/account/manage')->assertSee('JOÃO DA SILVA')->assertSee('+5531999990000')->assertSee('Próxima edição disponível em');
         $this->post('/account/profile', ['full_name' => 'Outro Nome', 'country' => 'Brazil'])->assertSessionHasErrors('profile');
     }

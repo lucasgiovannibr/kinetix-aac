@@ -31,11 +31,11 @@ class GuildWarController extends Controller
     public function show(int $war)
     {
         $w = $this->wars(fn ($q) => $q->where('id', $war)->whereIn('status', [1, 4]))->first() ?? abort(404);
-        $kills = Guilds::db()->table('guildwar_kills')->where('warid', $war)->orderByDesc('time')->get();
+        $tz = config('app.timezone');
+        $kills = Guilds::db()->table('guildwar_kills')->where('warid', $war)->orderByDesc('time')->get()
+            ->each(fn ($k) => $k->when = Carbon::createFromTimestamp($k->time)->setTimezone($tz)->locale('pt_BR')->translatedFormat('j \d\e M., H:i'));
 
-        $topKillers = $kills->groupBy('killer')->map->count()->sortDesc()->take(10);
-
-        return view('guild-wars.show', ['war' => $w, 'kills' => $kills, 'topKillers' => $topKillers]);
+        return view('guild-wars.show', ['war' => $w, 'kills' => $kills]);
     }
 
     /** Guerras com contagem de kills de cada lado e o vencedor. */

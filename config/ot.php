@@ -268,7 +268,7 @@ return [
             ['label' => 'Histórico de Leilões', 'href' => '/bazaar/history'],
             ['label' => 'Meus Leilões', 'href' => '/bazaar/my-auctions', 'auth' => true],
             ['label' => 'Meus Lances', 'href' => '/bazaar/bids', 'auth' => true],
-            ['label' => 'Leilões Favoritos', 'href' => '/bazaar/watched', 'auth' => true],
+            ['label' => 'Leilões Observados', 'href' => '/bazaar/watched', 'auth' => true],
         ],
     ],
 ];

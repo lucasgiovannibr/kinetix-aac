@@ -309,3 +309,26 @@ document.querySelectorAll('form[data-require-filled]').forEach((form) => {
     sync();
 });
 
+// Abas do formulário de filtros: <form data-filter-tabs> com [data-filter-tab], [data-filter-pane] e o input [data-filter-tab-input].
+document.querySelectorAll('[data-filter-tabs]').forEach((form) => {
+    const input = form.querySelector('[data-filter-tab-input]');
+    form.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-filter-tab]');
+        if (!btn) return;
+        const key = btn.dataset.filterTab;
+        input.value = key;
+        form.querySelectorAll('[data-filter-tab]').forEach((b) => {
+            b.classList.toggle('is-active', b === btn);
+            b.setAttribute('aria-selected', String(b === btn));
+        });
+        form.querySelectorAll('[data-filter-pane]').forEach((pane) => { pane.hidden = pane.dataset.filterPane !== key; });
+    });
+});
+
+// Select que libera campos: <select data-enables="[seletor]"> deixa os campos ativos só com uma opção escolhida.
+document.querySelectorAll('select[data-enables]').forEach((select) => {
+    const sync = () => document.querySelectorAll(select.dataset.enables).forEach((el) => { el.disabled = !select.value; });
+    select.addEventListener('change', sync);
+    sync();
+});
+
