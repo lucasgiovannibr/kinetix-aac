@@ -128,4 +128,26 @@
             <x-select name="demo_status" :options="['open' => 'Aberto', 'closed' => 'Fechado']" placeholder="Todos os Status" />
         </div>
     </x-panel>
+    <x-panel title="Conquistas por grau (x-account.achievement-group)" icon="trophy">
+        <form data-max-checked="5">
+            <x-account.achievement-group :grade="2" :selected="['Alumni']" :per-page="2" :items="[
+                ['name' => 'Alumni', 'description' => 'Graduado da Academia de Edron.', 'secret' => false, 'unlocked' => true],
+                ['name' => 'Castlemania', 'description' => 'Leu os diários dos vampiros.', 'secret' => true, 'unlocked' => true],
+                ['name' => 'Culinary Master', 'description' => 'Mestre da cozinha.', 'secret' => false, 'unlocked' => false],
+            ]" />
+        </form>
+    </x-panel>
+    <x-panel title="Char Bazaar (x-bazaar.*)" icon="gavel">
+        <x-bazaar.tabs :tabs="['general' => ['Geral', 'layout-dashboard'], 'items' => ['Itens', 'backpack']]" active="general" url="#">
+            <div class="space-y-3">
+                <x-bazaar.stats :rows="['Pontos de Vida' => 10055, 'Bênçãos' => '6/8']">
+                    <x-bazaar.skill-bar name="Magic Level" :level="12" :percent="3.5" magic />
+                    <x-bazaar.skill-bar name="Sword Fighting" :level="98" :percent="41.27" />
+                </x-bazaar.stats>
+                <x-bazaar.cosmetics title="Outfits" :items="[['name' => 'Citizen', 'addons' => 3], ['name' => 'Hunter', 'addons' => 1], ['name' => 'Mage', 'addons' => 0]]" />
+                <x-bazaar.cosmetics title="Montarias" icon="footprints" :items="['Widow Queen', 'Racing Bird']" empty="Nenhuma." />
+                <x-bazaar.item-grid label="Total de itens únicos" :items="[['name' => 'Gold Coin', 'count' => 150], ['name' => 'Magic Plate Armor', 'count' => 1], ['name' => 'Mana Potion', 'count' => 42]]" :total="3" search="demo_items" :keep="['tab' => 'items']" />
+            </div>
+        </x-bazaar.tabs>
+    </x-panel>
 @endsection

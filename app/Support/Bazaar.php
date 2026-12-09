@@ -84,7 +84,10 @@ class Bazaar
             $a->end = Carbon::createFromTimestamp($a->end_at)->setTimezone($tz)->locale('pt_BR');
             $a->highlights = ($highlights[$a->id] ?? collect())->pluck('text')->take(5)->all();
             $a->watched = in_array($a->id, $watched, true);
-            $a->status_label = self::STATUS_LABELS[$a->status] ?? '—';
+            // Status 1 já vencido: o servidor só processa no server save.
+            $a->open = (int) $a->status === 1 && (int) $a->start_at <= time() && (int) $a->end_at > time();
+            $a->status_label = (int) $a->status === 1 && ! $a->open && (int) $a->end_at <= time() ? 'Processando' : (self::STATUS_LABELS[$a->status] ?? '—');
+            $a->min_bid = BazaarBidding::minimumBid((int) $a->start_bid, (int) $a->current_bid);
 
             return $a;
         });

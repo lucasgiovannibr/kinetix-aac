@@ -6,6 +6,11 @@ use App\Models\Canary\Account;
 use App\Models\Canary\Player;
 use App\Models\Canary\PlayerOnline;
 use App\Models\CharacterOption;
+use App\Support\AccountBadges;
+use App\Support\CanaryData;
+use App\Support\CanaryKv;
+use App\Support\DisplayedAchievements;
+use App\Support\Loyalty;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -55,11 +60,27 @@ class CharacterLookupController extends Controller
 
         $vip = $account && ($account->premdays > 0 || $account->lastday > time());
 
+        // Título escolhido no jogo (kv titles.current-title = id), no nome do sexo do personagem.
+        $titleId = (int) CanaryKv::get("player.{$player->id}.titles.current-title");
+        $titleNames = CanaryData::titles()[$titleId] ?? null;
+        $title = $titleNames ? $titleNames[(int) $player->sex === 0 ? 'female' : 'male'] : null;
+
+        // Conquistas exibidas: as escolhidas pelo dono que a conta ainda tem. "Ocultar conta" esconde os dados da conta.
+        $option = CharacterOption::find($player->id);
+        $displayedAchievements = DisplayedAchievements::shown((array) ($option?->displayed_achievements ?? []), (int) $player->account_id);
+        $hideAccount = (bool) $option?->hide_account;
+
         return view('characters.show', [
             'name' => $player->name,
             'character' => $player,
             'account' => $account,
             'vip' => $vip,
+            'title' => $title,
+            'displayedAchievements' => $displayedAchievements,
+            'hideAccount' => $hideAccount,
+            'achievementPoints' => (int) CanaryKv::get("player.{$player->id}.achievements.points"),
+            'loyaltyTitle' => $account ? Loyalty::status(Loyalty::points($account))['title'] : null,
+            'accountBadges' => $account ? array_map(fn ($id) => AccountBadges::BADGES[$id], AccountBadges::visible($account)) : [],
             'guild' => $guild,
             'house' => $house,
             'town' => $town,

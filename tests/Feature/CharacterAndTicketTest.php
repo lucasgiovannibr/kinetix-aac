@@ -55,9 +55,24 @@ class CharacterAndTicketTest extends TestCase
         $this->actingAs($account)->get("/account/characters/{$other}/edit")->assertNotFound();
         $this->get("/account/characters/{$id}/edit")->assertOk()->assertSee('Sir Test');
 
-        $this->put("/account/characters/{$id}", ['comment' => 'Olá mundo', 'main' => '1', 'hidden' => '0'])->assertRedirect();
+        $this->put("/account/characters/{$id}", ['comment' => 'Olá mundo', 'hidden' => '1'])->assertRedirect();
         $this->assertSame('Olá mundo', DB::connection('canary')->table('players')->where('id', $id)->value('comment'));
-        $this->assertDatabaseHas('character_options', ['player_id' => $id, 'main' => true, 'hidden' => false]);
+        $this->assertDatabaseHas('character_options', ['player_id' => $id, 'hidden' => true]);
+    }
+
+    public function test_account_always_has_a_main_character(): void
+    {
+        $account = $this->account();
+        $zed = $this->player($account, 'Zed');
+        $abel = $this->player($account, 'Abel');
+
+        // Sem nenhum escolhido, o primeiro da lista vira o principal.
+        $this->actingAs($account)->get('/account')->assertOk();
+        $this->assertDatabaseHas('character_options', ['player_id' => $abel, 'main' => true]);
+
+        $this->post("/account/characters/{$zed}/main")->assertRedirect();
+        $this->assertDatabaseHas('character_options', ['player_id' => $zed, 'main' => true]);
+        $this->assertDatabaseHas('character_options', ['player_id' => $abel, 'main' => false]);
     }
 
     public function test_delete_character_is_scheduled_and_can_be_cancelled(): void

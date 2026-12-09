@@ -23,6 +23,7 @@ class AccountController extends Controller
         $account = $request->user();
 
         $players = $account->players()->where('deletion', 0)->orderBy('name')->get();
+        CharacterOption::ensureMain($account->id, $players->pluck('id')->all());
         $online = PlayerOnline::whereIn('player_id', $players->pluck('id'))->pluck('player_id')->all();
         $options = CharacterOption::whereIn('player_id', $players->pluck('id'))->get()->keyBy('player_id');
 
@@ -31,7 +32,7 @@ class AccountController extends Controller
 
         $deletions = CharacterDeletion::where('account_id', $account->id)->get()->keyBy('player_id');
 
-        return view('account.show', compact('account', 'players', 'online', 'options', 'reports', 'openTickets', 'deletions') + ['vip' => $this->vip($account)]);
+        return view('account.show', compact('account', 'players', 'online', 'options', 'reports', 'openTickets', 'deletions') + ['vip' => $this->vip($account), 'loyalty' => Loyalty::points($account)]);
     }
 
     /** Gerenciar Conta: dados da conta e troca de senha. */
@@ -86,17 +87,16 @@ class AccountController extends Controller
     }
 
     /** Marca o personagem principal (só um por conta) ou desmarca. */
-    public function toggleMain(Request $request, int $player)
+    /** Troca o personagem principal (o do ranking de loyalty). Não dá para desmarcar: a conta sempre tem um. */
+    public function setMain(Request $request, int $player)
     {
         $option = $this->option($request, $player);
-        $main = ! $option->main;
-        if ($main) {
-            CharacterOption::where('account_id', $option->account_id)->update(['main' => false]);
+        if ($option->main) {
+            return back();
         }
-        $option->main = $main;
-        $option->save();
+        CharacterOption::makeMain($option->account_id, $player);
 
-        return back()->with('status', $main ? 'Personagem principal definido.' : 'Personagem principal removido.');
+        return back()->with('status', 'Personagem principal definido.');
     }
 
     private function option(Request $request, int $player): CharacterOption

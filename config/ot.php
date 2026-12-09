@@ -133,6 +133,15 @@ return [
         'bonus' => [[360, 5], [720, 10], [1080, 15], [1440, 20], [1800, 25], [2160, 30], [2520, 35], [2880, 40], [3240, 45], [3600, 50]],
     ],
 
+    // Char Bazaar. Lances só com Coins transferíveis. Igual ao Char Bazaar do servidor (config.lua e character_auction_rules.hpp).
+    'bazaar' => [
+        // Reserva feita ao dar lance: % do limite, com um mínimo (FAQ oficial: 10%, mínimo 51).
+        'reserve_percent' => 10,
+        'reserve_minimum' => 51,
+        // Maior limite aceito (MaximumStartBid do servidor).
+        'max_bid' => 999_999_999,
+    ],
+
     // Loja (/shop). Preços em centavos, na moeda de 'currency'. Os valores abaixo são exemplos: ajuste antes de vender.
     'shop' => [
         'currency' => env('OT_SHOP_CURRENCY', 'brl'),

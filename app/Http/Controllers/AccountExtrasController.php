@@ -67,6 +67,9 @@ class AccountExtrasController extends Controller
         if (DB::connection('canary')->table('character_auctions')->whereIn('player_id', $playerIds)->whereIn('status', [0, 1, 2])->exists()) {
             return back()->withErrors(['password' => 'Há personagens desta conta em leilão no Char Bazaar.']);
         }
+        if (DB::connection('canary')->table('character_auctions')->where('bidder_account_id', $account->id)->whereIn('status', [1, 2])->exists()) {
+            return back()->withErrors(['password' => 'Esta conta está vencendo um leilão no Char Bazaar. Aguarde o leilão terminar.']);
+        }
 
         $deleteAt = now()->addDays(max(1, (int) config('ot.account_deletion_days')));
         AccountDeletion::create(['account_id' => $account->id, 'delete_at' => $deleteAt, 'ip' => $request->ip()]);

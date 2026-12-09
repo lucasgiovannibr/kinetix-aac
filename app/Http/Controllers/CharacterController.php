@@ -4,17 +4,21 @@ namespace App\Http\Controllers;
 
 use App\Models\Canary\Account;
 use App\Models\Canary\Player;
-use App\Models\Canary\PlayerOnline;
 use App\Models\CharacterDeletion;
 use App\Models\CharacterOption;
 use App\Support\CharacterCreator;
+use App\Support\DisplayedAchievements;
 use App\Support\WorldInfo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 /** Criar, editar e excluir personagens pelo site (área da conta). */
 class CharacterController extends Controller
 {
+    /** Máximo de linhas (ENTERs) no comentário. */
+    private const MAX_COMMENT_LINES = 50;
+
     public function create(Request $request)
     {
         /** @var Account $account */
@@ -60,32 +64,52 @@ class CharacterController extends Controller
         return view('account.characters.edit', [
             'character' => $character,
             'option' => CharacterOption::find($character->id),
-            'online' => PlayerOnline::where('player_id', $character->id)->exists(),
+            'achievementGroups' => DisplayedAchievements::groups($character->account_id),
+            'maxAchievements' => CharacterOption::MAX_DISPLAYED_ACHIEVEMENTS,
         ]);
     }
 
+    /** Informações do personagem: comentário (até 255 caracteres e 50 linhas), conta oculta e oculto no client. */
     public function update(Request $request, int $player)
     {
         $character = $this->character($request, $player);
 
         $data = $request->validate([
-            'comment' => ['nullable', 'string', 'max:255'],
+            'comment' => ['nullable', 'string', 'max:255', function (string $attribute, mixed $value, \Closure $fail) {
+                if (substr_count((string) $value, "\n") >= self::MAX_COMMENT_LINES) {
+                    $fail('O comentário pode ter no máximo '.self::MAX_COMMENT_LINES.' linhas.');
+                }
+            }],
+            'hide_account' => ['nullable', 'boolean'],
             'hidden' => ['nullable', 'boolean'],
-            'main' => ['nullable', 'boolean'],
         ], ['comment.max' => 'O comentário pode ter no máximo 255 caracteres.']);
 
         DB::connection('canary')->table('players')->where('id', $character->id)
-            ->update(['comment' => trim((string) ($data['comment'] ?? ''))]);
+            ->update(['comment' => trim(str_replace("\r\n", "\n", (string) ($data['comment'] ?? '')))]);
 
         $option = CharacterOption::firstOrNew(['player_id' => $character->id], ['account_id' => $character->account_id]);
+        $option->hide_account = $request->boolean('hide_account');
         $option->hidden = $request->boolean('hidden');
-        if ($request->boolean('main') && ! $option->main) {
-            CharacterOption::where('account_id', $character->account_id)->update(['main' => false]);
-        }
-        $option->main = $request->boolean('main');
         $option->save();
 
         return redirect()->route('account.characters.edit', $character->id)->with('status', 'Personagem atualizado.');
+    }
+
+    /** Conquistas exibidas na página pública: até 5, entre as obtidas por algum personagem da conta. */
+    public function achievements(Request $request, int $player)
+    {
+        $character = $this->character($request, $player);
+
+        $data = $request->validate([
+            'displayed_achievements' => ['nullable', 'array', 'max:'.CharacterOption::MAX_DISPLAYED_ACHIEVEMENTS],
+            'displayed_achievements.*' => ['string', Rule::in(array_keys(DisplayedAchievements::unlockedByAccount($character->account_id)))],
+        ]);
+
+        $option = CharacterOption::firstOrNew(['player_id' => $character->id], ['account_id' => $character->account_id]);
+        $option->displayed_achievements = array_values($data['displayed_achievements'] ?? []);
+        $option->save();
+
+        return redirect()->route('account.characters.edit', $character->id)->with('status', 'Conquistas exibidas atualizadas.');
     }
 
     /** Tela de confirmação da exclusão. */

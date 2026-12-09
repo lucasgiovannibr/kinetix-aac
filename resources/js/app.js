@@ -116,12 +116,10 @@ const mainSelect = document.querySelector('[data-main-select]');
 if (mainSelect) {
     const select = mainSelect.querySelector('select');
     select.addEventListener('change', () => {
+        // Sempre há um principal: escolher outro personagem troca.
         const id = select.value;
-        const current = select.dataset.current;
-        // A rota alterna: escolher outro marca o novo; voltar a "nenhum" desmarca o atual.
-        const target = id || current;
-        if (!target || id === current) return;
-        mainSelect.action = mainSelect.dataset.url.replace('__ID__', target);
+        if (!id || id === select.dataset.current) return;
+        mainSelect.action = mainSelect.dataset.url.replace('__ID__', id);
         mainSelect.submit();
     });
 }
@@ -253,3 +251,61 @@ document.addEventListener('click', (e) => {
     const row = e.target.closest('[data-href]');
     if (row && !e.target.closest('a, button, input, select, textarea, label')) window.location.href = row.dataset.href;
 });
+
+// Limite de caixas marcadas: <form data-max-checked="5"> com <span data-checked-count>; ao chegar no limite as demais travam.
+document.querySelectorAll('form[data-max-checked]').forEach((form) => {
+    const max = Number(form.dataset.maxChecked);
+    const boxes = [...form.querySelectorAll('input[type="checkbox"]:not(:disabled)')];
+    const counter = form.querySelector('[data-checked-count]');
+    const sync = () => {
+        const checked = boxes.filter((box) => box.checked).length;
+        if (counter) counter.textContent = checked;
+        boxes.forEach((box) => { if (!box.checked) box.disabled = checked >= max; });
+    };
+    form.addEventListener('change', sync);
+    sync();
+});
+
+// Páginas trocadas no navegador: <section data-paginate="20"> com itens [data-paginate-item] e botões [data-paginate-go].
+document.querySelectorAll('[data-paginate]').forEach((box) => {
+    const perPage = Number(box.dataset.paginate);
+    const items = [...box.querySelectorAll('[data-paginate-item]')];
+    const pages = Math.max(1, Math.ceil(items.length / perPage));
+    const info = box.querySelector('[data-paginate-info]');
+    let current = 1;
+    const show = (page) => {
+        current = Math.min(pages, Math.max(1, page));
+        items.forEach((item, i) => { item.hidden = Math.floor(i / perPage) + 1 !== current; });
+        const from = Math.max(1, Math.min(current - 1, pages - 2));
+        box.querySelectorAll('[data-paginate-go]').forEach((btn) => {
+            const go = btn.dataset.paginateGo;
+            const n = Number(go);
+            if (n) {
+                btn.hidden = n < from || n > from + 2;
+                btn.classList.toggle('is-active', n === current);
+            } else {
+                btn.classList.toggle('is-disabled', (go === 'first' || go === 'prev') ? current === 1 : current === pages);
+            }
+        });
+        if (info) {
+            const total = Number(info.dataset.total);
+            info.textContent = `Mostrando ${(current - 1) * perPage + 1}-${Math.min(current * perPage, total)} de ${total.toLocaleString('pt-BR')} conquistas`;
+        }
+    };
+    box.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-paginate-go]');
+        if (!btn) return;
+        const go = btn.dataset.paginateGo;
+        show({ first: 1, prev: current - 1, next: current + 1, last: pages }[go] ?? Number(go));
+    });
+});
+
+// Botão de envio liberado só com os campos obrigatórios preenchidos: <form data-require-filled> (o botão começa disabled).
+document.querySelectorAll('form[data-require-filled]').forEach((form) => {
+    const fields = [...form.querySelectorAll('[required]')];
+    const submit = form.querySelector('button[type="submit"], button:not([type])');
+    const sync = () => { submit.disabled = fields.some((field) => !field.value.trim()); };
+    form.addEventListener('input', sync);
+    sync();
+});
+

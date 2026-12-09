@@ -156,4 +156,16 @@
     .rt-divider { position: relative; margin: 1rem 0; text-align: center; font-size: 12px; }
     .rt-divider::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--box-inner-border); }
     .rt-divider span { position: relative; padding: 0 .5rem; color: var(--text-muted); background: #efe0be; }
+
+    /* Grupo de conquistas por grau (<x-account.achievement-group>) */
+    .rt-achievement-group { overflow: hidden; border: 1px solid var(--color-line); border-radius: .25rem; }
+    .rt-achievement-group-head {
+        display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .55rem .75rem;
+        font-size: 12px; font-weight: 700; color: var(--btn-primary-text);
+        background: linear-gradient(to bottom, var(--btn-primary-from), var(--btn-primary-via), var(--btn-primary-to));
+    }
+    .rt-achievement { padding: .55rem .75rem; border-bottom: 1px solid var(--color-line); background: var(--color-parchment); }
+    .rt-achievement:nth-child(even) { background: var(--box-inner-bg); }
+    .rt-achievement.is-locked { opacity: .55; }
+    .rt-achievement-group-foot { display: flex; flex-direction: column; align-items: center; gap: .4rem; padding: .6rem; background: var(--box-inner-bg); }
 }

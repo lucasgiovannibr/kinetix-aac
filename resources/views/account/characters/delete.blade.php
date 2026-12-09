@@ -3,8 +3,8 @@
 @section('title', 'Excluir Personagem')
 
 @section('content')
-    <x-panel title="Excluir Personagem" icon="file-warning">
-        <a href="{{ route('account') }}" class="rt-link mb-3 inline-flex items-center gap-1 text-[11px]"><x-icon name="chevron-left" class="w-3 h-3" />Voltar para Conta</a>
+    <x-panel title="Excluir Personagem" icon="trash-2">
+        <x-back-link :href="route('account')" class="mb-3">Voltar para Conta</x-back-link>
 
         @if ($scheduled)
             <x-card class="mb-3 text-xs">
@@ -15,9 +15,9 @@
                 </form>
             </x-card>
         @else
-            <x-alert type="warning" icon="file-warning" title="Aviso" class="mb-3 text-[11px]"><p>Você está prestes a agendar <strong>{{ $character->name }}</strong> para exclusão. O personagem será excluído permanentemente após o período de espera{{ $days > 0 ? " de {$days} ".($days === 1 ? 'dia' : 'dias') : '' }}. Você pode cancelar esta operação antes da data de exclusão.</p></x-alert>
+            <x-alert type="error" icon="triangle-alert" title="Aviso" class="mb-3 text-[11px]"><p>Você está prestes a agendar <strong>{{ $character->name }}</strong> para exclusão. O personagem será excluído permanentemente após o período de espera{{ $days > 0 ? " de {$days} ".($days === 1 ? 'dia' : 'dias') : '' }}. Você pode cancelar esta operação antes da data de exclusão.</p></x-alert>
 
-            <form method="POST" action="{{ route('account.characters.destroy', $character->id) }}">
+            <form method="POST" action="{{ route('account.characters.destroy', $character->id) }}" data-require-filled>
                 @csrf
                 @method('DELETE')
                 <x-table variant="info">
@@ -32,7 +32,7 @@
                     </tbody>
                 </x-table>
                 <div class="mt-3 flex justify-center gap-2">
-                    <x-button variant="danger" size="sm" icon="file-warning">Excluir personagem</x-button>
+                    <x-button variant="danger" size="sm" icon="trash-2" disabled>Excluir personagem</x-button>
                     <x-button variant="secondary" size="sm" :href="route('account')">Voltar</x-button>
                 </div>
             </form>

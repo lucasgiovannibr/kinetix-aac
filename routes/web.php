@@ -63,11 +63,14 @@ Route::get('/guild-wars/{war}', [GuildWarController::class, 'show'])->whereNumbe
 Route::get('/killstats', [KillStatsController::class, 'index'])->name('killstats');
 Route::get('/bazaar', [BazaarController::class, 'index'])->name('bazaar');
 Route::get('/bazaar/history', [BazaarController::class, 'history'])->name('bazaar.history');
+Route::get('/bazaar/{auction}', [BazaarController::class, 'show'])->whereNumber('auction')->name('bazaar.show');
 Route::middleware('auth')->group(function () {
     Route::get('/bazaar/my-auctions', [BazaarController::class, 'mine'])->name('bazaar.mine');
     Route::get('/bazaar/bids', [BazaarController::class, 'bids'])->name('bazaar.bids');
     Route::get('/bazaar/watched', [BazaarController::class, 'watched'])->name('bazaar.watched');
     Route::post('/bazaar/{auction}/watch', [BazaarController::class, 'toggleWatch'])->whereNumber('auction')->middleware('throttle:30,1')->name('bazaar.watch');
+    Route::get('/bazaar/{auction}/bid', [BazaarController::class, 'confirmBid'])->whereNumber('auction')->name('bazaar.bid');
+    Route::post('/bazaar/{auction}/bid', [BazaarController::class, 'placeBid'])->whereNumber('auction')->middleware('throttle:20,1')->name('bazaar.bid.store');
 });
 Route::get('/bans', [BanController::class, 'index'])->name('bans');
 Route::get('/polls', [PollController::class, 'index'])->name('polls');
@@ -144,12 +147,13 @@ Route::middleware('auth')->group(function () {
     Route::delete('/account/connections/{provider}', [ConnectionController::class, 'destroy'])->name('account.connections.destroy');
     // Oculto e principal: aparecem na lista "Select Character" do client.
     Route::post('/account/characters/{player}/hidden', [AccountController::class, 'toggleHidden'])->whereNumber('player')->name('account.characters.hidden');
-    Route::post('/account/characters/{player}/main', [AccountController::class, 'toggleMain'])->whereNumber('player')->name('account.characters.main');
+    Route::post('/account/characters/{player}/main', [AccountController::class, 'setMain'])->whereNumber('player')->name('account.characters.main');
     // Personagens
     Route::get('/account/characters/create', [CharacterController::class, 'create'])->name('account.characters.create');
     Route::post('/account/characters', [CharacterController::class, 'store'])->middleware('throttle:10,1')->name('account.characters.store');
     Route::get('/account/characters/{player}/edit', [CharacterController::class, 'edit'])->whereNumber('player')->name('account.characters.edit');
     Route::put('/account/characters/{player}', [CharacterController::class, 'update'])->whereNumber('player')->name('account.characters.update');
+    Route::put('/account/characters/{player}/achievements', [CharacterController::class, 'achievements'])->whereNumber('player')->name('account.characters.achievements');
     Route::get('/account/characters/{player}/delete', [CharacterController::class, 'delete'])->whereNumber('player')->name('account.characters.delete');
     Route::post('/account/characters/{player}/delete/cancel', [CharacterController::class, 'cancelDeletion'])->whereNumber('player')->name('account.characters.delete.cancel');
     Route::delete('/account/characters/{player}', [CharacterController::class, 'destroy'])->whereNumber('player')->middleware('throttle:6,1')->name('account.characters.destroy');

@@ -160,7 +160,9 @@ return [
     'custom' => [],
 
     'attributes' => [
+        'displayed_achievements' => 'conquistas exibidas',
         'account' => 'conta',
+        'amount' => 'lance',
         'attachments' => 'anexos',
         'attachments.*' => 'anexo',
         'body' => 'mensagem',

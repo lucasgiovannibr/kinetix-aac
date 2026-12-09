@@ -19,6 +19,7 @@
             <x-table variant="info">
                 <tbody>
                     <tr><th>Nome:</th><td>{{ $character->name }}</td></tr>
+                    @if ($title)<tr><th>Título:</th><td>{{ $title }}</td></tr>@endif
                     <tr><th>Sexo:</th><td>{{ (int) $character->sex === 0 ? 'Female' : 'Male' }}</td></tr>
                     <tr><th>Vocação:</th><td>{{ $character->vocation_name }}</td></tr>
                     <tr><th>Nível:</th><td class="font-bold">{{ $character->level }}</td></tr>
@@ -36,16 +37,19 @@
         </x-panel>
 
         @if ($deaths->isNotEmpty())
-            <x-panel title="Mortes Recentes" icon="skull">
-                <x-table variant="info">
+            <x-panel title="Mortes do Personagem" icon="skull">
+                <x-table>
+                    <thead><tr><th class="w-44">Data</th><th>Descrição</th></tr></thead>
                     <tbody>
                         @foreach ($deaths as $d)
                             <tr>
-                                <th class="w-px whitespace-nowrap">{{ $date($d->time) }}</th>
+                                <td class="whitespace-nowrap text-muted">{{ $date($d->time) }}</td>
                                 <td>
-                                    Morreu no nível {{ $d->level }} para
-                                    @if ($d->is_player)<a href="{{ route('characters', ['name' => $d->killed_by]) }}" class="rt-link">{{ $d->killed_by }}</a>@else{{ $d->killed_by }}@endif@if ($d->mostdamage_by && $d->mostdamage_by !== $d->killed_by) e
-                                    @if ($d->mostdamage_is_player)<a href="{{ route('characters', ['name' => $d->mostdamage_by]) }}" class="rt-link">{{ $d->mostdamage_by }}</a>@else{{ $d->mostdamage_by }}@endif@endif.
+                                    Morto no level <strong>{{ $d->level }}</strong> por
+                                    @if ($d->is_player)<a href="{{ route('characters', ['name' => $d->killed_by]) }}" class="rt-link">{{ $d->killed_by }}</a>@else{{ $d->killed_by }}@endif
+                                    @if ($d->mostdamage_by && $d->mostdamage_by !== $d->killed_by)
+                                        (maior dano por @if ($d->mostdamage_is_player)<a href="{{ route('characters', ['name' => $d->mostdamage_by]) }}" class="rt-link">{{ $d->mostdamage_by }}</a>@else{{ $d->mostdamage_by }}@endif)
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach
@@ -54,20 +58,47 @@
             </x-panel>
         @endif
 
-        @if ($account)
+        @if ($displayedAchievements)
+            <x-panel title="Conquistas Exibidas" icon="trophy">
+                <div class="space-y-2">
+                    @foreach ($displayedAchievements as $achievement)
+                        <x-card compact class="flex items-start gap-2">
+                            <span class="flex shrink-0 pt-0.5" title="Grau {{ $achievement['grade'] }}">
+                                @for ($i = 0; $i < $achievement['grade']; $i++)<x-icon name="star" class="w-4 h-4 fill-current text-coin" />@endfor
+                            </span>
+                            <span class="text-xs">
+                                <strong class="block">{{ $achievement['name'] }}</strong>
+                                @if ($achievement['description'])<span class="text-muted">{{ $achievement['description'] }}</span>@endif
+                            </span>
+                        </x-card>
+                    @endforeach
+                </div>
+            </x-panel>
+        @endif
+
+        @if ($accountBadges && ! $hideAccount)
+            <x-panel title="Badges da Conta" icon="award">
+                <x-card compact class="flex flex-wrap justify-center gap-1.5">
+                    @foreach ($accountBadges as [$badgeName, , , $badgeHint])
+                        <x-badge variant="gold" soft pill icon="award" title="{{ $badgeHint }}">{{ $badgeName }}</x-badge>
+                    @endforeach
+                </x-card>
+            </x-panel>
+        @endif
+
+        @if ($account && ! $hideAccount)
             <x-panel title="Informações da Conta" icon="user">
                 <x-table variant="info">
                     <tbody>
+                        @if ($loyaltyTitle)<tr><th>Título de Lealdade:</th><td>{{ $loyaltyTitle }}</td></tr>@endif
+                        <tr><th>Pontos de Conquista:</th><td>{{ number_format($achievementPoints, 0, ',', '.') }}</td></tr>
                         <tr><th>Criado em:</th><td>{{ $account->creation ? $date($account->creation) : '—' }}</td></tr>
-                        @php $accountBadges = \App\Support\AccountBadges::visible($account); @endphp
-                        @if ($accountBadges)
-                            <tr><th>Badges da Conta:</th><td><span class="flex flex-wrap gap-1">@foreach ($accountBadges as $id)<x-badge variant="gold" soft pill icon="award" title="{{ \App\Support\AccountBadges::BADGES[$id][3] }}">{{ \App\Support\AccountBadges::BADGES[$id][0] }}</x-badge>@endforeach</span></td></tr>
-                        @endif
                     </tbody>
                 </x-table>
             </x-panel>
         @endif
 
+        @unless ($hideAccount)
         <x-panel title="Personagens nesta Conta" icon="users">
             <x-table scroll>
                     <thead><tr><th>Nome</th><th>Vocação</th><th class="text-center">Nível</th><th>Mundo</th><th class="w-14"></th></tr></thead>
@@ -100,5 +131,6 @@
                     </tbody>
                 </x-table>
         </x-panel>
+        @endunless
     @endif
 @endsection

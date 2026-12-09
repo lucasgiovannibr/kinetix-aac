@@ -111,20 +111,29 @@
         @if ($players->isEmpty())
             <x-card class="text-xs">Você ainda não tem personagens. Use o botão "Criar Personagem" abaixo.</x-card>
         @else
-            {{-- Personagem principal (aparece primeiro no client) --}}
+            {{-- Personagem que representa a conta no ranking de loyalty (o principal, que aparece primeiro no client) --}}
+            @php($mainPlayer = $players->firstWhere('id', $mainId))
             <x-card class="mb-3">
                 <div class="mb-2 flex items-center justify-between">
-                    <p class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider" style="font-family:var(--font-medieval)"><x-icon name="award" class="w-3.5 h-3.5" />Personagem principal</p>
+                    <p class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider" style="font-family:var(--font-medieval)"><x-icon name="award" class="w-3.5 h-3.5" />Ranking de Loyalty</p>
+                    <p class="text-sm font-bold" style="font-family:var(--font-medieval)">{{ number_format($loyalty, 0, ',', '.') }} <span class="text-[9px] uppercase text-muted">pts</span></p>
                 </div>
-                <form method="POST" data-main-select data-url="{{ route('account.characters.main', '__ID__') }}" class="relative">
+                <form method="POST" data-main-select data-url="{{ route('account.characters.main', '__ID__') }}" class="acc-main-select">
                     @csrf
-                    <select class="acc-select" aria-label="Escolher personagem principal" data-current="{{ $mainId }}">
-                        @unless ($mainId)<option value="" selected>— Nenhum personagem principal —</option>@endunless
+                    <span class="min-w-0 flex-1">
+                        @if ($mainPlayer)
+                            <span class="flex items-center gap-1 text-xs font-semibold text-link">{{ $mainPlayer->name }} <x-icon name="lock" class="w-3 h-3 text-goldenrod" /></span>
+                            <span class="block text-[10px] text-muted">{{ $mainPlayer->vocation_name }} - Level {{ $mainPlayer->level }} - on {{ $world }}</span>
+                        @else
+                            <span class="text-xs text-muted">Escolha o personagem que aparece no ranking</span>
+                        @endif
+                    </span>
+                    <x-icon name="chevron-down" class="w-4 h-4 shrink-0" />
+                    <select aria-label="Escolher o personagem do ranking de loyalty" data-current="{{ $mainId }}">
                         @foreach ($players as $player)
                             <option value="{{ $player->id }}" @selected($player->id === $mainId)>{{ $player->name }} — {{ $player->vocation_name }} - Level {{ $player->level }} - on {{ $world }}</option>
                         @endforeach
                     </select>
-                    <x-icon name="chevron-down" class="pointer-events-none absolute right-3 top-1/2 w-4 h-4 -translate-y-1/2" />
                 </form>
             </x-card>
 
@@ -145,16 +154,18 @@
                             <p class="text-[10px] text-muted">{{ $player->vocation_name }} - Level {{ $player->level }} - on {{ $world }}</p>
                         </div>
                         <div class="flex items-center gap-1 text-muted">
-                            <form method="POST" action="{{ route('account.characters.main', $player->id) }}">
-                                @csrf
-                                <button class="acc-action {{ $option?->main ? 'text-goldenrod' : '' }}" title="{{ $option?->main ? 'Desmarcar principal' : 'Tornar principal' }}" aria-label="{{ $option?->main ? 'Desmarcar principal' : 'Tornar principal' }}"><x-icon name="award" class="w-3.5 h-3.5" /></button>
-                            </form>
                             <span class="h-4 w-px bg-line"></span>
-                            <a href="{{ route('account.characters.edit', $player->id) }}" class="acc-action" title="Editar personagem" aria-label="Editar {{ $player->name }}"><x-icon name="settings" class="w-3.5 h-3.5" /></a>
-                            <form method="POST" action="{{ route('account.characters.hidden', $player->id) }}">
-                                @csrf
-                                <button class="acc-action" title="{{ $option?->hidden ? 'Mostrar no client' : 'Ocultar no client' }}" aria-label="{{ $option?->hidden ? 'Mostrar' : 'Ocultar' }}"><x-icon :name="$option?->hidden ? 'eye-off' : 'eye'" class="w-3.5 h-3.5" /></button>
-                            </form>
+                            @if ($option?->main)
+                                <span class="acc-action text-goldenrod" title="Personagem do ranking de loyalty"><x-icon name="award" class="w-3.5 h-3.5" /></span>
+                            @else
+                                <form method="POST" action="{{ route('account.characters.main', $player->id) }}">
+                                    @csrf
+                                    <button class="acc-action" title="Usar no ranking de loyalty" aria-label="Usar {{ $player->name }} no ranking de loyalty"><x-icon name="award" class="w-3.5 h-3.5" /></button>
+                                </form>
+                            @endif
+                            <span class="h-4 w-px bg-line"></span>
+                            <a href="{{ route('account.characters.edit', $player->id) }}" class="acc-action" title="Editar personagem" aria-label="Editar {{ $player->name }}"><x-icon name="square-pen" class="w-3.5 h-3.5" /></a>
+                            <a href="{{ route('account.characters.delete', $player->id) }}" class="acc-action hover:text-danger" title="Excluir personagem" aria-label="Excluir {{ $player->name }}"><x-icon name="trash-2" class="w-3.5 h-3.5" /></a>
                         </div>
                     </x-card>
                 @endforeach

@@ -78,7 +78,7 @@
             <article class="bz-card">
                 <div class="flex flex-wrap items-start justify-between gap-2">
                     <div class="min-w-0">
-                        <a href="{{ route('characters', ['name' => $a->name]) }}" class="text-sm font-bold rt-link">{{ $a->name }}</a>
+                        <a href="{{ route('bazaar.show', $a->id) }}" class="text-sm font-bold rt-link">{{ $a->name }}</a>
                         <p class="text-[10px] text-muted">Nível: {{ $a->level }} | Vocação: {{ $a->vocation_name }} | {{ $a->sex_name }} | Mundo: {{ config('ot.client.world_name') }}</p>
                     </div>
                     @auth
@@ -89,7 +89,7 @@
                     @endauth
                 </div>
 
-                <div class="mt-2 grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3">
+                <div class="mt-2 grid grid-cols-1 sm:grid-cols-[1fr_auto_auto] gap-3">
                     <div class="text-[11px]">
                         @forelse ($a->highlights as $h)
                             <p class="truncate">{{ $h }}</p>
@@ -99,7 +99,7 @@
                     </div>
                     <dl class="bz-summary">
                         <dt>Início do Leilão:</dt><dd>{{ $a->start->translatedFormat('d \d\e M. \d\e Y, H:i') }}</dd>
-                        @if ((int) $a->status <= 1)
+                        @if ($a->open || (int) $a->status === 0)
                             <dt>Tempo Restante:</dt><dd><strong>{{ \App\Support\Bazaar::remaining($a->end) }}</strong><span class="block text-[10px] text-muted">{{ $a->end->translatedFormat('d \d\e M. \d\e Y, H:i') }}</span></dd>
                             <dt>{{ $a->current_bid > 0 ? 'Lance Atual:' : 'Lance Mínimo:' }}</dt><dd class="bz-coins"><x-coin class="mr-1" />{{ $n($a->bid_value) }}</dd>
                         @else
@@ -108,9 +108,15 @@
                             <dt>Status:</dt><dd>{{ $a->status_label }}</dd>
                         @endif
                         @if ($tab === 'bids')
-                            <dt>Seu lance máx.:</dt><dd>{{ $n($a->my_limit) }} @if ((int) $a->bidder_account_id === auth()->id())<span class="text-[10px] font-semibold text-success">(vencendo)</span>@else<span class="text-[10px] text-danger">(superado)</span>@endif</dd>
+                            <dt>Meu Limite de Lance:</dt><dd>{{ $n($a->my_limit) }} @if ((int) $a->bidder_account_id === auth()->id())<span class="text-[10px] font-semibold text-success">({{ $a->open ? 'vencendo' : 'vencedor' }})</span>@else<span class="text-[10px] text-danger">(superado)</span>@endif</dd>
                         @endif
                     </dl>
+                    @if ($a->open && (int) $a->seller_account_id !== auth()->id())
+                        <form method="GET" action="{{ route('bazaar.bid', $a->id) }}" class="bz-bid">
+                            <x-input name="amount" type="number" min="{{ $a->min_bid }}" placeholder="{{ $n($a->min_bid) }}" aria-label="Dar Lance: {{ $a->name }}" />
+                            <x-button size="sm" block>Dar Lance</x-button>
+                        </form>
+                    @endif
                 </div>
             </article>
         @empty
