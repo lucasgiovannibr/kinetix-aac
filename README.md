@@ -1,58 +1,161 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Site do OT Server
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Site oficial de um servidor de Tibia baseado no **[Canary](https://github.com/opentibiabr/canary)**. Tem notícias, contas, personagens, rankings, guildas, bazar, loja e suporte, e também faz o login e a criação de conta do client do jogo.
 
-## About Laravel
+**Stack:** Laravel 13 (PHP 8.3) · Blade · Tailwind CSS v4 + Vite · JavaScript puro · MySQL · PHPUnit · Laravel Boost
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Funcionalidades
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Área | O que tem |
+|---|---|
+| **Público** | Notícias e "Últimas atualizações", calendário de eventos, informações do servidor, rates e stages, VIP, guia para iniciantes, download do client, mundos, equipe, documentos legais |
+| **Comunidade** | Busca de personagens, rankings (highscores), últimas mortes, kill stats, banimentos, guildas e guerras, enquetes, Char Bazaar |
+| **Conta** | Cadastro e login, recuperação de senha e Recovery Key, autenticação em dois fatores (app ou e-mail), sessões ativas, senha temporária, contas conectadas (Google, Discord, Twitch), badges, informações pessoais, exclusão de conta |
+| **Personagens** | Criar, editar, ocultar, definir principal, agendar exclusão |
+| **Loja** | Coins, VIP e assinaturas via Stripe, Game Codes, histórico de pedidos |
+| **Suporte** | Tickets com categorias, anexos de imagem e respostas da equipe |
+| **Streamers** | Programa de parceiros da Twitch (Live Store) |
+| **Client do jogo** | `POST /api/login` (ou `/login.php`) e `POST /api/accountcreation`, compatíveis com o client 13+ e o OTClient |
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Requisitos
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP **8.3+** com as extensões `pdo_mysql`, `mbstring`, `openssl`, `gd`
+- Composer 2
+- Node.js 20+ e npm
+- MySQL 8 (ou MariaDB): o **mesmo banco do Canary**
+- Opcional: Docker, para subir o MySQL com `docker compose`
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Instalação
 
 ```bash
-composer require laravel/boost --dev
+# 1. Dependências
+composer install
+npm install
 
-php artisan boost:install
+# 2. Ambiente
+cp .env.example .env
+php artisan key:generate
+# edite o .env: banco, nome do servidor, IP/porta do jogo (veja a tabela abaixo)
+
+# 3. Banco (opcional: MySQL local via Docker)
+docker compose up -d
+php artisan migrate
+
+# 4. Front-end
+npm run build
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+`php artisan migrate` é seguro num banco que já tem o `schema.sql` do Canary: as tabelas do jogo que já existem são ignoradas (veja `app/Support/CanaryMigration.php`).
 
-## Contributing
+## Rodando em desenvolvimento
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+composer run dev          # servidor PHP + Vite (hot reload) + fila
+# ou separado:
+php artisan serve         # http://127.0.0.1:8000
+npm run dev
+php artisan schedule:work # tarefas agendadas (créditos da loja, exclusões)
+```
 
-## Code of Conduct
+Em produção, configure o cron do Laravel para rodar `php artisan schedule:run` a cada minuto.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Configuração (.env)
 
-## Security Vulnerabilities
+Os valores do servidor ficam em `config/ot.php` e são lidos do `.env`. Os principais:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Variável | Para que serve |
+|---|---|
+| `DB_*` | Banco do site (pode ser o mesmo do Canary) |
+| `CANARY_DB_*` | Banco do jogo (contas, players, guildas…) |
+| `OT_NAME` | Nome do servidor exibido no site |
+| `OT_WORLD_NAME`, `OT_GAME_HOST`, `OT_GAME_PORT`, `OT_WORLD_LOCATION` | Mundo enviado ao client no login |
+| `OT_AUTH_TYPE` | `session` ou `password`: tem que ser igual ao `authType` do `config.lua` |
+| `OT_CANARY_CONFIG` | Caminho do `config.lua` do Canary (tipo de PvP, rates) |
+| `OT_STAGES_LUA`, `OT_EVENTS_JSON` | Stages de experiência e calendário de eventos do Canary |
+| `OT_CLIENT_VERSION`, `OT_CLIENT_DOWNLOAD_URL` | Versão e link de download do client |
+| `OT_DISCORD_URL`, `OT_INSTAGRAM_URL`, `OT_WIKI_URL` | Links das redes |
+| `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET` | Pagamentos da loja (webhook em `POST /stripe/webhook`) |
+| `GOOGLE_*`, `DISCORD_*`, `TWITCH_*` | Login social (callback em `/connections/{provider}/callback`) |
 
-## License
+Nunca envie o `.env` para o Git.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Comandos do servidor
+
+| Comando | O que faz |
+|---|---|
+| `php artisan ot:poll "Título" "Opção A" "Opção B" --days=7` | Cria uma enquete |
+| `php artisan ot:game-code --days=30 --coins=0 --count=10` | Gera Game Codes |
+| `php artisan ot:twitch-partner [canal] [--reject]` | Lista, aprova ou recusa streamers |
+| `php artisan hints:import [arquivo]` | Importa as dicas da página inicial |
+| `php artisan ot:shop-credit` | Credita pedidos pagos (roda sozinho pelo agendador) |
+| `php artisan ot:delete-characters` | Executa exclusões agendadas (roda sozinho pelo agendador) |
+
+## Estrutura
+
+```
+app/
+  Console/Commands/   comandos ot:* acima
+  Http/Controllers/   controllers do site e da API do client (Api/)
+  Models/             models do site; Models/Canary/ = tabelas do jogo
+  Support/            regras de negócio (Shop, Bazaar, Highscores, TwoFactor…)
+resources/
+  views/components/   componentes Blade reutilizáveis (x-button, x-card…)
+  views/              páginas, agrupadas por área
+  css/                app.css (tokens e páginas), components.css, rubinot.css (layout)
+  js/app.js           comportamento das páginas (sem framework)
+routes/web.php        site · routes/api.php: client do jogo
+tests/Feature/        testes de cada página e fluxo
+docs/                 guia de arquitetura e boas práticas
+```
+
+## Interface: componentes
+
+Toda a interface é montada com componentes Blade em `resources/views/components/`. Não escreva botão, card ou alerta "na mão":
+
+```blade
+<x-panel title="Minha Conta" icon="user">
+    <x-alert type="warning" icon="file-warning" title="Atenção">Esta ação é permanente.</x-alert>
+
+    <x-card class="mt-3">
+        <x-button :href="route('account.manage')" icon="settings">Gerenciar Conta</x-button>
+        <x-button variant="danger" size="sm">Excluir</x-button>
+    </x-card>
+</x-panel>
+```
+
+| Componente | Uso |
+|---|---|
+| `x-panel` | Painel de página com cabeçalho |
+| `x-button` | Botão ou link: `variant` (primary, secondary, success, danger), `size` (sm, md, lg), `icon`, `disabled` |
+| `x-back-link` | Botão "Voltar para …" |
+| `x-card`, `x-stat` | Caixa interna; número com legenda |
+| `x-alert`, `x-status` | Mensagens: success, error, warning, info |
+| `x-field`, `x-select` | Campo de formulário com label/erro; select de filtros |
+| `x-pagination` | Paginação numerada |
+| `x-icon` | Ícones (traço estilo Lucide) |
+
+Com `APP_ENV=local`, o catálogo de todos os componentes fica em **`/dev/ui`**.
+
+## Qualidade
+
+```bash
+php artisan test --compact   # testes (precisam passar antes de cada commit)
+vendor/bin/pint --dirty      # formatação do PHP
+npm run build                # compila CSS/JS
+```
+
+## Para quem contribui (pessoas e IA)
+
+- Regras do projeto: [`CLAUDE.md`](CLAUDE.md) / [`AGENTS.md`](AGENTS.md)
+- Arquitetura, decisões e próximos passos: [`docs/guia-de-arquitetura.md`](docs/guia-de-arquitetura.md)
+- O **Laravel Boost** está instalado: agentes de IA (Claude Code etc.) usam o servidor MCP de `.mcp.json` e as skills em `.claude/skills/`. Depois de atualizar pacotes, rode `php artisan boost:update`.
+
+## Aviso
+
+O layout visual foi inspirado em outro servidor, e a logo e as imagens de fundo atuais são provisórias. Troque-as pela identidade própria do servidor antes de publicar.
+
+Tibia é marca registrada da CipSoft GmbH. Este projeto não tem relação com a CipSoft.
