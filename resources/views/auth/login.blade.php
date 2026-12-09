@@ -3,24 +3,31 @@
 @section('title', 'Entrar')
 
 @section('content')
-    <section class="frame mb-4"><div class="frame-head">Entrar</div></section>
+    <x-panel title="Entrar" icon="log-in">
+        <p class="text-xs mb-4">Acesse sua conta para gerenciar seus personagens e participar da comunidade.</p>
+        <x-status />
 
-    <div class="parchment mx-auto max-w-md p-6">
-        @if (session('status'))
-            <p class="mb-4 rounded border border-moss-600/40 bg-moss-500/15 px-3 py-2 text-xs font-medium text-moss-600">{{ session('status') }}</p>
-        @endif
-
-        <form method="POST" action="/login" class="space-y-4">
+        <form method="POST" action="/login" class="space-y-3">
             @csrf
-            <x-field name="login" label="Conta ou e-mail" autocomplete="username" required autofocus />
-            <x-field name="password" label="Senha" type="password" autocomplete="current-password" required />
-
-            <button class="btn btn-gold w-full py-2.5">Entrar</button>
+            <div class="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-4 items-start">
+                <x-field name="login" label="Conta ou e-mail" icon="mail" placeholder="sua conta ou seu@email.com" autocomplete="username" required autofocus />
+                <x-field name="password" label="Senha" type="password" icon="lock" placeholder="Sua senha" autocomplete="current-password" required />
+                <x-button size="lg" icon="log-in" class="md:mt-[21px]">Entrar</x-button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <a href="/recover" class="rt-link inline-flex items-center gap-1 text-[10px]"><x-icon name="key-round" class="w-3 h-3" />Esqueceu a senha?</a>
+                <a href="/register" class="rt-link inline-flex items-center gap-1 text-[10px]"><x-icon name="user-plus" class="w-3 h-3" />Ainda não tem conta? Criar conta</a>
+            </div>
         </form>
 
-        <div class="mt-4 flex justify-between text-xs">
-            <a href="/recover" class="font-semibold text-parch-700 underline">Perdeu a conta?</a>
-            <a href="/register" class="font-semibold text-parch-700 underline">Criar conta</a>
-        </div>
-    </div>
+        @php($social = array_filter(['google' => 'Entrar com Google', 'discord' => 'Entrar com Discord'], fn ($p) => \App\Models\AccountConnection::configured($p), ARRAY_FILTER_USE_KEY))
+        @if ($social)
+            <div class="mt-4 border-t border-[var(--box-inner-border)] pt-3 flex flex-wrap justify-center gap-2">
+                @foreach ($social as $provider => $label)
+                    <x-button variant="secondary" size="sm" :href="route('connections.redirect', $provider)">{{ $label }}</x-button>
+                @endforeach
+            </div>
+            <p class="mt-1 text-center text-[10px] text-[var(--text-muted)]">Funciona depois de vincular a conta em Minha Conta › Contas Conectadas.</p>
+        @endif
+    </x-panel>
 @endsection

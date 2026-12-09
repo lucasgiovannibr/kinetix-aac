@@ -35,4 +35,28 @@ return [
         ],
     ],
 
+    // Contas conectadas (login social). Redirect: {APP_URL}/connections/{provider}/callback
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+    ],
+
+    'discord' => [
+        'client_id' => env('DISCORD_CLIENT_ID'),
+        'client_secret' => env('DISCORD_CLIENT_SECRET'),
+    ],
+
+    // Twitch (vincular conta e programa de parceiros). Crie o app em dev.twitch.tv/console com o
+    // redirect https://SEU-SITE/connections/twitch/callback
+    'twitch' => [
+        'client_id' => env('TWITCH_CLIENT_ID'),
+        'client_secret' => env('TWITCH_CLIENT_SECRET'),
+    ],
+
+    // Loja (/shop): chaves do Stripe (Dashboard > Desenvolvedores). Use as chaves de teste (sk_test_...) até publicar.
+    'stripe' => [
+        'secret' => env('STRIPE_SECRET'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+    ],
+
 ];

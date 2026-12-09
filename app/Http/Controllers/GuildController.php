@@ -1,0 +1,175 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Canary\Account;
+use App\Models\GuildApplication;
+use App\Support\Guilds;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+
+class GuildController extends Controller
+{
+    public function index(Request $request)
+    {
+        $search = trim(mb_substr((string) $request->query('name', ''), 0, 30));
+        $guilds = Guilds::db()->table('guilds')
+            ->when($search !== '', fn ($q) => $q->where('name', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%'))
+            ->orderBy('name')
+            ->select('id', 'name', 'motd', 'level')
+            ->selectSub(fn ($q) => $q->from('guild_membership')->whereColumn('guild_membership.guild_id', 'guilds.id')->selectRaw('count(*)'), 'members')
+            ->paginate(15)->withQueryString();
+
+        return view('guilds.index', compact('guilds', 'search'));
+    }
+
+    public function show(Request $request, string $name)
+    {
+        $guild = Guilds::findByName($name) ?? abort(404);
+        $members = Guilds::members($guild->id);
+        $db = Guilds::db();
+
+        $account = $request->user();
+        $rankLevel = $account ? Guilds::accountRankLevel($guild->id, $account->id) : 0;
+
+        return view('guilds.show', [
+            'guild' => $guild,
+            'members' => $members,
+            'founded' => Carbon::createFromTimestamp($guild->creationdata)->locale('pt_BR')->translatedFormat('j \d\e M. \d\e Y'),
+            'hall' => $db->table('houses')->where('guildid', $guild->id)->value('name'),
+            'leader' => $members->firstWhere('id', $guild->ownerid),
+            'canManage' => $rankLevel >= 2,
+            'isMember' => $rankLevel > 0,
+            'activeWars' => $db->table('guild_wars')->where('status', 1)->where(fn ($q) => $q->where('guild1', $guild->id)->orWhere('guild2', $guild->id))->count(),
+        ]);
+    }
+
+    // ------------------------------------------------------------ criar
+
+    public function create(Request $request)
+    {
+        return view('guilds.create', ['characters' => Guilds::freeCharacters($request->user()->id)]);
+    }
+
+    public function store(Request $request)
+    {
+        /** @var Account $account */
+        $account = $request->user();
+        $data = $request->validate([
+            'name' => ['required', 'string'],
+            'leader' => ['required', 'integer'],
+            'password' => ['required', 'string'],
+        ], [], ['name' => 'nome da guilda', 'leader' => 'líder', 'password' => 'senha']);
+
+        $name = trim(preg_replace('/\s+/', ' ', $data['name']));
+        $back = fn (string $field, string $msg) => back()->withInput($request->except('password'))->withErrors([$field => $msg]);
+
+        if (! $account->checkPassword($data['password'])) {
+            return $back('password', 'Senha incorreta.');
+        }
+        if ($error = Guilds::nameError($name)) {
+            return $back('name', $error);
+        }
+        $leader = Guilds::freeCharacters($account->id)->firstWhere('id', (int) $data['leader']);
+        if (! $leader) {
+            return $back('leader', 'Escolha um personagem seu que não esteja em uma guilda.');
+        }
+        if ($leader->level < ($min = (int) config('ot.guilds.min_level', 8))) {
+            return $back('leader', "O líder precisa ter pelo menos level {$min}.");
+        }
+        if (Guilds::isOnline($leader->id)) {
+            return $back('leader', 'Saia do jogo com este personagem antes de criar a guilda.');
+        }
+
+        Guilds::create($name, $leader->id);
+        GuildApplication::where('player_id', $leader->id)->where('status', 'pending')->update(['status' => 'withdrawn']);
+
+        return redirect()->route('guilds.show', $name)->with('status', "Guilda {$name} criada! {$leader->name} é o líder.");
+    }
+
+    // ------------------------------------------------------------ candidaturas
+
+    public function applications(Request $request, string $name)
+    {
+        $guild = Guilds::findByName($name) ?? abort(404);
+        $account = $request->user();
+        $canManage = Guilds::accountRankLevel($guild->id, $account->id) >= 2;
+
+        $pending = GuildApplication::where('guild_id', $guild->id)->where('status', 'pending')->latest()->get();
+        $players = Guilds::db()->table('players')->whereIn('id', $pending->pluck('player_id'))->get(['id', 'name', 'level', 'vocation'])->keyBy('id');
+
+        return view('guilds.applications', [
+            'guild' => $guild,
+            'canManage' => $canManage,
+            'pending' => $canManage ? $pending : $pending->where('account_id', $account->id),
+            'players' => $players,
+            'characters' => Guilds::freeCharacters($account->id),
+            'mine' => GuildApplication::where('guild_id', $guild->id)->where('account_id', $account->id)->latest()->limit(10)->get(),
+        ]);
+    }
+
+    public function apply(Request $request, string $name)
+    {
+        $guild = Guilds::findByName($name) ?? abort(404);
+        $account = $request->user();
+        $data = $request->validate([
+            'player' => ['required', 'integer'],
+            'message' => ['nullable', 'string', 'max:255'],
+        ], [], ['player' => 'personagem', 'message' => 'mensagem']);
+
+        $player = Guilds::freeCharacters($account->id)->firstWhere('id', (int) $data['player']);
+        if (! $player) {
+            return back()->withErrors(['player' => 'Escolha um personagem seu que não esteja em uma guilda.']);
+        }
+        if (GuildApplication::where('guild_id', $guild->id)->where('player_id', $player->id)->where('status', 'pending')->exists()) {
+            return back()->withErrors(['player' => "{$player->name} já tem uma candidatura pendente nesta guilda."]);
+        }
+
+        GuildApplication::create([
+            'guild_id' => $guild->id, 'player_id' => $player->id, 'account_id' => $account->id,
+            'message' => $data['message'] ?? null, 'status' => 'pending',
+        ]);
+
+        return back()->with('status', "Candidatura de {$player->name} enviada.");
+    }
+
+    public function decide(Request $request, string $name, int $application)
+    {
+        $guild = Guilds::findByName($name) ?? abort(404);
+        $account = $request->user();
+        abort_unless(Guilds::accountRankLevel($guild->id, $account->id) >= 2, 403);
+
+        $app = GuildApplication::where('guild_id', $guild->id)->where('status', 'pending')->findOrFail($application);
+        $player = Guilds::db()->table('players')->where('id', $app->player_id)->where('deletion', 0)->first();
+        $deciderName = Guilds::members($guild->id)->where('account_id', $account->id)->sortByDesc('rank_level')->first()?->name;
+
+        if ($request->input('decision') !== 'accept' || ! $player) {
+            $app->update(['status' => 'rejected', 'decided_by' => $deciderName]);
+
+            return back()->with('status', 'Candidatura recusada.');
+        }
+        if (Guilds::db()->table('guild_membership')->where('player_id', $player->id)->exists()) {
+            $app->update(['status' => 'withdrawn']);
+
+            return back()->withErrors(['application' => "{$player->name} já entrou em outra guilda."]);
+        }
+        if (Guilds::isOnline($player->id)) {
+            return back()->withErrors(['application' => "{$player->name} está online. Aceite quando ele sair do jogo."]);
+        }
+
+        Guilds::addMember($guild->id, $player->id);
+        $app->update(['status' => 'accepted', 'decided_by' => $deciderName]);
+        GuildApplication::where('player_id', $player->id)->where('status', 'pending')->update(['status' => 'withdrawn']);
+
+        return back()->with('status', "{$player->name} agora é membro da guilda.");
+    }
+
+    public function withdraw(Request $request, string $name, int $application)
+    {
+        $guild = Guilds::findByName($name) ?? abort(404);
+        GuildApplication::where('guild_id', $guild->id)->where('account_id', $request->user()->id)
+            ->where('status', 'pending')->findOrFail($application)->update(['status' => 'withdrawn']);
+
+        return back()->with('status', 'Candidatura cancelada.');
+    }
+}

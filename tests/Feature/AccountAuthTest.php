@@ -161,4 +161,40 @@ class AccountAuthTest extends TestCase
 
         $this->assertSame(sha1('segredo123'), $account->fresh()->password);
     }
+
+    public function test_account_page_shows_vip_status_and_sections(): void
+    {
+        $account = $this->makeAccount();
+        DB::connection('canary')->table('accounts')->where('id', $account->id)
+            ->update(['premdays' => 0, 'lastday' => now()->subDays(3)->timestamp]);
+
+        $this->actingAs($account->fresh())->get('/account')
+            ->assertOk()
+            ->assertSee('/account/twitch', false)
+            ->assertSee('Minhas Denúncias')
+            ->assertSee('Conta Gratuita')
+            ->assertSee('Seu Tempo VIP expirou em')
+            ->assertSee('Meus Personagens')
+            ->assertSee('/account/manage');
+    }
+
+    public function test_manage_page_shows_account_data_and_punishments(): void
+    {
+        $this->get('/account/manage')->assertRedirect('/login');
+
+        $account = $this->makeAccount();
+        DB::connection('canary')->table('players')->insert(['name' => 'Gamemaster', 'account_id' => $account->id, 'level' => 1, 'vocation' => 0, 'deletion' => 0, 'conditions' => '']);
+        DB::connection('canary')->table('account_ban_history')->insert([
+            'account_id' => $account->id, 'reason' => 'Uso de bot', 'banned_at' => now()->subMonth()->timestamp,
+            'expired_at' => now()->subWeeks(3)->timestamp, 'banned_by' => 1,
+        ]);
+
+        $this->actingAs($account)->get('/account/manage')
+            ->assertOk()
+            ->assertSee('Informações Gerais')
+            ->assertSee('tester@example.com')
+            ->assertSee('Uso de bot')
+            ->assertSee('Encerrada')
+            ->assertSee('/account/password');
+    }
 }

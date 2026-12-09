@@ -3,27 +3,34 @@
 @section('title', 'Criar Conta')
 
 @section('content')
-    <section class="frame mb-4"><div class="frame-head">Criar Conta</div></section>
-
-    <div class="parchment mx-auto max-w-md p-6">
+    <x-panel title="Criar Conta" icon="user-plus">
         <form method="POST" action="/register" class="space-y-4">
             @csrf
-            <x-field name="name" label="Nome da conta (letras e números)" autocomplete="username" minlength="3" maxlength="32" required autofocus />
-            <x-field name="email" label="E-mail" type="email" autocomplete="email" required />
-            <x-field name="password" label="Senha (mínimo 8 caracteres)" type="password" autocomplete="new-password" required />
-            <x-field name="password_confirmation" label="Confirmar senha" type="password" autocomplete="new-password" required />
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <x-field name="name" label="Nome da Conta" icon="user" placeholder="Letras e números" hint="De 3 a 32 caracteres, só letras e números." autocomplete="username" minlength="3" maxlength="32" required autofocus />
+                <x-field name="email" label="E-mail" type="email" icon="mail" placeholder="seu@email.com" autocomplete="email" required />
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <x-field name="password" label="Senha" type="password" icon="lock" placeholder="Mínimo de 8 caracteres" autocomplete="new-password" required />
+                <x-field name="password_confirmation" label="Confirmar Senha" type="password" icon="lock" placeholder="Repita sua senha" autocomplete="new-password" required />
+            </div>
 
-            <label class="flex items-start gap-2 text-xs">
-                <input type="checkbox" name="terms" value="1" class="mt-0.5" @checked(old('terms')) required>
-                <span>Li e aceito os <a href="/legal" class="font-semibold underline">termos de uso</a>.</span>
-            </label>
-            @error('terms')
-                <p class="text-xs font-medium text-red-700">{{ $message }}</p>
-            @enderror
+            <div class="pt-2 border-t border-[var(--box-inner-border)] space-y-3">
+                <label class="flex items-start gap-3 text-xs cursor-pointer">
+                    <input type="checkbox" name="terms" value="1" class="rt-check" @checked(old('terms')) required>
+                    <span>Li e aceito as <a href="/legal/rules" target="_blank" class="rt-link">Regras do Jogo</a>, <a href="/legal/agreement" target="_blank" class="rt-link">Contrato de Serviço</a> e <a href="/legal/privacy" target="_blank" class="rt-link">Política de Privacidade</a></span>
+                </label>
+                @error('terms')
+                    <p class="text-[11px] font-medium text-[var(--color-danger)]">{{ $message }}</p>
+                @enderror
+            </div>
 
-            <button class="btn btn-gold w-full py-2.5">Criar conta</button>
+            <div class="flex justify-center">
+                <x-button size="lg" icon="user-plus">Criar conta</x-button>
+            </div>
         </form>
 
-        <p class="mt-4 text-center text-xs">Já tem conta? <a href="/login" class="font-semibold underline">Entrar</a></p>
-    </div>
+        <div class="rt-divider"><span>OU</span></div>
+        <p class="text-center text-xs">Já tem conta? <a href="/login" class="rt-link font-semibold">Entrar</a></p>
+    </x-panel>
 @endsection

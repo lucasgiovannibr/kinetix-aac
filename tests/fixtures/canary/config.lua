@@ -1,0 +1,24 @@
+worldType = "open-pvp"
+protectionLevel = 7
+timeToDecreaseFrags = 24 * 60 * 60 * 1000 -- comentário
+dayKillsToRedSkull = 3
+weekKillsToRedSkull = 5
+monthKillsToRedSkull = 10
+redSkullDuration = 30
+blackSkullDuration = 45
+staminaPz = true
+staminaOrangeDelay = 1
+staminaGreenDelay = 5
+staminaPzGain = 1
+houseRentPeriod = "monthly"
+houseOwnedByAccount = false
+houseBuyLevel = 100
+houseLoseAfterInactivity = 30 -- days; 0 = never
+globalServerSaveTime = "06:00:00"
+rateUseStages = true
+lowLevelBonusExp = 50
+rateExp = 5
+rateSkill = 3
+rateLoot = 2
+rateMagic = 3
+rateSpawn = 1

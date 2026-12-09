@@ -1,0 +1,129 @@
+/*
+ * Estilos dos componentes Blade (resources/views/components).
+ *
+ * Tudo aqui fica em @layer components: assim as utilities do Tailwind (py-2, w-full, mb-3...)
+ * passadas pelo atributo class de um componente SEMPRE vencem, sem precisar de "!" (important).
+ * Cores vêm dos tokens definidos em app.css (:root); não use hex solto aqui quando existir token.
+ */
+
+:root {
+    --btn-success-from: #3a8a4a; --btn-success-via: #2a6f3a; --btn-success-to: #1a5528;
+    --btn-success-text: #fff; --btn-success-border: #5a9b5a;
+    --btn-success-hover-from: #4a9a5a; --btn-success-hover-via: #3a804a; --btn-success-hover-to: #2a6538;
+    --btn-success-hover-text: #fff; --btn-success-hover-border: #6aab6a;
+
+    --btn-danger-from: #9b4a4a; --btn-danger-via: #8b3a3a; --btn-danger-to: #7b2a2a;
+    --btn-danger-text: #fff0f0; --btn-danger-border: #b66;
+    --btn-danger-hover-from: #ab5a5a; --btn-danger-hover-via: #9b4a4a; --btn-danger-hover-to: #8b3a3a;
+    --btn-danger-hover-text: #fff; --btn-danger-hover-border: #c77;
+}
+
+@layer components {
+    /* ---------- <x-button> ---------- */
+    .rt-btn {
+        /* Cada variante só troca estas variáveis; a regra de desenho é uma só. */
+        --b-from: var(--btn-primary-from); --b-via: var(--btn-primary-via); --b-to: var(--btn-primary-to);
+        --b-text: var(--btn-primary-text); --b-border: var(--btn-primary-border);
+        --b-hover-from: var(--btn-primary-hover-from); --b-hover-via: var(--btn-primary-hover-via); --b-hover-to: var(--btn-primary-hover-to);
+        --b-hover-text: var(--btn-primary-hover-text); --b-hover-border: var(--btn-primary-hover-border);
+
+        display: inline-flex; align-items: center; justify-content: center; gap: .25rem;
+        padding: .25rem .75rem; font-size: 11px; font-weight: 600; line-height: 1.4; cursor: pointer;
+        color: var(--b-text);
+        background: linear-gradient(to bottom, var(--b-from), var(--b-via), var(--b-to));
+        border: 1px solid var(--b-border);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / .1), inset 0 -1px 0 rgb(0 0 0 / .3), 0 1px 2px rgb(0 0 0 / .5);
+        transition: all .15s;
+    }
+    .rt-btn:hover:not(:disabled, [aria-disabled="true"]) {
+        color: var(--b-hover-text); border-color: var(--b-hover-border);
+        background: linear-gradient(to bottom, var(--b-hover-from), var(--b-hover-via), var(--b-hover-to));
+    }
+    .rt-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+    .rt-btn:disabled, .rt-btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+    .rt-btn[aria-disabled="true"] { pointer-events: none; }
+
+    .rt-btn-secondary {
+        --b-from: var(--btn-secondary-from); --b-via: var(--btn-secondary-via); --b-to: var(--btn-secondary-to);
+        --b-text: var(--btn-secondary-text); --b-border: var(--btn-secondary-border);
+        --b-hover-from: var(--btn-secondary-hover-from); --b-hover-via: var(--btn-secondary-hover-via); --b-hover-to: var(--btn-secondary-hover-to);
+        --b-hover-text: var(--btn-secondary-hover-text); --b-hover-border: var(--btn-secondary-hover-border);
+    }
+    .rt-btn-success {
+        --b-from: var(--btn-success-from); --b-via: var(--btn-success-via); --b-to: var(--btn-success-to);
+        --b-text: var(--btn-success-text); --b-border: var(--btn-success-border);
+        --b-hover-from: var(--btn-success-hover-from); --b-hover-via: var(--btn-success-hover-via); --b-hover-to: var(--btn-success-hover-to);
+        --b-hover-text: var(--btn-success-hover-text); --b-hover-border: var(--btn-success-hover-border);
+    }
+    .rt-btn-danger {
+        --b-from: var(--btn-danger-from); --b-via: var(--btn-danger-via); --b-to: var(--btn-danger-to);
+        --b-text: var(--btn-danger-text); --b-border: var(--btn-danger-border);
+        --b-hover-from: var(--btn-danger-hover-from); --b-hover-via: var(--btn-danger-hover-via); --b-hover-to: var(--btn-danger-hover-to);
+        --b-hover-text: var(--btn-danger-hover-text); --b-hover-border: var(--btn-danger-hover-border);
+    }
+    .rt-btn-sm { padding: .3rem .6rem; gap: .35rem; }
+    .rt-btn-lg { padding: .5rem 1rem; font-size: 12px; }
+
+    /* ---------- <x-card> / <x-stat> ---------- */
+    .rt-card {
+        display: block; padding: .75rem;
+        background: var(--box-inner-bg); border: 1px solid var(--box-inner-border); border-radius: .25rem;
+        box-shadow: var(--box-inner-shadow);
+    }
+    .rt-card-compact { padding-block: .5rem; }
+    a.rt-card, .rt-card-interactive { transition: background-color .15s; }
+    a.rt-card:hover, .rt-card-interactive:hover { background: var(--hover-bg); }
+    .rt-card-title { margin-bottom: .5rem; font-family: var(--font-medieval); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+
+    /* ---------- <x-alert> ---------- */
+    .rt-alert { padding: .5rem .75rem; font-size: 12px; font-weight: 500; border: 1px solid; border-radius: .25rem; }
+    .rt-alert-icon { display: flex; align-items: flex-start; gap: .6rem; }
+    .rt-alert-title { font-weight: 600; }
+    .rt-alert-success { color: #1e6b3a; background: #27ae6026; border-color: #27ae6066; }
+    .rt-alert-error { color: #8b1e1e; background: #c0392b1f; border-color: #c0392b66; }
+    .rt-alert-warning { font-weight: 400; color: var(--foreground); background: #f6dcc8; border-color: #e0b49a; }
+    .rt-alert-warning .rt-alert-title, .rt-alert-warning > svg { color: var(--color-danger); }
+    .rt-alert-info { font-size: 11px; font-weight: 400; color: var(--text-muted); background: rgb(0 0 0 / .06); border-color: var(--box-inner-border); }
+    .rt-alert-info.rt-alert-icon { align-items: center; gap: .4rem; }
+
+    /* ---------- Formulários: <x-field>, <x-select>, <x-checkbox> ---------- */
+    .rt-label { display: block; margin-bottom: .25rem; font-size: 12px; font-weight: 500; color: var(--foreground); }
+    .rt-input {
+        width: 100%; padding: .5rem .75rem; font-size: 12px; color: var(--foreground);
+        background: var(--box-inner-bg); border: 1px solid var(--box-inner-border); border-radius: .25rem;
+    }
+    .rt-input::placeholder { color: color-mix(in oklab, var(--text-muted) 70%, transparent); }
+    .rt-input:focus { outline: none; border-color: transparent; box-shadow: 0 0 0 2px var(--color-primary); }
+    .rt-input-error { border-color: var(--color-danger); }
+    .rt-hint { margin-top: .25rem; font-size: 10px; color: var(--text-muted); }
+    .rt-error { margin-top: .25rem; font-size: 11px; font-weight: 500; color: var(--color-danger); }
+
+    /* Controle compacto de filtros (selects e inputs das listas: rankings, bazar, guildas...) */
+    .rt-control {
+        width: 100%; padding: .375rem .75rem; font-size: 12px; color: var(--foreground); cursor: pointer;
+        background: var(--box-inner-bg); border: 1px solid var(--box-border, var(--box-inner-border)); border-radius: .25rem; transition: all .2s;
+    }
+    input.rt-control { cursor: text; }
+    .rt-control:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 50%, transparent); }
+    .rt-control:disabled { cursor: default; opacity: .8; }
+
+    .rt-check { width: 1rem; height: 1rem; margin-top: .125rem; accent-color: var(--btn-primary-via); }
+    .rt-link { color: var(--text-link); transition: color .15s; }
+    .rt-link:hover { color: var(--text-link-hover); text-decoration: underline; }
+
+    /* ---------- Tabela padrão ---------- */
+    .rt-table { width: 100%; font-size: 12px; border-collapse: collapse; }
+    .rt-table th, .rt-table td { padding: .4rem .5rem; text-align: left; border-bottom: 1px solid var(--box-inner-border); }
+    .rt-table th { font-weight: 600; }
+    .rt-table thead th {
+        color: #fff; font-size: 11px; text-transform: uppercase; letter-spacing: .04em;
+        background: linear-gradient(to bottom, var(--box-header-from), var(--box-header-to));
+    }
+    .rt-table th.text-right, .rt-table td.text-right { text-align: right; }
+    .rt-table-striped tbody tr:nth-child(odd) { background: color-mix(in oklab, var(--box-inner-bg) 30%, transparent); }
+    .rt-table-striped tbody tr:hover { background: var(--hover-bg); }
+
+    .rt-divider { position: relative; margin: 1rem 0; text-align: center; font-size: 12px; }
+    .rt-divider::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--box-inner-border); }
+    .rt-divider span { position: relative; padding: 0 .5rem; color: var(--text-muted); background: #efe0be; }
+}

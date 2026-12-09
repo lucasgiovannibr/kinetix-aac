@@ -3,16 +3,18 @@
 @section('title', 'Nova senha')
 
 @section('content')
-    <section class="frame mb-4"><div class="frame-head">Definir nova senha</div></section>
-
-    <div class="parchment mx-auto max-w-md p-6">
+    <x-panel title="Definir nova senha" icon="lock">
         <form method="POST" action="/reset-password" class="space-y-4">
             @csrf
             <input type="hidden" name="token" value="{{ $token }}">
-            <x-field name="email" label="E-mail" type="email" :value="$email" autocomplete="email" required />
-            <x-field name="password" label="Nova senha (mínimo 8 caracteres)" type="password" autocomplete="new-password" required />
-            <x-field name="password_confirmation" label="Confirmar nova senha" type="password" autocomplete="new-password" required />
-            <button class="btn btn-gold w-full py-2.5">Redefinir senha</button>
+            <x-field name="email" label="E-mail" type="email" icon="mail" :value="$email" autocomplete="email" required />
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <x-field name="password" label="Nova senha" type="password" icon="lock" placeholder="Mínimo de 8 caracteres" autocomplete="new-password" required />
+                <x-field name="password_confirmation" label="Confirmar nova senha" type="password" icon="lock" placeholder="Repita a nova senha" autocomplete="new-password" required />
+            </div>
+            <div class="flex justify-center">
+                <x-button size="lg" icon="key-round">Redefinir senha</x-button>
+            </div>
         </form>
-    </div>
+    </x-panel>
 @endsection

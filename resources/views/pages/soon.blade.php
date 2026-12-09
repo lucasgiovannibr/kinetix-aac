@@ -3,11 +3,10 @@
 @section('title', $title)
 
 @section('content')
-    <section class="frame mb-4">
-        <div class="frame-head">{{ $title }}</div>
-    </section>
-    <div class="parchment p-8 text-center">
-        <h2 class="font-display text-xl font-bold text-parch-700">Em breve</h2>
-        <p class="mt-2 text-sm">Esta página ainda está em desenvolvimento.</p>
-    </div>
+    <x-panel :title="$title" icon="hourglass">
+        <x-card class="text-center py-8">
+            <h2 class="text-sm font-bold uppercase tracking-wide" style="font-family:var(--font-medieval)">Em breve</h2>
+            <p class="mt-2 text-xs text-[var(--text-muted)]">Esta página ainda está em desenvolvimento.</p>
+        </x-card>
+    </x-panel>
 @endsection

@@ -74,8 +74,32 @@ class ClientLoginController extends Controller
             ? $account->checkPassword($password)
             : ! hash_equals(Account::hashPassword('x'), Account::hashPassword($password));
 
+        // Senha temporária gerada no site (Gerenciar Conta > Senha Temporária). Só com authType "session":
+        // no modo "password" o servidor de jogo confere a senha da conta e recusaria a temporária.
+        if ($account && ! $valid && config('ot.client.auth_type') === 'session') {
+            $valid = \App\Models\TempPassword::check($account->id, $password);
+        }
+
         if (! $account || ! $valid) {
             return $this->error(3, 'Account email or password is not correct.');
+        }
+
+        // 2FA: sem token, o client recebe o código 6 e abre o campo do autenticador. No 2FA por e-mail,
+        // é nesse momento que o código é enviado (no máximo um envio por minuto).
+        if ($method = \App\Support\TwoFactor::method($account->id)) {
+            $token = trim((string) $request->input('token', ''));
+            if ($token === '') {
+                if ($method === 'email') {
+                    \App\Support\TwoFactor::sendEmailCode($account, 'login');
+                }
+
+                return $this->error(6, $method === 'email'
+                    ? 'Two-factor token required for authentication. A code was sent to your email.'
+                    : 'Two-factor token required for authentication.');
+            }
+            if (! \App\Support\TwoFactor::check($account, $token)) {
+                return $this->error(6, 'Two-factor token is not correct.');
+            }
         }
 
         $players = Player::where('account_id', $account->id)

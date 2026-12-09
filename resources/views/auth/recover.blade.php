@@ -3,19 +3,28 @@
 @section('title', 'Perdeu a Conta?')
 
 @section('content')
-    <section class="frame mb-4"><div class="frame-head">Perdeu a Conta?</div></section>
+    <x-panel title="Perdeu a Conta?" icon="key-round">
+        <p class="text-xs mb-4">Informe o e-mail da conta. Enviaremos um link para você definir uma nova senha.</p>
+        <x-status />
 
-    <div class="parchment mx-auto max-w-md p-6">
-        <p class="mb-4 text-sm">Informe o e-mail da conta. Enviaremos um link para você definir uma nova senha.</p>
-
-        @if (session('status'))
-            <p class="mb-4 rounded border border-moss-600/40 bg-moss-500/15 px-3 py-2 text-xs font-medium text-moss-600">{{ session('status') }}</p>
-        @endif
-
-        <form method="POST" action="/recover" class="space-y-4">
+        <form method="POST" action="/recover" class="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4 items-start">
             @csrf
-            <x-field name="email" label="E-mail" type="email" autocomplete="email" required autofocus />
-            <button class="btn btn-gold w-full py-2.5">Enviar link</button>
+            <x-field name="email" label="E-mail" type="email" icon="mail" placeholder="seu@email.com" autocomplete="email" required autofocus />
+            <x-button size="lg" icon="mail" class="md:mt-[21px]">Enviar link</x-button>
         </form>
-    </div>
+    </x-panel>
+
+    <x-panel title="Tenho uma Recovery Key" icon="key-round">
+        <p class="text-xs mb-4">Sem acesso ao e-mail? Use a Recovery Key da conta para definir uma nova senha. Cada chave vale uma vez.</p>
+        <form method="POST" action="{{ route('password.recovery-key') }}" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            @csrf
+            <x-field name="account" label="Nome da Conta" icon="user" autocomplete="username" required />
+            <x-field name="recovery_key" label="Recovery Key" icon="key-round" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" autocomplete="off" required />
+            <x-field name="password" label="Nova Senha" type="password" icon="lock" autocomplete="new-password" required />
+            <x-field name="password_confirmation" label="Repita a Nova Senha" type="password" icon="lock" autocomplete="new-password" required />
+            <div class="md:col-span-2 flex justify-center">
+                <x-button size="lg" icon="key-round">Trocar Senha</x-button>
+            </div>
+        </form>
+    </x-panel>
 @endsection

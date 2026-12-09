@@ -43,6 +43,9 @@ return [
         // Personagem do schema.sql do Canary copiado como molde (nível, vida, skills, cidade).
         'sample_character' => env('OT_SAMPLE_CHARACTER', 'Rook Sample'),
         'max_characters' => (int) env('OT_MAX_CHARACTERS', 20),
+        // Dias de espera entre pedir a exclusão de um personagem e ele ser excluído (dá para cancelar nesse período).
+        'deletion_days' => (int) env('OT_CHARACTER_DELETION_DAYS', 7),
+
         // Dados do mundo mostrados no client (painel "Select a Game World to Play on").
         'world_region' => env('OT_WORLD_REGION', 'South America'),
         // Vazio: vem do `worldType` do config.lua (OT_CANARY_CONFIG). Texto como "Open PvP" força o valor.
@@ -50,10 +53,152 @@ return [
         'world_creation' => (int) env('OT_WORLD_CREATION', 0),
     ],
 
+    // Países aceitos em Informações Pessoais (Gerenciar Conta).
+    'countries' => ['Argentina', 'Bolivia', 'Brazil', 'Canada', 'Chile', 'Colombia', 'Ecuador', 'France', 'Germany', 'Italy',
+        'Japan', 'Mexico', 'Netherlands', 'Paraguay', 'Peru', 'Poland', 'Portugal', 'Spain', 'Sweden', 'United Kingdom',
+        'United States', 'Uruguay', 'Venezuela', 'Other'],
+
+    // Dias entre pedir a exclusão da conta e ela ser concluída (dá para cancelar nesse período).
+    'account_deletion_days' => (int) env('OT_ACCOUNT_DELETION_DAYS', 30),
+
     'links' => [
         'discord' => env('OT_DISCORD_URL', '#'),
         'instagram' => env('OT_INSTAGRAM_URL', '#'),
         'download' => env('OT_DOWNLOAD_URL', '/download'),
+        'wiki' => env('OT_WIKI_URL', '#'),
+    ],
+
+    // Contagem regressiva da barra lateral direita (vazio em OT_COUNTDOWN_AT = esconde o widget).
+    // Calendário de eventos (/events). Os eventos com data vêm do events.json (client.events_json);
+    // aqui ficam os que se repetem e o Canary agenda por script. type: special, seasonal, bonus, global, boss, pvp.
+    //   ['name' => 'Castle', 'type' => 'pvp', 'weekdays' => [1, 3, 7]]                         (1 = segunda … 7 = domingo)
+    //   ['name' => "Gaz'Haragoth", 'type' => 'boss', 'every_days' => 14, 'from' => '2026-12-01']
+    'events' => [
+        'recurring' => [],
+    ],
+
+    // Info do Servidor (/serverinfo): lê o config.lua (client.canary_config) e o stages.lua ao lado dele.
+    'server_info' => [
+        'stages_lua' => env('OT_STAGES_LUA'),
+        // Fuso do horário do server save mostrado na página.
+        'timezone_label' => env('OT_TIMEZONE_LABEL', 'UTC-3 | Horário de Brasília'),
+    ],
+
+    // Página de Download (/download). Sem OT_CLIENT_DOWNLOAD_URL o botão aparece como "Indisponível".
+    'download' => [
+        'client_url' => env('OT_CLIENT_DOWNLOAD_URL'),
+        'client_size' => env('OT_CLIENT_DOWNLOAD_SIZE'),
+        'requirements' => [
+            ['Sistema operacional', 'Windows 10 64-bit', 'Windows 10 / 11 64-bit'],
+            ['Processador', 'Dual core 2 GHz', 'Quad core 3 GHz'],
+            ['Memória', '4 GB', '8 GB'],
+            ['Placa de vídeo', 'Compatível com OpenGL 3.0 / DirectX 11', 'Placa dedicada com 2 GB'],
+            ['Armazenamento', '2 GB', '4 GB em SSD'],
+            ['Tela', '1366 x 768', '1920 x 1080'],
+        ],
+    ],
+
+    // Página VIP & Loyalty (/vip). Edite conforme o seu servidor. Valor true/false vira ✓/✗; texto aparece como está.
+    // Um 4º item opcional vira dica (ícone ⓘ) ao lado do benefício.
+    'vip' => [
+        'benefits' => [
+            ['Áreas e quests exclusivas', false, true],
+            ['Promoção de vocação', false, true, 'Feita com o NPC de promoção, dentro do jogo.'],
+            ['Montarias e outfits VIP', false, true],
+            ['Comprar casa', false, true],
+            ['EXP bônus com stamina verde (+50%)', false, true],
+            ['Regeneração de stamina em zona de proteção', false, (bool) env('OT_STAMINA_PZ_VIP', false)],
+            ['Pontos de loyalty', 'Por dia de conta', 'Por dia de conta'],
+        ],
+    ],
+
+    // Guia para iniciantes (/guide): cidades do passo 4 [nome, descrição]. Vazio esconde o passo.
+    'guide' => [
+        'cities' => [
+            ['Thais', 'a cidade principal, perfeita para iniciantes'],
+            ['Carlin', 'cidade ao norte com várias áreas de hunt'],
+            ['Venore', 'centro de comércio, com criaturas de pântano por perto'],
+        ],
+    ],
+
+    // Loyalty: espelha a tabela de data/libs/functions/player.lua do Canary (títulos e bônus nas skills).
+    // Os pontos por dia e o multiplicador vêm do config.lua (loyaltyPointsPer..., loyaltyBonusPercentageMultiplier).
+    'loyalty' => [
+        'titles' => [
+            ['Scout of Tibia', 50], ['Sentinel of Tibia', 100], ['Steward of Tibia', 200], ['Warden of Tibia', 400],
+            ['Squire of Tibia', 1000], ['Warrior of Tibia', 2000], ['Keeper of Tibia', 3000], ['Guardian of Tibia', 4000],
+            ['Sage of Tibia', 5000], ['Savant of Tibia', 6000], ['Enlightened of Tibia', 7000],
+        ],
+        // [pontos mínimos, % de bônus]
+        'bonus' => [[360, 5], [720, 10], [1080, 15], [1440, 20], [1800, 25], [2160, 30], [2520, 35], [2880, 40], [3240, 45], [3600, 50]],
+    ],
+
+    // Loja (/shop). Preços em centavos, na moeda de 'currency'. Os valores abaixo são exemplos: ajuste antes de vender.
+    'shop' => [
+        'currency' => env('OT_SHOP_CURRENCY', 'brl'),
+        // Coluna de accounts que recebe os Coins: 'coins_transferable' (podem ser transferidos) ou 'coins'.
+        'coin_column' => env('OT_SHOP_COIN_COLUMN', 'coins_transferable'),
+        'coins_name' => env('OT_COINS_NAME', 'Coins'),
+        'packages' => [
+            ['id' => 'coins-250', 'coins' => 250, 'bonus' => 0, 'price' => 1000],
+            ['id' => 'coins-750', 'coins' => 750, 'bonus' => 0, 'price' => 2900],
+            ['id' => 'coins-1500', 'coins' => 1500, 'bonus' => 75, 'price' => 5500],
+            ['id' => 'coins-3000', 'coins' => 3000, 'bonus' => 200, 'price' => 10500],
+            ['id' => 'coins-6000', 'coins' => 6000, 'bonus' => 500, 'price' => 20000],
+        ],
+        'vip' => [
+            ['id' => 'vip-30', 'days' => 30, 'price' => 1500],
+            ['id' => 'vip-90', 'days' => 90, 'price' => 4000],
+            ['id' => 'vip-180', 'days' => 180, 'price' => 7500],
+        ],
+        // Recovery Key (/account/recovery-key): troca a senha sem acesso ao e-mail. Vazio (null) esconde a opção.
+        'recovery_key' => ['id' => 'recovery-key', 'price' => 990],
+        // Assinaturas: cobradas todo mês pelo Stripe; cada pagamento credita 'days' de VIP e 'coins'.
+        'subscriptions' => [
+            ['id' => 'sub-vip-month', 'name' => 'VIP Mensal', 'days' => 30, 'coins' => 0, 'price' => 1290],
+            ['id' => 'sub-vip-plus', 'name' => 'VIP Mensal + Coins', 'days' => 30, 'coins' => 250, 'price' => 2190],
+        ],
+    ],
+
+    // Mundos (/worlds): data de criação do mundo (Y-m-d). Vazio = data da primeira conta criada.
+    'worlds' => [
+        'created_at' => env('OT_WORLD_CREATED_AT'),
+    ],
+
+    // Twitch (/account/twitch): programa de parceiros para streamers.
+    'twitch' => [
+        'partner_enrollment_open' => (bool) env('OT_TWITCH_PARTNERS_OPEN', true),
+        'partner_closed_reason' => env('OT_TWITCH_PARTNERS_CLOSED_REASON', 'No momento as inscrições estão encerradas. Novas vagas serão anunciadas nas notícias.'),
+        'partner_requirements' => 'Webcam nas lives e lives exclusivamente do servidor. Não há mínimo de seguidores nem de viewers.',
+    ],
+
+    // Equipe (/team): nomes de staff que não aparecem na página.
+    'team' => [
+        'hidden_names' => [],
+    ],
+
+    // Documentos legais (/legal): data da última revisão dos textos (Y-m-d).
+    'legal' => [
+        'updated_at' => env('OT_LEGAL_UPDATED_AT'),
+    ],
+
+    // Guildas: level mínimo do líder para criar pelo site.
+    'guilds' => [
+        'min_level' => (int) env('OT_GUILD_MIN_LEVEL', 8),
+    ],
+
+    // Rankings (/highscores)
+    'highscores' => [
+        'cache_minutes' => (int) env('OT_HIGHSCORES_CACHE', 5),
+        // Personagens com group_id a partir deste valor (gamemasters, god) ficam fora.
+        'max_group_id' => 4,
+        // Personagens-modelo do schema do Canary.
+        'hidden_names' => ['Rook Sample', 'Sorcerer Sample', 'Druid Sample', 'Paladin Sample', 'Knight Sample', 'Monk Sample'],
+    ],
+
+    'countdown' => [
+        'title' => env('OT_COUNTDOWN_TITLE', 'Grand Opening'),
+        'ends_at' => env('OT_COUNTDOWN_AT'),
     ],
 
     // Vocações do Canary (data/XML/vocations.xml)
@@ -71,7 +216,8 @@ return [
         10 => 'Exalted Monk',
     ],
 
-    // Menu lateral. 'href' interno vira rota; 'new'/'hot' mostram selo.
+    // Menu lateral. 'href' interno vira rota; 'new'/'hot' mostram selo. A seção da página atual abre sozinha
+    // (também nas subpáginas do link); 'match' acrescenta outros caminhos que contam como aquele link.
     'menu' => [
         'Notícias' => [
             ['label' => 'Últimas Notícias', 'href' => '/news'],
@@ -79,6 +225,7 @@ return [
             ['label' => 'Calendário de Eventos', 'href' => '/events'],
         ],
         'Conta' => [
+            ['label' => 'Criar Conta', 'href' => '/register'],
             ['label' => 'Perdeu a Conta?', 'href' => '/recover'],
         ],
         'Biblioteca' => [
@@ -97,13 +244,22 @@ return [
             ['label' => 'Enquetes', 'href' => '/polls'],
             ['label' => 'Banimentos', 'href' => '/bans'],
         ],
-        'Servidor' => [
+        'Custom' => [
+            ['label' => 'Sistema de Drops', 'href' => '#', 'external' => true],
+            ['label' => 'Tarefas Vinculadas', 'href' => '#', 'external' => true],
+            ['label' => 'Castelo', 'href' => '#', 'external' => true],
+        ],
+        'Suporte' => [
             ['label' => 'Equipe', 'href' => '/team'],
             ['label' => 'Documentos Legais', 'href' => '/legal'],
+            ['label' => 'Contatar Suporte', 'href' => '/support', 'auth' => true, 'match' => ['/account/tickets']],
         ],
-        'Bazaar' => [
+        'Bazar de Chars' => [
             ['label' => 'Leilões Atuais', 'href' => '/bazaar'],
             ['label' => 'Histórico de Leilões', 'href' => '/bazaar/history'],
+            ['label' => 'Meus Leilões', 'href' => '/bazaar/my-auctions', 'auth' => true],
+            ['label' => 'Meus Lances', 'href' => '/bazaar/bids', 'auth' => true],
+            ['label' => 'Leilões Favoritos', 'href' => '/bazaar/watched', 'auth' => true],
         ],
     ],
 ];

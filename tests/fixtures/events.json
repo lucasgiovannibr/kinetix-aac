@@ -1,0 +1,10 @@
+{
+	"events": [
+		{ "name": "Christmas", "startdate": "12/22/2026", "enddate": "01/05/2027", "description": "Evento de Natal.",
+		  "details": { "displaypriority": 5, "isseasonal": 1, "specialevent": 0 } },
+		{ "name": "Black Friday", "startdate": "11/27/2026", "enddate": "11/30/2026", "description": "Descontos.",
+		  "details": { "displaypriority": 5, "isseasonal": 0, "specialevent": 1 } },
+		{ "name": "Double XP", "startdate": "12/10/2026", "enddate": "12/10/2026", "description": "",
+		  "details": { "displaypriority": 5, "isseasonal": 0, "specialevent": 0 } }
+	]
+}

@@ -7,6 +7,7 @@ use App\Models\Canary\Account;
 use App\Models\Canary\Player;
 use App\Models\Canary\PlayerOnline;
 use App\Support\CanaryWorld;
+use App\Support\CharacterCreator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,10 +25,6 @@ use Throwable;
  */
 class AccountCreationController extends Controller
 {
-    private const NAME_MIN = 2;
-
-    private const NAME_MAX = 29;
-
     private const PASSWORD_MIN = 10;
 
     private const PASSWORD_MAX = 29;
@@ -242,42 +239,10 @@ class AccountCreationController extends Controller
         return min(4, $score);
     }
 
-    /**
-     * Regras do tibia.com para nomes: 2 a 29 letras, só letras e espaço, no máximo 3 palavras, cada palavra
-     * começando com maiúscula, sem espaço no começo/fim ou duplo. Também não pode existir no banco.
-     *
-     * @return array{0:int,1:string}|null
-     */
+    /** @return array{0:int,1:string}|null */
     private function nameError(string $name): ?array
     {
-        $length = strlen($name);
-        if ($length === 0) {
-            return [90, 'Please enter a name for your character.'];
-        }
-        if ($length < self::NAME_MIN || $length > self::NAME_MAX) {
-            return [91, 'A name must have at least 2 and at most 29 letters.'];
-        }
-        if (preg_match('/^[A-Za-z ]+$/', $name) !== 1) {
-            return [92, 'A name may only contain letters and spaces.'];
-        }
-        if (str_contains($name, '  ') || $name[0] === ' ' || $name[$length - 1] === ' ') {
-            return [93, 'A name must not start or end with a space or contain two spaces in a row.'];
-        }
-        $words = explode(' ', $name);
-        foreach ($words as $word) {
-            if (! ctype_upper($word[0])) {
-                // Texto de uma resposta oficial (errorCode 99).
-                return [99, 'The first letter of a name has to be a capital letter.'];
-            }
-        }
-        if (count($words) > 3) {
-            return [94, 'A name must not consist of more than 3 words.'];
-        }
-        if (Player::whereRaw('LOWER(name) = ?', [strtolower($name)])->exists()) {
-            return [95, 'This name is already used. Please choose another name!'];
-        }
-
-        return null;
+        return CharacterCreator::nameError($name);
     }
 
     /** @return array{0:int,1:string}|null */
@@ -322,7 +287,7 @@ class AccountCreationController extends Controller
             if (random_int(0, 1) === 1) {
                 $name .= ' '.$start[array_rand($start)].$end[array_rand($end)];
             }
-            if (strlen($name) <= self::NAME_MAX && $this->nameError($name) === null) {
+            if (strlen($name) <= CharacterCreator::NAME_MAX && $this->nameError($name) === null) {
                 return $name;
             }
         }
@@ -346,41 +311,9 @@ class AccountCreationController extends Controller
         return strtolower((string) $request->input('CharacterSex', 'male')) === 'female';
     }
 
-    /**
-     * Personagem novo: copia o modelo "Rook Sample" do schema.sql do Canary (nível, vida, skills, cidade),
-     * com o outfit de cidadão do sexo escolhido. Posição 0 = templo da cidade.
-     */
     private function insertPlayer(int $accountId, string $name, bool $female): void
     {
-        $sample = (array) (DB::connection('canary')->table('players')
-            ->where('name', config('ot.account_creation.sample_character'))->first() ?? []);
-
-        $copy = ['level', 'vocation', 'health', 'healthmax', 'experience', 'lookbody', 'lookfeet', 'lookhead',
-            'looklegs', 'maglevel', 'mana', 'manamax', 'manaspent', 'soul', 'town_id', 'cap', 'stamina'];
-        foreach (['fist', 'club', 'sword', 'axe', 'dist', 'shielding', 'fishing'] as $skill) {
-            $copy[] = "skill_{$skill}";
-            $copy[] = "skill_{$skill}_tries";
-        }
-
-        $row = [];
-        foreach ($copy as $column) {
-            if (array_key_exists($column, $sample)) {
-                $row[$column] = $sample[$column];
-            }
-        }
-
-        DB::connection('canary')->table('players')->insert($row + [
-            'name' => $name,
-            'account_id' => $accountId,
-            'group_id' => 1,
-            'sex' => $female ? 0 : 1,
-            'looktype' => $female ? 136 : 128,
-            'lookaddons' => 0,
-            'posx' => 0,
-            'posy' => 0,
-            'posz' => 0,
-            'conditions' => '',
-        ]);
+        CharacterCreator::insert($accountId, $name, $female);
     }
 
     private function accountFromSession(string $key): ?Account

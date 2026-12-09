@@ -5,7 +5,8 @@ namespace App\Support;
 /**
  * Tipo de PvP do mundo, lido do `worldType` do config.lua do Canary (OT_CANARY_CONFIG).
  *
- * O Canary aceita expert-pvp, retro-pvp, pvp (apelido de retro-pvp), no-pvp e pvp-enforced. O client fala em
+ * Aceita os 5 nomes oficiais (open-pvp, optional-pvp, hardcore-pvp, retro-open-pvp, retro-hardcore-pvp) e os
+ * nomes antigos do Canary (expert-pvp, retro-pvp, pvp, no-pvp, pvp-enforced). O client fala em
  * números no login (`pvptype`: 0 Open, 1 Optional, 2 Hardcore, 3 Retro Open, 4 Retro Hardcore) e em texto no
  * serviço de criação de conta ("Open PvP", "Optional PvP"…).
  */
@@ -20,11 +21,16 @@ class CanaryWorld
     ];
 
     private const WORLD_TYPES = [
+        'open-pvp' => 0,
         'expert-pvp' => 0,
+        'optional-pvp' => 1,
+        'no-pvp' => 1,
+        'hardcore-pvp' => 2,
+        'pvp-enforced' => 2,
+        'retro-open-pvp' => 3,
         'retro-pvp' => 3,
         'pvp' => 3,
-        'no-pvp' => 1,
-        'pvp-enforced' => 2,
+        'retro-hardcore-pvp' => 4,
     ];
 
     /** Número do tipo de PvP. OT_WORLD_PVP_TYPE (texto) tem prioridade sobre o config.lua. */
@@ -57,5 +63,20 @@ class CanaryWorld
         }
 
         return strtolower($match[1]);
+    }
+
+    /** Valor cru de uma chave do config.lua (sem aspas), ou null se o arquivo ou a chave não existir. */
+    public static function configValue(string $key): ?string
+    {
+        $path = config('ot.client.canary_config');
+        if (! $path || ! is_file($path)) {
+            return null;
+        }
+        $pattern = '/^\s*'.preg_quote($key, '/').'\s*=\s*("([^"]*)"|[^\s\-]+)/mi';
+        if (preg_match($pattern, (string) file_get_contents($path), $m) !== 1) {
+            return null;
+        }
+
+        return ($m[2] ?? '') !== '' || str_starts_with($m[1], '"') ? $m[2] : $m[1];
     }
 }

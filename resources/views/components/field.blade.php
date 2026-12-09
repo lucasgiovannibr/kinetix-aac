@@ -1,12 +1,15 @@
-@props(['name', 'label', 'type' => 'text', 'value' => null, 'autocomplete' => null])
-
+@props(['name', 'label', 'type' => 'text', 'value' => null, 'autocomplete' => null, 'icon' => null, 'hint' => null])
+{{-- Campo de formulário no estilo do site (label com ícone, input pergaminho) --}}
 <div>
-    <label for="{{ $name }}" class="mb-1 block text-xs font-semibold text-parch-700">{{ $label }}</label>
+    <label for="{{ $name }}" class="rt-label">
+        <span class="flex items-center gap-1">@if ($icon)<x-icon :name="$icon" class="w-3 h-3" />@endif{{ $label }}</span>
+    </label>
     <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}"
            @if ($type !== 'password') value="{{ old($name, $value) }}" @endif
            @if ($autocomplete) autocomplete="{{ $autocomplete }}" @endif
-           {{ $attributes->merge(['class' => 'w-full rounded border border-parch-700/50 bg-white/70 px-3 py-2 text-sm text-ink-900 outline-none focus:border-gold-600 focus:ring-2 focus:ring-gold-500/30']) }}>
+           {{ $attributes->class(['rt-input', 'rt-input-error' => $errors->has($name)]) }}>
+    @if ($hint)<p class="rt-hint">{{ $hint }}</p>@endif
     @error($name)
-        <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p>
+        <p class="rt-error">{{ $message }}</p>
     @enderror
 </div>
