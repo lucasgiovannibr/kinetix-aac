@@ -69,9 +69,9 @@
     <x-panel title="Coins (x-coin)" icon="coins">
         <div class="flex flex-wrap items-center gap-4 text-xs">
             <span class="inline-flex items-center gap-1"><x-coin />1.500 Coins</span>
-            <span class="inline-flex items-center gap-1"><x-coin trusted />250 Coins (trusted)</span>
+            <span class="inline-flex items-center gap-1"><x-coin :transferable="false" />250 Coins (não transferíveis)</span>
             <x-coin :size="24" />
-            <x-coin trusted :size="24" />
+            <x-coin :transferable="false" :size="24" />
             <x-coin :size="36" />
         </div>
     </x-panel>
