@@ -40,6 +40,7 @@ class AdminMenu
         ],
         'Financeiro' => [
             ['Pagamentos', 'receipt', 'admin.payments', StaffPermission::PaymentsView, 'uncredited'],
+            ['Relatórios do negócio', 'chart-line', 'admin.business', StaffPermission::PaymentsView, null],
             ['Coins', 'coins', 'admin.coins', StaffPermission::PaymentsView, null],
             ['Aprovações de coins', 'badge-check', 'admin.coins.approvals', StaffPermission::PaymentsView, 'coinApprovals'],
             ['Economia', 'chart-line', 'admin.economy', StaffPermission::PaymentsView, null],

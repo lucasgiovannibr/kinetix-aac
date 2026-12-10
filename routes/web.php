@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\AccountNoteController as AdminAccountNoteControll
 use App\Http\Controllers\Admin\AccountRequirementController as AdminAccountRequirementController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\BazaarController as AdminBazaarController;
+use App\Http\Controllers\Admin\BusinessReportController as AdminBusinessReportController;
 use App\Http\Controllers\Admin\ChangelogController as AdminChangelogController;
 use App\Http\Controllers\Admin\CoinApprovalController as AdminCoinApprovalController;
 use App\Http\Controllers\Admin\CoinController as AdminCoinController;
@@ -399,6 +400,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
     Route::middleware('can:payments.view')->group(function () {
         Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments');
         Route::get('/payments/export', [AdminPaymentController::class, 'export'])->name('payments.export');
+        Route::get('/business', [AdminBusinessReportController::class, 'index'])->name('business');
+        Route::get('/business/export', [AdminBusinessReportController::class, 'export'])->name('business.export');
         Route::get('/payments/{order}', [AdminPaymentController::class, 'show'])->whereNumber('order')->name('payments.show');
         Route::post('/payments/{order}/credit', [AdminPaymentController::class, 'credit'])->whereNumber('order')->middleware('can:coins.manage')->name('payments.credit');
         Route::get('/coins', [AdminCoinController::class, 'index'])->name('coins');

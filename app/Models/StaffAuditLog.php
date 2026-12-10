@@ -87,6 +87,7 @@ class StaffAuditLog extends Model
         'guild.unlock' => 'Perfil de guilda liberado',
         'guild.rename' => 'Guilda renomeada',
         'guild.dissolve' => 'Guilda dissolvida',
+        'business.export' => 'Relatório do negócio exportado',
         'coins.adjust' => 'Coins ajustadas',
         'coins.export' => 'Extrato de coins exportado (CSV)',
         'coins.request' => 'Ajuste de coins pedido (aguarda aprovação)',
@@ -148,7 +149,7 @@ class StaffAuditLog extends Model
     public const GROUPS = [
         'staff' => 'Equipe', 'account' => 'Contas', 'players' => 'Jogadores', 'coins' => 'Coins', 'order' => 'Pagamentos', 'audit' => 'Auditoria',
         'code' => 'Códigos', 'ticket' => 'Tickets', 'news' => 'Notícias', 'changelog' => 'Changelog', 'poll' => 'Enquetes',
-        'partner' => 'Parceiros', 'requirement' => 'Pendências', 'fraud' => 'Antifraude', 'report' => 'Denúncias', 'note' => 'Notas internas', 'notice' => 'Avisos do site', 'names' => 'Nomes proibidos', 'house' => 'Casas', 'guild' => 'Guildas',
+        'partner' => 'Parceiros', 'requirement' => 'Pendências', 'fraud' => 'Antifraude', 'report' => 'Denúncias', 'note' => 'Notas internas', 'notice' => 'Avisos do site', 'names' => 'Nomes proibidos', 'house' => 'Casas', 'guild' => 'Guildas', 'business' => 'Relatórios do negócio',
     ];
 
     /** Ações que mexem em dinheiro, acesso ou punição: aparecem destacadas no log. */
@@ -228,7 +229,7 @@ class StaffAuditLog extends Model
         'status' => 'Situação', 'type' => 'Tipo', 'published_at' => 'Publicada em', 'amount' => 'Quantidade',
         'coin_type' => 'Tipo de coin', 'balance' => 'Saldo', 'count' => 'Códigos criados', 'max_uses' => 'Usos por código',
         'codes' => 'Códigos', 'coins' => 'Coins creditadas', 'vip' => 'VIP creditado', 'filters' => 'Filtros',
-        'owner' => 'Dono', 'previous_owner' => 'Dono anterior', 'new_owner' => 'Novo dono', 'cancelled' => 'Desmarcado', 'old_name' => 'Nome anterior', 'new_name' => 'Nome novo', 'text' => 'Texto apagado', 'members' => 'Membros', 'leader' => 'Líder',
+        'owner' => 'Dono', 'previous_owner' => 'Dono anterior', 'new_owner' => 'Novo dono', 'cancelled' => 'Desmarcado', 'old_name' => 'Nome anterior', 'new_name' => 'Nome novo', 'text' => 'Texto apagado', 'members' => 'Membros', 'leader' => 'Líder', 'days' => 'Período (dias)',
     ];
 
     private static function formatValue(string $key, mixed $value): string
