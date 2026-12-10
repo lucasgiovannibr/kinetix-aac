@@ -29,6 +29,7 @@ use App\Http\Controllers\Admin\PollController as AdminPollController;
 use App\Http\Controllers\Admin\PunishmentController as AdminPunishmentController;
 use App\Http\Controllers\Admin\ReportQueueController as AdminReportQueueController;
 use App\Http\Controllers\Admin\SearchController as AdminSearchController;
+use App\Http\Controllers\Admin\SiteNoticeController as AdminSiteNoticeController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\SupportActionController as AdminSupportActionController;
 use App\Http\Controllers\Admin\SupportPerformanceController as AdminSupportPerformanceController;
@@ -411,6 +412,13 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
     Route::middleware('can:partners.manage')->controller(AdminTutorController::class)->group(function () {
         Route::get('/tutors', 'index')->name('tutors');
         Route::post('/tutors/{application}', 'decide')->whereNumber('application')->name('tutors.decide');
+    });
+    Route::middleware('can:news.manage')->controller(AdminSiteNoticeController::class)->group(function () {
+        Route::get('/notices', 'index')->name('notices');
+        Route::post('/notices', 'store')->name('notices.store');
+        Route::put('/notices/{notice}', 'update')->whereNumber('notice')->name('notices.update');
+        Route::post('/notices/{notice}/end', 'end')->whereNumber('notice')->name('notices.end');
+        Route::delete('/notices/{notice}', 'destroy')->whereNumber('notice')->name('notices.destroy');
     });
     Route::middleware('can:tickets.reply')->controller(AdminKnownIssueController::class)->group(function () {
         Route::get('/known-issues', 'index')->name('known-issues');

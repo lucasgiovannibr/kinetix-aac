@@ -548,7 +548,7 @@ document.querySelectorAll('[data-max-checked]').forEach((group) => {
 });
 
 // Atalho de duração: <button data-date-add="7" data-date-from="inicio" data-date-to="fim"> preenche o campo "fim"
-// (datetime-local) com o "inicio" + 7 dias. Com o início vazio, conta a partir de data-date-now (o "agora" no fuso do
+// (datetime-local) com o "inicio" + 7 dias (aceita fração: 0.25 = 6 horas). Com o início vazio, conta a partir de data-date-now (o "agora" no fuso do
 // site, que é como o servidor lê esses campos), ou do relógio do navegador se ele faltar.
 document.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-date-add]');
@@ -559,7 +559,7 @@ document.addEventListener('click', (e) => {
     if (!to) return;
     const base = from?.value || btn.dataset.dateNow;
     const start = base ? new Date(base) : new Date();
-    start.setDate(start.getDate() + Number(btn.dataset.dateAdd));
+    start.setTime(start.getTime() + Number(btn.dataset.dateAdd) * 86400000);
     const pad = (n) => String(n).padStart(2, '0');
     to.value = `${start.getFullYear()}-${pad(start.getMonth() + 1)}-${pad(start.getDate())}T${pad(start.getHours())}:${pad(start.getMinutes())}`;
     to.dispatchEvent(new Event('change', { bubbles: true }));
@@ -1104,3 +1104,15 @@ if (command) {
     });
     search();
 }
+
+// Aviso do topo do site (<x-site-notice>): fechar guarda a chave do aviso no cookie dismissed_notices (60 dias,
+// só as 20 últimas), e o servidor deixa de mandar esse aviso. Editar o aviso muda a chave e ele volta a aparecer.
+document.addEventListener('click', (e) => {
+    const button = e.target.closest('[data-notice-dismiss]');
+    if (!button) return;
+    const name = 'dismissed_notices';
+    const current = document.cookie.split('; ').find((c) => c.startsWith(`${name}=`))?.slice(name.length + 1) ?? '';
+    const keys = [...new Set([...decodeURIComponent(current).split(',').filter(Boolean), button.dataset.noticeDismiss])].slice(-20);
+    document.cookie = `${name}=${encodeURIComponent(keys.join(','))}; path=/; max-age=${60 * 86400}; SameSite=Lax`;
+    button.closest('[data-site-notice]')?.remove();
+});

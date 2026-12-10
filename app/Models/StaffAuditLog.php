@@ -71,6 +71,10 @@ class StaffAuditLog extends Model
         'issue.update' => 'Problema conhecido editado',
         'issue.resolve' => 'Problema conhecido resolvido',
         'issue.delete' => 'Problema conhecido excluído',
+        'notice.create' => 'Aviso do site publicado',
+        'notice.update' => 'Aviso do site editado',
+        'notice.end' => 'Aviso do site encerrado',
+        'notice.delete' => 'Aviso do site excluído',
         'coins.adjust' => 'Coins ajustadas',
         'coins.export' => 'Extrato de coins exportado (CSV)',
         'coins.request' => 'Ajuste de coins pedido (aguarda aprovação)',
@@ -132,7 +136,7 @@ class StaffAuditLog extends Model
     public const GROUPS = [
         'staff' => 'Equipe', 'account' => 'Contas', 'players' => 'Jogadores', 'coins' => 'Coins', 'order' => 'Pagamentos', 'audit' => 'Auditoria',
         'code' => 'Códigos', 'ticket' => 'Tickets', 'news' => 'Notícias', 'changelog' => 'Changelog', 'poll' => 'Enquetes',
-        'partner' => 'Parceiros', 'requirement' => 'Pendências', 'fraud' => 'Antifraude', 'report' => 'Denúncias', 'note' => 'Notas internas',
+        'partner' => 'Parceiros', 'requirement' => 'Pendências', 'fraud' => 'Antifraude', 'report' => 'Denúncias', 'note' => 'Notas internas', 'notice' => 'Avisos do site',
     ];
 
     /** Ações que mexem em dinheiro, acesso ou punição: aparecem destacadas no log. */

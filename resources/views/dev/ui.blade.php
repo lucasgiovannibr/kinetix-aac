@@ -446,6 +446,14 @@
         </div>
     </x-panel>
 
+    <x-panel title="Aviso do topo do site (x-site-notice)" icon="megaphone">
+        <div class="space-y-2">
+            <x-site-notice preview :notice="['key' => '1-1', 'message' => 'Manutenção hoje às 6h. O servidor volta por volta das 7h.', 'type' => 'warning', 'icon' => 'triangle-alert', 'alert' => 'warning', 'link_url' => '/news', 'link_label' => 'Saiba mais', 'dismissible' => true]" />
+            <x-site-notice preview :notice="['key' => '2-1', 'message' => 'Servidor fora do ar. Já estamos verificando.', 'type' => 'danger', 'icon' => 'octagon-alert', 'alert' => 'error', 'link_url' => null, 'link_label' => null, 'dismissible' => false]" />
+            <x-site-notice preview :notice="['key' => '3-1', 'message' => 'Evento de XP dobrada no fim de semana!', 'type' => 'success', 'icon' => 'sparkles', 'alert' => 'success', 'link_url' => null, 'link_label' => null, 'dismissible' => true]" />
+        </div>
+    </x-panel>
+
     <x-panel title="Mudança de saldo de coins (x-admin.coin-change)" icon="coins">
         <div class="flex flex-wrap gap-4 text-sm">
             <x-admin.coin-change :amount="1500" type="Transferíveis" />

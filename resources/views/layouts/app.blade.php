@@ -28,6 +28,13 @@
                 <div class="hidden lg:block w-[226px] shrink-0">@include('partials.sidebar-left')</div>
 
                 <div class="flex-1 min-w-0">
+                    @if ($siteNotices)
+                        <div class="mb-3 space-y-2" aria-label="Avisos do servidor">
+                            @foreach ($siteNotices as $notice)
+                                <x-site-notice :notice="$notice" />
+                            @endforeach
+                        </div>
+                    @endif
                     @include('partials.topbar')
                     <main>
                         <div class="space-y-3">

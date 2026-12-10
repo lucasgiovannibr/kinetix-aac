@@ -18,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias(['not-frozen' => EnsureAccountNotFrozen::class]);
         // Alguns clients chamam /login.php (sem token CSRF); mesma rota do web service.
         $middleware->validateCsrfTokens(except: ['login.php', 'stripe/webhook']);
+        // Avisos do topo que o jogador fechou: gravado pelo app.js (sem criptografia), só chaves "id-versão".
+        $middleware->encryptCookies(except: ['dismissed_notices']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

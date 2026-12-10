@@ -9,6 +9,7 @@ use App\Models\Canary\Account;
 use App\Models\Canary\BoostedBoss;
 use App\Models\Canary\BoostedCreature;
 use App\Models\Canary\PlayerOnline;
+use App\Models\SiteNotice;
 use App\Policies\GuildPolicy;
 use App\Support\AdminMenu;
 use App\Support\World;
@@ -62,6 +63,17 @@ class AppServiceProvider extends ServiceProvider
             'deaths.index', 'guilds.create', 'guilds.index', 'guilds.show', 'highscores.index', 'pages.bans',
             'pages.download', 'pages.killstats',
         ], fn ($view) => $view->with('gameWorld', Worlds::default()));
+
+        // Avisos do topo do site no ar, menos os que o jogador fechou (cookie gravado pelo app.js).
+        View::composer('layouts.app', function ($view) {
+            $dismissed = array_slice(array_filter(explode(',', (string) request()->cookie(SiteNotice::DISMISS_COOKIE)),
+                fn (string $key) => preg_match('/^\d+-\d+$/', $key) === 1), 0, 20);
+            try {
+                $view->with('siteNotices', SiteNotice::visible($dismissed));
+            } catch (Throwable) {
+                $view->with('siteNotices', []);
+            }
+        });
 
         // Dados do servidor para o layout (barra superior e widgets laterais).
         // Cache curto e tolerante a falha: se o banco do jogo estiver fora, o site continua no ar.

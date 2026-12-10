@@ -69,11 +69,11 @@ class AdminNewsTest extends TestCase
     public function test_compendium_tab_and_summary_search(): void
     {
         News::factory()->create(['title' => 'No Compendium', 'compendium' => 'SUPPORT']);
-        News::factory()->ticker()->create(['title' => 'Aviso', 'summary' => 'Servidor reinicia às 6h.']);
+        News::factory()->ticker()->create(['title' => 'Aviso de reinício', 'summary' => 'Servidor reinicia às 6h.']);
         $this->actingAs($this->staff());
 
-        $this->get('/admin/news?type=compendium')->assertOk()->assertSee('No Compendium')->assertDontSee('Aviso');
-        $this->get('/admin/news?search=reinicia')->assertOk()->assertSee('Aviso')->assertDontSee('No Compendium');
+        $this->get('/admin/news?type=compendium')->assertOk()->assertSee('No Compendium')->assertDontSee('Aviso de reinício');
+        $this->get('/admin/news?search=reinicia')->assertOk()->assertSee('Aviso de reinício')->assertDontSee('No Compendium');
         $this->get('/admin/news/create?type=hint')->assertOk()->assertSee('value="hint" class="sr-only" checked', false);
     }
 
