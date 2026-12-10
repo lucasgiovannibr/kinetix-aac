@@ -5,12 +5,17 @@
     Quem usa:
     <form data-confirm="Excluir a notícia?"> / <x-button data-confirm="..."> / <a data-confirm="...">
     Opcionais no mesmo elemento: data-confirm-title, data-confirm-button (texto do botão),
-    data-confirm-variant (primary|success|danger). Sem eles, o botão do modal copia o texto e a cor
+    data-confirm-variant (primary|success|danger), data-confirm-type="Texto" (o botão só libera depois de
+    digitar esse texto, ex.: o nome da guilda, para ações sem volta). Sem eles, o botão do modal copia o texto e a cor
     do botão que enviou o formulário (botão vermelho = confirmação vermelha).
-    No JS: await confirmDialog({ message, title, confirmText, variant }) e alertDialog({ message, title, tone }).
+    No JS: await confirmDialog({ message, title, confirmText, variant, typeToConfirm }) e alertDialog({ message, title, tone }).
 --}}
 <x-modal id="rt-dialog" size="sm" tone="question" title="Confirmar ação" data-dialog>
     <p class="whitespace-pre-line" data-dialog-message></p>
+    <div class="mt-3" data-dialog-type hidden>
+        <label for="rt-dialog-type" class="mb-1 block text-[11px]">Para confirmar, digite <strong class="select-all" data-dialog-type-text></strong>:</label>
+        <x-input id="rt-dialog-type" autocomplete="off" spellcheck="false" class="w-full" />
+    </div>
     <x-slot:footer>
         <x-button type="button" variant="secondary" data-modal-close data-dialog-cancel>Cancelar</x-button>
         <x-button type="button" data-dialog-confirm>Confirmar</x-button>

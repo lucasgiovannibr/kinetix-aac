@@ -111,7 +111,7 @@
     {{-- Meus Personagens --}}
     @if ($guildInvites->isNotEmpty())
         <x-panel title="Convites de Guilda" icon="mail">
-            @error('guild')<x-alert type="error" class="mb-3">{{ $message }}</x-alert>@enderror
+            <x-alert error="guild" class="mb-3" />
             <div class="space-y-2">
                 @foreach ($guildInvites as $invite)
                     <x-card compact class="flex flex-wrap items-center gap-2">
@@ -163,7 +163,7 @@
                     <x-card compact class="flex items-center gap-3">
                         <div class="min-w-0 flex-1">
                             <p class="text-xs font-semibold">
-                                <span class="text-link">{{ $player->name }}</span>
+                                <x-character.link :name="$player->name" />
                                 @if ($option?->main)<span class="ml-1 text-[10px] font-normal text-success">(principal)</span>@endif
                                 @if ($option?->hidden)<span class="ml-1 text-[10px] font-normal text-muted">(oculto)</span>@endif
                                 @if ($del = $deletions[$player->id] ?? null)<a href="{{ route('account.characters.delete', $player->id) }}" class="ml-1 text-[10px] font-semibold text-danger hover:underline">(exclusão em <x-date :value="$del->delete_at" format="date" />)</a>@endif
@@ -174,18 +174,17 @@
                             <p class="text-[10px] text-muted">{{ $player->vocation_name }} - Level {{ $player->level }} - on {{ $world }}</p>
                         </div>
                         <div class="flex items-center gap-1 text-muted">
-                            <span class="h-4 w-px bg-line"></span>
                             @if ($option?->main)
-                                <span class="acc-action text-goldenrod" title="Personagem do ranking de loyalty"><x-icon name="award" class="w-3.5 h-3.5" /></span>
-                            @else
-                                <form method="POST" action="{{ route('account.characters.main', $player->id) }}">
-                                    @csrf
-                                    <button class="acc-action" title="Usar no ranking de loyalty" aria-label="Usar {{ $player->name }} no ranking de loyalty"><x-icon name="award" class="w-3.5 h-3.5" /></button>
-                                </form>
+                                <span class="acc-action text-goldenrod" data-tooltip="Personagem do ranking de loyalty"><x-icon name="award" class="w-3.5 h-3.5" /></span>
+                                <span class="h-4 w-px bg-line"></span>
                             @endif
-                            <span class="h-4 w-px bg-line"></span>
-                            <a href="{{ route('account.characters.edit', $player->id) }}" class="acc-action" title="Editar personagem" aria-label="Editar {{ $player->name }}"><x-icon name="square-pen" class="w-3.5 h-3.5" /></a>
-                            <a href="{{ route('account.characters.delete', $player->id) }}" class="acc-action hover:text-danger" title="Excluir personagem" aria-label="Excluir {{ $player->name }}"><x-icon name="trash-2" class="w-3.5 h-3.5" /></a>
+                            <x-dropdown :label="'Ações de '.$player->name">
+                                <x-dropdown.item :href="route('account.characters.edit', $player->id)" icon="square-pen">Editar personagem</x-dropdown.item>
+                                @unless ($option?->main)
+                                    <x-dropdown.item :action="route('account.characters.main', $player->id)" icon="award">Usar no ranking de loyalty</x-dropdown.item>
+                                @endunless
+                                <x-dropdown.item :href="route('account.characters.delete', $player->id)" icon="trash-2" danger>Excluir personagem</x-dropdown.item>
+                            </x-dropdown>
                         </div>
                     </x-card>
                 @endforeach

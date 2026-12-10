@@ -38,7 +38,7 @@
             </div>
         </div>
 
-        @error('amount')<x-alert type="error" icon="triangle-alert" class="mt-4">{{ $message }}</x-alert>@enderror
+        <x-alert error="amount" icon="triangle-alert" class="mt-4" />
 
         <div class="bz-hero-box mt-4">
             <div class="flex flex-wrap items-center gap-4">
@@ -49,7 +49,7 @@
                 <div class="min-w-[13rem] flex-1 text-xs">
                     <div class="flex justify-between gap-3"><span class="whitespace-nowrap text-muted">Início do Leilão:</span><span class="text-right">{{ $date($a->start) }}</span></div>
                     @if ($a->open || (int) $a->status === 0)
-                        <div class="flex justify-between gap-3"><span class="inline-flex items-center gap-1 whitespace-nowrap text-muted"><x-icon name="clock" class="w-3 h-3" />Tempo Restante:</span><strong>{{ \App\Support\Bazaar::remaining($a->end) }}</strong></div>
+                        <div class="flex justify-between gap-3"><span class="inline-flex items-center gap-1 whitespace-nowrap text-muted"><x-icon name="clock" class="w-3 h-3" />Tempo Restante:</span><strong><x-countdown :until="$a->end" /></strong></div>
                         <p class="text-right text-[10px] text-muted">{{ $date($a->end) }}</p>
                     @else
                         <div class="flex justify-between gap-3"><span class="inline-flex items-center gap-1 whitespace-nowrap text-muted"><x-icon name="clock" class="w-3 h-3" />Fim do Leilão:</span><strong class="text-right">{{ $date($a->end) }}</strong></div>

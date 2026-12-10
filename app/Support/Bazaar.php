@@ -155,18 +155,4 @@ class Bazaar
 
         return $page;
     }
-
-    /** "1h 56m", "3d 4h" ou "Encerrado". */
-    public static function remaining(Carbon $end): string
-    {
-        $s = $end->getTimestamp() - time();
-        if ($s <= 0) {
-            return 'Encerrado';
-        }
-        $d = intdiv($s, 86400);
-        $h = intdiv($s % 86400, 3600);
-        $m = intdiv($s % 3600, 60);
-
-        return $d ? "{$d}d {$h}h" : ($h ? "{$h}h {$m}m" : "{$m}m");
-    }
 }

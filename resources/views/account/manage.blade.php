@@ -78,7 +78,7 @@
         $secret = session('2fa_secret');
     @endphp
     <x-panel title="Autenticação de Dois Fatores" icon="shield" id="2fa">
-        @error('twofa')<x-alert type="error" class="mb-3 text-center">{{ $message }}</x-alert>@enderror
+        <x-alert error="twofa" class="mb-3 text-center" />
 
         @if ($twofa)
             <div class="mb-3 flex items-center gap-3">

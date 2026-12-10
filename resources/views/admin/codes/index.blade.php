@@ -80,7 +80,7 @@
                                 <td>{{ $code->describe() }}</td>
                                 <td class="min-w-28">
                                     <span class="text-xs">{{ $n($code->uses) }} / {{ $n($code->max_uses) }}</span>
-                                    <span class="rt-admin-progress mt-0.5"><span style="width: {{ min(100, round($code->uses / max(1, $code->max_uses) * 100)) }}%"></span></span>
+                                    <x-progress :value="$code->uses" :max="max(1, $code->max_uses)" class="mt-0.5" />
                                 </td>
                                 <td @class(['whitespace-nowrap', 'font-semibold text-danger' => $daysLeft !== null && $daysLeft <= 7 && $code->status() === 'active'])>
                                     {{ $code->expires_at?->setTimezone($tz)->format('d/m/Y') ?? 'Não expira' }}

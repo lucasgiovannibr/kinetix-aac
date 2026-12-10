@@ -56,7 +56,7 @@
                                 <span class="font-semibold">{{ $types[$row->product_type] ?? $row->product_type }} <span class="font-normal text-muted">· {{ $row->orders }} {{ $row->orders == 1 ? 'pedido' : 'pedidos' }}</span></span>
                                 <span class="whitespace-nowrap">{{ App\Support\Shop::money((int) $row->cents) }} <span class="text-muted">({{ $pct }}%)</span></span>
                             </div>
-                            <div class="rt-admin-progress"><span style="width: {{ $pct }}%"></span></div>
+                            <x-progress :value="$pct" />
                         </li>
                     @endforeach
                 </ul>

@@ -74,6 +74,57 @@ if (cd) {
     setInterval(tick, 1000);
 }
 
+// Tempo restante (<x-countdown>): <time data-countdown-until="ISO"> atualiza a cada segundo ("1h 56m", "12m 30s").
+const countdowns = $$('[data-countdown-until]');
+if (countdowns.length) {
+    const remaining = (el) => {
+        const s = Math.floor((new Date(el.dataset.countdownUntil).getTime() - Date.now()) / 1000);
+        if (s <= 0) return el.dataset.countdownEnded;
+        const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+        return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : `${m}m ${s % 60}s`;
+    };
+    const tickAll = () => countdowns.forEach((el) => { el.textContent = remaining(el); });
+    tickAll();
+    setInterval(tickAll, 1000);
+}
+
+// Menu de ações (<x-dropdown>): o botão abre/fecha; clicar fora, num item ou Esc fecha; ↑/↓ andam entre os itens.
+const closeDropdown = (box, focus = false) => {
+    const toggle = box.querySelector('.rt-dropdown-toggle');
+    box.querySelector('[role="menu"]').hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+    if (focus) toggle.focus();
+};
+document.addEventListener('click', (e) => {
+    const toggle = e.target.closest('.rt-dropdown-toggle');
+    $$('[data-dropdown]').forEach((box) => {
+        if (!toggle || !box.contains(toggle)) closeDropdown(box);
+    });
+    if (!toggle) return;
+    const box = toggle.closest('[data-dropdown]');
+    const menu = box.querySelector('[role="menu"]');
+    menu.hidden = !menu.hidden;
+    toggle.setAttribute('aria-expanded', String(!menu.hidden));
+    if (!menu.hidden) menu.querySelector('[role="menuitem"]')?.focus();
+});
+document.addEventListener('keydown', (e) => {
+    const box = e.target.closest?.('[data-dropdown]');
+    if (!box || box.querySelector('[role="menu"]').hidden) return;
+    if (e.key === 'Escape') {
+        e.preventDefault();
+        closeDropdown(box, true);
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const items = $$('[role="menuitem"]', box);
+        const i = items.indexOf(document.activeElement);
+        items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus();
+    }
+});
+document.addEventListener('focusout', (e) => {
+    const box = e.target.closest?.('[data-dropdown]');
+    if (box && e.relatedTarget && !box.contains(e.relatedTarget)) closeDropdown(box);
+});
+
 // Banner de cookies
 const KEY = 'cookie-consent';
 const banner = document.querySelector('[data-cookie-banner]');
@@ -448,7 +499,7 @@ $$('dialog.rt-modal[data-modal-autoopen]').forEach((d) => d.showModal());
 // await confirmDialog({ message }) devolve true/false; await alertDialog({ message }) só avisa.
 const dialog = document.querySelector('[data-dialog]');
 
-function openDialog({ message, title, confirmText = 'Confirmar', cancelText = 'Cancelar', variant = 'primary', tone = 'question', cancelable = true }) {
+function openDialog({ message, title, confirmText = 'Confirmar', cancelText = 'Cancelar', variant = 'primary', tone = 'question', cancelable = true, typeToConfirm = null }) {
     if (!dialog) {
         console.error('<x-modal.dialogs /> não está no layout desta página.');
         return Promise.resolve(!cancelable);
@@ -466,9 +517,23 @@ function openDialog({ message, title, confirmText = 'Confirmar', cancelText = 'C
     const cancel = dialog.querySelector('[data-dialog-cancel]');
     cancel.textContent = cancelText;
     cancel.hidden = !cancelable;
+    // typeToConfirm: o botão só libera depois de digitar esse texto (ex.: o nome da guilda).
+    const typeBox = dialog.querySelector('[data-dialog-type]');
+    const typeInput = typeBox.querySelector('input');
+    typeBox.hidden = !typeToConfirm;
+    typeInput.value = '';
+    typeBox.querySelector('[data-dialog-type-text]').textContent = typeToConfirm ?? '';
+    ok.disabled = !!typeToConfirm;
+    typeInput.oninput = () => { ok.disabled = typeInput.value.trim() !== typeToConfirm; };
+    typeInput.onkeydown = (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            if (!ok.disabled) dialog.close('confirm');
+        }
+    };
     dialog.returnValue = '';
     dialog.showModal();
-    ok.focus();
+    (typeToConfirm ? typeInput : ok).focus();
     return new Promise((resolve) => {
         dialog.addEventListener('close', () => resolve(dialog.returnValue === 'confirm'), { once: true });
     });
@@ -607,7 +672,7 @@ window.addEventListener('scroll', hideTooltip, { passive: true, capture: true })
 function confirmOptions(source, button) {
     const label = button?.textContent.trim().replace(/\s+/g, ' ');
     const variant = source.dataset.confirmVariant
-        ?? ['danger', 'success'].find((v) => button?.classList.contains(`rt-btn-${v}`))
+        ?? ['danger', 'success'].find((v) => button?.classList.contains(`rt-btn-${v}`) || button?.classList.contains(`rt-dropdown-item-${v}`))
         ?? 'primary';
     return {
         message: source.dataset.confirm,
@@ -615,6 +680,7 @@ function confirmOptions(source, button) {
         confirmText: source.dataset.confirmButton ?? (label && label.length <= 30 ? label : 'Confirmar'),
         variant,
         tone: variant === 'danger' ? 'danger' : 'question',
+        typeToConfirm: source.dataset.confirmType || null,
     };
 }
 

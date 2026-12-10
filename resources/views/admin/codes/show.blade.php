@@ -41,7 +41,7 @@
             <x-stat label="Sobram">{{ max(0, $code->max_uses - $code->uses) }}</x-stat>
             <x-stat label="Último resgate">{{ $redemptions->first() ? Illuminate\Support\Carbon::parse($redemptions->first()->created_at)->locale('pt_BR')->diffForHumans() : '—' }}</x-stat>
         </div>
-        <span class="rt-admin-progress mt-3"><span style="width: {{ min(100, round($code->uses / max(1, $code->max_uses) * 100)) }}%"></span></span>
+        <x-progress :value="$code->uses" :max="max(1, $code->max_uses)" class="mt-3" />
         @if ($daily->count() > 1)
             <p class="mb-1 mt-3 text-[11px] font-semibold text-muted">Resgates por dia</p>
             <div class="rt-admin-daybars" role="img" aria-label="Resgates por dia">

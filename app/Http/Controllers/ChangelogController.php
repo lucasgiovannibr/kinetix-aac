@@ -26,11 +26,19 @@ class ChangelogController extends Controller
         $latest = collect(array_keys(Changelog::TYPES))
             ->mapWithKeys(fn ($key) => [$key => Changelog::published()->where('type', $key)->newest()->first()]);
 
+        // Abas de categoria (mantêm a busca atual).
+        $searchQuery = $search !== '' ? $search : null;
+        $typeTabs = ['' => ['label' => 'Todas', 'icon' => 'layers', 'href' => route('changelog', ['search' => $searchQuery])]];
+        foreach (Changelog::TYPES as $key => [$label, $icon, $description]) {
+            $typeTabs[$key] = ['label' => $label, 'icon' => $icon, 'hint' => $description, 'href' => route('changelog', ['type' => $key, 'search' => $searchQuery])];
+        }
+
         return view('changelog.index', [
             'releases' => $releases,
             'latest' => $latest,
             'latestIds' => $latest->filter()->pluck('id')->all(),
             'types' => Changelog::TYPES,
+            'typeTabs' => $typeTabs,
             'type' => $type,
             'search' => $search,
         ]);

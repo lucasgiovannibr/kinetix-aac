@@ -60,4 +60,24 @@ class DisplayDate
     {
         return $format === 'relative' ? self::format($date, 'long-time') : $date->diffForHumans();
     }
+
+    /**
+     * Tempo que falta até a data, curto: "3d 4h", "1h 56m", "12m 30s"; depois dela, o texto $ended.
+     */
+    public static function remaining(CarbonInterface $until, string $ended = 'Encerrado'): string
+    {
+        $s = $until->getTimestamp() - Carbon::now()->getTimestamp();
+        if ($s <= 0) {
+            return $ended;
+        }
+        $d = intdiv($s, 86400);
+        $h = intdiv($s % 86400, 3600);
+        $m = intdiv($s % 3600, 60);
+
+        return match (true) {
+            $d > 0 => "{$d}d {$h}h",
+            $h > 0 => "{$h}h {$m}m",
+            default => "{$m}m ".($s % 60).'s',
+        };
+    }
 }

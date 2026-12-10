@@ -8,7 +8,7 @@
 @endsection
 
 @section('content')
-    @error('alerts')<x-alert type="error">{{ $message }}</x-alert>@enderror
+    <x-alert error="alerts" />
 
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <x-admin.card title="Situação" icon="bell-ring" class="self-start">

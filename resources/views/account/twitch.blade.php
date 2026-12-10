@@ -5,7 +5,7 @@
 @section('content')
     <x-panel title="Twitch" icon="twitch">
         <x-status />
-        @error('twitch')<x-alert type="error" class="mb-3">{{ $message }}</x-alert>@enderror
+        <x-alert error="twitch" class="mb-3" />
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <p>Vincule sua conta da Twitch e inscreva seu canal no programa de parceiros.</p>
             <a href="{{ route('account') }}" class="rt-link inline-flex items-center gap-1 text-[11px]"><x-icon name="chevron-left" class="w-3 h-3" />Voltar para minha conta</a>

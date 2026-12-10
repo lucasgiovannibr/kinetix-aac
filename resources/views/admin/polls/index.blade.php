@@ -62,7 +62,7 @@
                                 <span class="block"><x-date :value="$poll->starts_at" /></span>
                                 <span class="block text-muted">até <x-date :value="$poll->ends_at" /></span>
                                 @if ($poll->status() === 'open')
-                                    <span class="rt-admin-progress mt-1 w-28" title="{{ $poll->progress() }}% do período"><span style="width: {{ $poll->progress() }}%"></span></span>
+                                    <x-progress :value="$poll->progress()" :label="$poll->progress().'% do período'" class="mt-1 w-28" />
                                 @endif
                             </td>
                             <td class="max-w-xs whitespace-normal text-[11px]">

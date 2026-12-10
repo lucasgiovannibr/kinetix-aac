@@ -39,7 +39,7 @@ class SupportPagesTest extends TestCase
         foreach (LegalController::DOCUMENTS as $slug) {
             $this->get("/legal/{$slug}")->assertOk()->assertSee('Voltar');
         }
-        $this->get('/legal/rules')->assertSee('1 - Nomes')->assertSee('<details class="lg-item">', false)->assertSee('A) Abuso de bug')->assertSee('6 - Equipe e Questões Legais');
+        $this->get('/legal/rules')->assertSee('1 - Nomes')->assertSee('<details class="rt-disclosure">', false)->assertSee('A) Abuso de bug')->assertSee('6 - Equipe e Questões Legais');
         $this->get('/legal/agreement')->assertSee('1 - Introdução')->assertSee('<strong>1.1.</strong>', false);
         $this->get('/legal/live-partners')->assertSee('Obrigatório')->assertSee('Não permitido');
         $this->get('/legal/nope')->assertNotFound();

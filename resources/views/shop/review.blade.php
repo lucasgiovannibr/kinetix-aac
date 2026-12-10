@@ -3,7 +3,7 @@
 @section('title', 'Revisar Compra')
 
 @section('content')
-    @error('shop')<x-alert type="error" class="mb-3">{{ $message }}</x-alert>@enderror
+    <x-alert error="shop" class="mb-3" />
 
     <x-panel title="Revisar Compra" icon="coins">
         <x-slot:actions><x-button size="sm" :href="$item['type'] === 'subscription' ? route('shop.subscriptions') : route('shop')">Voltar</x-button></x-slot:actions>

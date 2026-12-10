@@ -40,16 +40,7 @@
             {{-- Regras: cada item abre ao clicar --}}
             <x-panel :title="$section['title']">
                 @foreach ($section['items'] as [$title, $summary, $details])
-                    <details class="lg-item">
-                        <summary>
-                            <x-icon name="chevron-right" class="lg-itemChevron w-3.5 h-3.5" />
-                            <span class="min-w-0 flex-1">
-                                <span class="block text-sm font-medium">{{ $title }}</span>
-                                <span class="mt-0.5 block text-xs text-muted">{{ $summary }}</span>
-                            </span>
-                        </summary>
-                        <div class="lg-itemBody">{!! $details !!}</div>
-                    </details>
+                    <x-disclosure :title="$title" :summary="$summary">{!! $details !!}</x-disclosure>
                 @endforeach
             </x-panel>
         @elseif (isset($section['clauses']))

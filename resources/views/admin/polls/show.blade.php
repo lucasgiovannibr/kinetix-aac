@@ -71,7 +71,7 @@
                         <span class="font-semibold">{{ $poll->timeLabel() }}</span>
                         <span class="text-muted">{{ $poll->progress() }}%</span>
                     </div>
-                    <span class="rt-admin-progress mt-1"><span style="width: {{ $poll->progress() }}%"></span></span>
+                    <x-progress :value="$poll->progress()" :label="$poll->progress().'% do período'" class="mt-1" />
                     <p class="mt-1 flex justify-between text-[10px] text-muted">
                         <span><x-date :value="$poll->starts_at" format="d/m H:i" /></span>
                         <span><x-date :value="$poll->ends_at" format="d/m H:i" /></span>

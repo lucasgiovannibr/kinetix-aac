@@ -10,7 +10,7 @@
     <x-panel :title="'Gerenciar — '.$guild->name" icon="settings">
         <x-status />
         <x-back-link :href="route('guilds.show', $guild->name)" class="mb-3">Voltar para a Guilda</x-back-link>
-        @if ($errors->member->any())<x-alert type="error" class="mb-3">{{ $errors->member->first() }}</x-alert>@endif
+        <x-alert bag="member" class="mb-3" />
 
         <p class="mb-2 text-xs font-semibold">Membros ({{ $members->count() }})</p>
         <div class="space-y-2">
@@ -79,7 +79,7 @@
 
     @if ($canRanks)
         <x-panel title="Ranks" icon="list-ordered">
-            @if ($errors->ranks->any())<x-alert type="error" class="mb-3">{{ $errors->ranks->first() }}</x-alert>@endif
+            <x-alert bag="ranks" class="mb-3" />
 
             <form method="POST" action="{{ route('guilds.ranks.update', $guild->name) }}" id="ranks-form">
                 @csrf @method('PUT')
@@ -123,7 +123,7 @@
 
     @if ($canLeadership)
         <x-panel title="Liderança" icon="crown">
-            @if ($errors->leadership->any())<x-alert type="error" class="mb-3">{{ $errors->leadership->first() }}</x-alert>@endif
+            <x-alert bag="leadership" class="mb-3" />
 
             <x-card title="Passar liderança">
                 @if (empty($heirs))
@@ -141,7 +141,7 @@
             </x-card>
 
             <x-card title="Dissolver guilda" class="mt-3">
-                <form method="POST" action="{{ route('guilds.destroy', $guild->name) }}" class="space-y-3" data-confirm="Dissolver {{ $guild->name }}? Todos saem da guilda e isso não pode ser desfeito.">
+                <form method="POST" action="{{ route('guilds.destroy', $guild->name) }}" class="space-y-3" data-confirm="Dissolver {{ $guild->name }}? Todos saem da guilda e isso não pode ser desfeito." data-confirm-type="{{ $guild->name }}">
                     @csrf
                     @method('DELETE')
                     <x-alert type="warning">

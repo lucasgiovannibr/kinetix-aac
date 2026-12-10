@@ -10,7 +10,7 @@
 @section('content')
     <x-panel title="Assinaturas" icon="refresh">
         <x-status />
-        @error('shop')<x-alert type="error" class="mb-3">{{ $message }}</x-alert>@enderror
+        <x-alert error="shop" class="mb-3" />
         <x-slot:actions><x-button size="sm" :href="route('shop')">Voltar para a Loja</x-button></x-slot:actions>
         <x-shop.not-configured :configured="$configured" />
         <p class="mb-3 text-xs">Com uma assinatura, o VIP é renovado sozinho todo mês. Você pode cancelar quando quiser e os benefícios continuam até o fim do mês já pago.</p>

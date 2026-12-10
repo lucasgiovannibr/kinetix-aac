@@ -6,7 +6,7 @@ Site do servidor (Laravel 13 + Blade + Tailwind v4 + JS puro, sem React). Leia `
 - Nunca escreva à mão um elemento que já tem componente em `resources/views/components/`. Antes de criar markup novo, procure lá.
 - Botões: `<x-button>` (variantes `primary|secondary|success|danger`, tamanhos `sm|md|lg`, `href` vira link, `icon`/`icon-right`, `disabled`, `block`, `as`). Proibido `class="rt-btn ..."` direto nas views.
 - "Voltar para ...": `<x-back-link :href="...">`.
-- Mensagens: `<x-alert type="success|error|warning|info">`; retorno de controller com `->with('status')` → `<x-status />`.
+- Mensagens: `<x-alert type="success|error|warning|info">`; retorno de controller com `->with('status')` → `<x-status />`. Erro de validação num bloco: `<x-alert error="campo" />` (ou `bag="member"` para bolsa nomeada); some sozinho sem erro. Proibido `@error('x')<x-alert ...>{{ $message }}</x-alert>@enderror`.
 - Aviso rápido que some sozinho (toast): `->with('toast', 'Texto')` ou `->with('toast', ['message' => ..., 'type' => 'error'])` no controller; `toast('Texto', { type })` no JS; `data-toast="Texto"` (+ `data-toast-type`) num botão. A área `<x-toast.stack>` já está nos layouts.
 - Dica ao passar o mouse: `data-tooltip="Texto"` (o `title=""` também vira a tooltip do site; prefira `data-tooltip` em código novo). Botão só com ícone: `aria-label` + `data-tooltip`.
 - Caixas internas: `<x-card>` (`as`, `title`, `compact`); número com legenda: `<x-stat label="...">`.
@@ -15,6 +15,11 @@ Site do servidor (Laravel 13 + Blade + Tailwind v4 + JS puro, sem React). Leia `
 - Formulários (rótulo + campo + erro): `<x-field>` (input), `<x-textarea>`, `<x-form-select>` (`options` ou `<option>` no slot), `<x-checkbox>` (texto no slot, `hint`, `unchecked`), `<x-radio>` (par do checkbox: `name`, `value`, `checked`, `hint`); todos aceitam `label`, `icon`, `hint` (prop ou `<x-slot:hint>`), `mark="required|optional"`. Sem `label`, só o campo (rótulo numa célula de tabela). Código 2FA/Recovery Key: `<x-code-input>`. Grupo de rádios: `<x-form.label>` + vários `<x-radio>` + `<x-form.error name>`; opção em cartão: `<x-form.choice>`. Nunca `<input type="checkbox|radio">` solto nas views. Proibido `@error(...)<p class="...">` montado à mão.
 - Filtros de lista: `<x-input>` e `<x-select>` (compactos, sem rótulo). Paginação numerada: `<x-pagination :paginator="$x" label="..." />`.
 - Painel de página: `<x-panel title icon>`.
+- Barra de progresso: `<x-progress :value :max>` (`variant primary|success|danger|warning|gold`, `size sm|md`, `label`). Proibido `<span style="width: ...%">` montado à mão.
+- Abas/filtros em botões no site público: `<x-tabs label :current :items>` (cada item `label`, `href`, `icon`, `hint`, `count`; `tight` para A-Z); no painel, `<x-admin.tabs>`.
+- "Clique para ver mais": `<x-disclosure title summary>` (`open`). Nada de `<details>` estilizado à mão no site público.
+- Tempo restante que corre sozinho: `<x-countdown :until>` (`ended="Expirado"`).
+- Menu de ações "⋯" (linha com 3+ ações ou ação perigosa): `<x-dropdown label>` + `<x-dropdown.item>` (`href`, ou `action` + `method` para formulário, `icon`, `danger`, aceita `data-confirm`).
 - Lista vazia ("Nenhum ... encontrado"): `<x-empty icon="...">Texto</x-empty>` (`compact`, `tone="success"`, slot `action` para um botão); no painel da equipe, `<x-admin.empty>`.
 - Data: `<x-date :value="$x" />` (Carbon, timestamp do jogo ou texto; `format="datetime|date|day|time|long|long-time|month|relative"`, `empty="—"`). Já põe fuso do servidor, português e dica ao passar o mouse. Proibido `->format('d/m/Y ...')`, `diffForHumans()` ou `Carbon::createFromTimestamp()` direto na view, exceto dentro de atributo HTML (aí `->format()` mesmo).
 - Link para personagem: `<x-character.link :name="$nome" />` (`external` abre em outra aba). Nunca monte `route('characters', ['name' => ...])` à mão.
@@ -32,7 +37,7 @@ Site do servidor (Laravel 13 + Blade + Tailwind v4 + JS puro, sem React). Leia `
 
 ## 3. Blade / PHP
 - Views sem lógica de negócio: consultas e cálculos ficam no controller ou em `app/Support`. Nada de `\App\Http\Controllers\...` dentro de view; passe os dados prontos.
-- Nunca `window.confirm`/`alert`/`prompt` (janela nativa do navegador). Para confirmar uma ação: `data-confirm="Pergunta?"` no `<form>`, botão ou link (opcionais `data-confirm-title`, `data-confirm-button`, `data-confirm-variant`), que abre o modal global `<x-modal.dialogs>`; no JS, `await confirmDialog({ message })` / `alertDialog({ message })`.
+- Nunca `window.confirm`/`alert`/`prompt` (janela nativa do navegador). Para confirmar uma ação: `data-confirm="Pergunta?"` no `<form>`, botão ou link (opcionais `data-confirm-title`, `data-confirm-button`, `data-confirm-variant`, e `data-confirm-type="Nome"` para exigir digitar o nome em ações sem volta), que abre o modal global `<x-modal.dialogs>`; no JS, `await confirmDialog({ message })` / `alertDialog({ message })`.
 - Formulário POST já mostra spinner no botão e bloqueia envio duplo (JS). Formulário GET que demora: `data-loading`; para desligar: `data-no-loading`.
 - Sem `onclick`/`onsubmit` inline: use `data-*` + `resources/js/app.js`. Já existem: `data-confirm="Pergunta?"` (em `<form>`, botão ou link), `data-copy="#alvo"`, `data-href` (linha clicável), `data-toggle-target`.
 - Rotas: nomes em todas (`->name()`), `route('nome')` nas views (nunca URL fixa como `/shop`), controllers importados com `use`.

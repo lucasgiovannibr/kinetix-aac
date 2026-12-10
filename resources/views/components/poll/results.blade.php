@@ -30,9 +30,7 @@
                 </span>
                 <span class="whitespace-nowrap text-muted">{{ $votes }} ({{ number_format($pct, 1, ',', '') }}%)</span>
             </div>
-            <div class="mt-0.5 h-2.5 overflow-hidden rounded border border-line bg-surface">
-                <span class="block h-full bg-secondary-light" style="width: {{ $pct }}%"></span>
-            </div>
+            <x-progress :value="$pct" size="md" :label="$option->text" class="mt-0.5" />
         </div>
     @endforeach
 </div>

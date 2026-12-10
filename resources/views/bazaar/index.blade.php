@@ -188,7 +188,7 @@
                         <dl class="bz-summary flex-1">
                             <dt>Início do Leilão:</dt><dd>{{ $date($a->start) }}</dd>
                             @if ($a->open || (int) $a->status === 0)
-                                <dt>Tempo Restante:</dt><dd><strong>{{ \App\Support\Bazaar::remaining($a->end) }}</strong><span class="block text-[10px] text-muted">{{ $date($a->end) }}</span></dd>
+                                <dt>Tempo Restante:</dt><dd><strong><x-countdown :until="$a->end" /></strong><span class="block text-[10px] text-muted">{{ $date($a->end) }}</span></dd>
                                 <dt>{{ $a->current_bid > 0 ? 'Lance Atual:' : 'Lance Mínimo:' }}</dt><dd class="inline-flex items-center justify-end gap-1 font-bold">{{ $n($a->bid_value) }}<x-coin /></dd>
                             @else
                                 <dt>Fim do Leilão:</dt><dd>{{ $date($a->end) }}</dd>

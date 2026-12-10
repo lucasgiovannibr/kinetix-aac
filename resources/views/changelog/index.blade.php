@@ -15,17 +15,8 @@
         <x-card as="form" method="GET" action="{{ route('changelog') }}" role="search" class="flex flex-col gap-3 text-xs sm:flex-row sm:items-end">
             @if ($type !== '')<input type="hidden" name="type" value="{{ $type }}">@endif
             <div>
-                <span class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-muted" id="cl-category">Categoria</span>
-                <nav class="flex flex-wrap gap-1" aria-labelledby="cl-category">
-                    <a href="{{ route('changelog', ['search' => $search ?: null]) }}" @class(['cl-tab', 'is-active' => $type === '']) @if ($type === '') aria-current="page" @endif>
-                        <x-icon name="layers" class="w-3.5 h-3.5" />Todas
-                    </a>
-                    @foreach ($types as $key => [$label, $icon, $description])
-                        <a href="{{ route('changelog', ['type' => $key, 'search' => $search ?: null]) }}" title="{{ $description }}" @class(['cl-tab', 'is-active' => $type === $key]) @if ($type === $key) aria-current="page" @endif>
-                            <x-icon :name="$icon" class="w-3.5 h-3.5" />{{ $label }}
-                        </a>
-                    @endforeach
-                </nav>
+                <span class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-muted" aria-hidden="true">Categoria</span>
+                <x-tabs label="Categoria" :current="$type" :items="$typeTabs" />
             </div>
             <div class="min-w-0 flex-1">
                 <label for="cl-search" class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-muted">Buscar</label>

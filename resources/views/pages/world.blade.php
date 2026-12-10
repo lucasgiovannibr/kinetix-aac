@@ -23,12 +23,14 @@
     </x-panel>
 
     <x-panel :title="'Jogadores Online ('.$n($world['online']).')'" icon="users">
-        <nav class="mb-3 flex flex-wrap gap-1 text-[11px]" aria-label="Filtrar por letra">
-            <a href="{{ $url(['sort' => $sort === 'name' ? null : $sort]) }}" class="tk-filter {{ $letter === '' ? 'is-active' : '' }}">Todos</a>
-            @foreach (range('A', 'Z') as $l)
-                <a href="{{ $url(['letter' => $l, 'sort' => $sort === 'name' ? null : $sort]) }}" class="tk-filter tk-filter-tight {{ $letter === $l ? 'is-active' : '' }}">{{ $l }}</a>
-            @endforeach
-        </nav>
+        @php
+            $sortQuery = $sort === 'name' ? null : $sort;
+            $letterTabs = ['' => ['label' => 'Todos', 'href' => $url(['sort' => $sortQuery])]];
+            foreach (range('A', 'Z') as $l) {
+                $letterTabs[$l] = ['label' => $l, 'href' => $url(['letter' => $l, 'sort' => $sortQuery])];
+            }
+        @endphp
+        <x-tabs label="Filtrar por letra" :current="$letter" :items="$letterTabs" tight class="mb-3" />
 
         @if ($players->isEmpty())
             <x-empty compact>Nenhum jogador online{{ $letter ? " com a letra {$letter}" : '' }}.</x-empty>

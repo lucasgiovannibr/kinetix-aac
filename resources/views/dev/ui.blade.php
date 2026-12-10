@@ -108,6 +108,36 @@
         </x-table>
     </x-panel>
 
+    <x-panel title="Progresso, abas, ver mais, contagem e menu" icon="list-plus">
+        <div class="grid gap-3 sm:grid-cols-2">
+            <x-card compact class="space-y-2">
+                <x-progress :value="37" label="37% do período" />
+                <x-progress :value="8" :max="10" variant="gold" />
+                <x-progress :value="64" size="md" variant="success" />
+                <x-progress :value="90" size="md" variant="danger" />
+            </x-card>
+            <x-card compact class="space-y-2 text-xs">
+                <p>Termina em <strong><x-countdown :until="now()->addMinutes(3)->addSeconds(20)" /></strong> · <x-countdown :until="now()->addHours(5)" /> · <x-countdown :until="now()->addDays(2)" /> · <x-countdown :until="now()->subMinute()" ended="Expirado" /></p>
+                <div class="flex items-center justify-between">
+                    <span>Menu de ações (⋯):</span>
+                    <x-dropdown label="Ações do exemplo">
+                        <x-dropdown.item href="#" icon="square-pen">Editar</x-dropdown.item>
+                        <x-dropdown.item data-toast="Copiado!" icon="copy">Copiar</x-dropdown.item>
+                        <x-dropdown.item href="#" data-confirm="Excluir o exemplo?" data-confirm-type="Exemplo" icon="trash-2" danger>Excluir (digitar o nome)</x-dropdown.item>
+                    </x-dropdown>
+                </div>
+            </x-card>
+        </div>
+        <x-tabs label="Exemplo de abas" current="news" class="mt-3" :items="['all' => ['label' => 'Todas', 'href' => '#', 'icon' => 'layers'], 'news' => ['label' => 'Notícias', 'href' => '#', 'icon' => 'newspaper', 'count' => 12], 'events' => ['label' => 'Eventos', 'href' => '#', 'hint' => 'Eventos do servidor']]" />
+        <x-tabs label="Filtrar por letra" current="B" tight class="mt-2" :items="collect(range('A', 'H'))->mapWithKeys(fn ($l) => [$l => ['label' => $l, 'href' => '#']])->all()" />
+        <div class="mt-3 rounded border border-line">
+            <x-disclosure title="Uso de programas proibidos" summary="Bots, macros e afins.">Detalhes que aparecem ao abrir.</x-disclosure>
+            <x-disclosure title="Já começa aberto" open>Conteúdo visível.</x-disclosure>
+        </div>
+        <x-alert error="exemplo" class="mt-3" />
+        <p class="mt-2 text-[11px] text-muted"><code>&lt;x-alert error="campo" /&gt;</code> só aparece quando o campo tem erro de validação.</p>
+    </x-panel>
+
     <x-panel title="Cards (x-card, x-stat)" icon="book-open">
         <div class="grid gap-2 sm:grid-cols-3">
             <x-card title="Título do card">Conteúdo de um card comum.</x-card>

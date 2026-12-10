@@ -10,7 +10,7 @@
 @section('content')
     <x-panel title="Loja" icon="coins">
         <x-status />
-        @error('shop')<x-alert type="error" class="mb-3">{{ $message }}</x-alert>@enderror
+        <x-alert error="shop" class="mb-3" />
         <x-slot:actions>
             <x-button variant="secondary" size="sm" icon="refresh" :href="route('shop.subscriptions')">Assinaturas</x-button>
         </x-slot:actions>
