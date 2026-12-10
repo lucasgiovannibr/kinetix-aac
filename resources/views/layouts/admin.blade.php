@@ -28,6 +28,9 @@
                     <img src="/images/brand/icon.png" alt="" width="24" height="24" class="h-6 w-6">Painel
                 </a>
                 <span class="flex-1"></span>
+                <x-button variant="secondary" size="sm" type="button" icon="search" data-modal-open="#admin-command" aria-label="Busca rápida (Ctrl+K)" data-tooltip="Busca rápida (Ctrl+K)">
+                    <span class="hidden sm:inline">Buscar</span><kbd class="rt-kbd ml-1 hidden md:inline">Ctrl K</kbd>
+                </x-button>
                 <x-button variant="secondary" size="sm" :href="route('home')" icon="external-link" aria-label="Ver o site"><span class="hidden sm:inline">Ver site</span></x-button>
                 @isset($staffMember)
                     <div class="rt-admin-user" title="{{ $staffMember->role->label() }} · Mundos: {{ $staffMember->worldsLabel() }}">
@@ -52,6 +55,9 @@
         </div>
     </div>
 </div>
+@auth
+    <x-admin.command :groups="$adminMenu" :url="route('admin.search')" />
+@endauth
 <x-modal.dialogs />
 <x-toast.stack />
 </body>

@@ -380,6 +380,15 @@
         </div>
     </x-panel>
 
+    <x-panel title="Busca rápida do painel (x-admin.command)" icon="search">
+        <p class="mb-2 text-xs text-muted">No painel ela abre com Ctrl+K. Aqui, as páginas filtram ao digitar; a busca no servidor só responde para quem é da equipe.</p>
+        <x-button type="button" variant="secondary" icon="search" data-modal-open="#admin-command">Abrir busca rápida</x-button>
+        <x-admin.command :url="route('admin.search')" :groups="[
+            'Jogadores' => [['label' => 'Contas', 'icon' => 'user-search', 'href' => '#'], ['label' => 'Busca de itens', 'icon' => 'package-search', 'href' => '#']],
+            'Suporte' => [['label' => 'Tickets', 'icon' => 'life-buoy', 'href' => '#']],
+        ]" />
+    </x-panel>
+
     <x-panel title="Cargo da equipe (x-admin.staff-role-fields)" icon="shield-user">
         <x-admin.staff-role-fields class="max-w-md" multi-world role="gamemaster" :member-worlds="['auroria']"
             :roles="['admin' => 'Administrador', 'gamemaster' => 'Gamemaster', 'support' => 'Suporte']"

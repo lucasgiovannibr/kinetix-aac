@@ -986,3 +986,121 @@ document.addEventListener('submit', (e) => {
 });
 // Voltar com o botão "voltar" do navegador traz a página da memória ainda "enviando".
 window.addEventListener('pageshow', (e) => e.persisted && resetSending());
+
+// Busca rápida do painel (<x-admin.command>): Ctrl+K / ⌘K abre e fecha. As páginas do menu filtram aqui mesmo;
+// contas, personagens, tickets e pedidos vêm de data-command-url (JSON). ↑/↓ escolhem, Enter abre.
+const command = document.querySelector('[data-command]');
+if (command) {
+    const input = command.querySelector('[data-command-input]');
+    const pages = $$('[data-command-page]', command);
+    const pagesBox = command.querySelector('[data-command-pages]');
+    const remote = command.querySelector('[data-command-remote]');
+    const status = command.querySelector('[data-command-status]');
+    const icons = Object.fromEntries($$('template[data-command-icon]', command).map((t) => [t.dataset.commandIcon, t]));
+    const normalize = (text) => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    pages.forEach((page) => { page.dataset.commandText = normalize(page.dataset.commandText); });
+    let timer = null;
+    let request = null;
+    let nextId = 0;
+
+    const visibleItems = () => $$('.rt-command-item', command).filter((el) => !el.hidden && !el.closest('[hidden]'));
+    const setActive = (el) => {
+        $$('.rt-command-item.is-active', command).forEach((a) => { a.classList.remove('is-active'); a.setAttribute('aria-selected', 'false'); });
+        if (!el) {
+            input.removeAttribute('aria-activedescendant');
+            return;
+        }
+        el.id ||= `admin-command-${++nextId}`;
+        el.classList.add('is-active');
+        el.setAttribute('aria-selected', 'true');
+        input.setAttribute('aria-activedescendant', el.id);
+        el.scrollIntoView({ block: 'nearest' });
+    };
+    const showStatus = (text) => { status.textContent = text; status.hidden = !text; };
+    const span = (className, text) => Object.assign(document.createElement('span'), { className, textContent: text });
+
+    const renderRemote = (groups) => {
+        remote.replaceChildren(...groups.flatMap((group) => [
+            Object.assign(document.createElement('p'), { className: 'rt-command-group', textContent: group.label }),
+            ...group.items.map((item) => {
+                const link = Object.assign(document.createElement('a'), { className: 'rt-command-item', href: item.href });
+                link.setAttribute('role', 'option');
+                if (icons[item.icon]) link.append(icons[item.icon].content.cloneNode(true));
+                link.append(span('rt-command-label', item.label), span('rt-command-hint', item.hint));
+                return link;
+            }),
+        ]));
+    };
+
+    const search = () => {
+        const term = input.value.trim();
+        const query = normalize(term);
+        let pageCount = 0;
+        pages.forEach((page) => {
+            page.hidden = query !== '' && !page.dataset.commandText.includes(query);
+            if (!page.hidden) pageCount++;
+        });
+        pagesBox.hidden = pageCount === 0;
+        clearTimeout(timer);
+        request?.abort();
+
+        const bare = term.replace(/^#/, '');
+        if (bare.length < 2 && !/^\d+$/.test(bare)) {
+            remote.replaceChildren();
+            showStatus(pageCount ? '' : 'Nenhuma página com esse nome.');
+            setActive(visibleItems()[0]);
+            return;
+        }
+        if (!pageCount) showStatus('Buscando…');
+        setActive(visibleItems()[0]);
+
+        timer = setTimeout(async () => {
+            request = new AbortController();
+            try {
+                const response = await fetch(`${command.dataset.commandUrl}?q=${encodeURIComponent(term)}`, {
+                    headers: { Accept: 'application/json' }, signal: request.signal,
+                });
+                if (!response.ok) throw new Error(String(response.status));
+                const { groups } = await response.json();
+                renderRemote(groups);
+                showStatus(pageCount || groups.length ? '' : `Nada encontrado para "${term}".`);
+            } catch (error) {
+                if (error.name === 'AbortError') return;
+                remote.replaceChildren();
+                showStatus('Não foi possível buscar agora. Tente de novo.');
+            }
+            const active = command.querySelector('.rt-command-item.is-active');
+            if (!active || active.closest('[data-command-pages]')) setActive(visibleItems()[0]);
+        }, 200);
+    };
+
+    input.addEventListener('input', search);
+    input.addEventListener('keydown', (e) => {
+        const items = visibleItems();
+        const current = items.indexOf(command.querySelector('.rt-command-item.is-active'));
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            const step = e.key === 'ArrowDown' ? 1 : -1;
+            setActive(items[(current + step + items.length) % items.length]);
+        } else if (e.key === 'Enter' && items[current]) {
+            e.preventDefault();
+            window.location.href = items[current].href;
+        }
+    });
+    command.addEventListener('mousemove', (e) => {
+        const item = e.target.closest('.rt-command-item');
+        if (item && !item.classList.contains('is-active')) setActive(item);
+    });
+    document.addEventListener('keydown', (e) => {
+        if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'k') return;
+        e.preventDefault();
+        if (command.open) {
+            command.close('cancel');
+            return;
+        }
+        command.showModal();
+        input.focus();
+        input.select();
+    });
+    search();
+}

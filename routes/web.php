@@ -27,6 +27,7 @@ use App\Http\Controllers\Admin\PlayerController as AdminPlayerController;
 use App\Http\Controllers\Admin\PollController as AdminPollController;
 use App\Http\Controllers\Admin\PunishmentController as AdminPunishmentController;
 use App\Http\Controllers\Admin\ReportQueueController as AdminReportQueueController;
+use App\Http\Controllers\Admin\SearchController as AdminSearchController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\SupportActionController as AdminSupportActionController;
 use App\Http\Controllers\Admin\TicketController as AdminTicketController;
@@ -286,6 +287,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
     Route::get('/players', [AdminPlayerController::class, 'index'])->name('players');
     Route::get('/players/{account}', [AdminPlayerController::class, 'show'])->whereNumber('account')->name('players.show');
     Route::get('/items', [AdminItemSearchController::class, 'index'])->name('items');
+    Route::get('/search', AdminSearchController::class)->name('search');
     Route::post('/players/{account}/freeze', [AdminAccountFreezeController::class, 'store'])->whereNumber('account')->name('players.freeze');
     Route::get('/freezes', [AdminAccountFreezeController::class, 'index'])->name('freezes');
     Route::get('/bans', [AdminPunishmentController::class, 'index'])->name('bans');
