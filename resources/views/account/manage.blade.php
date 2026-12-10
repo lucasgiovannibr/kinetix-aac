@@ -7,12 +7,11 @@
 @endphp
 
 @section('content')
-    <x-status />
-    <x-account.freeze-notice :freeze="$accountFreeze" />
-    <x-account.requirements-notice :requirements="$pendingRequirements" />
-
     {{-- Informações Gerais --}}
     <x-panel title="Informações Gerais" icon="user">
+        <x-status />
+        <x-account.freeze-notice :freeze="$accountFreeze" />
+        <x-account.requirements-notice :requirements="$pendingRequirements" />
         <x-back-link :href="route('account')" class="mb-3">Voltar para Conta</x-back-link>
 
         <x-table variant="info">

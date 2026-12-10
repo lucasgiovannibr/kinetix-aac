@@ -15,9 +15,8 @@
 @endphp
 
 @section('content')
-    <x-status />
-
     <x-panel :title="$poll->title" icon="newspaper">
+        <x-status />
         <x-back-link :href="route('polls')" class="mb-3">Voltar para Enquetes</x-back-link>
 
         <x-card class="mb-3">

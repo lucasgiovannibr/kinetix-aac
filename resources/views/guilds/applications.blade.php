@@ -7,10 +7,9 @@
 @endphp
 
 @section('content')
-    <x-status />
-    @error('application')<x-alert type="error" class="mb-3">{{ $message }}</x-alert>@enderror
-
     <x-panel :title="'Candidaturas — '.$guild->name" icon="user-plus">
+        <x-status />
+        @error('application')<x-alert type="error" class="mb-3">{{ $message }}</x-alert>@enderror
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <x-back-link :href="route('guilds.show', $guild->name)">Voltar para a Guilda</x-back-link>
             <div class="flex flex-wrap items-center gap-2">

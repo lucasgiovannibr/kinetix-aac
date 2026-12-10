@@ -3,9 +3,8 @@
 @section('title', 'Alterar E-mail')
 
 @section('content')
-    <x-status />
-
     <x-panel title="Alterar E-mail" icon="mail">
+        <x-status />
         <x-back-link :href="route('account.manage')" class="mb-3">Voltar para Gerenciar Conta</x-back-link>
 
         <x-card class="mb-4 text-[11px]">E-mail atual: <strong>{{ auth()->user()->email }}</strong>. O novo e-mail passa a valer para entrar no site, no client e para recuperar a conta.</x-card>

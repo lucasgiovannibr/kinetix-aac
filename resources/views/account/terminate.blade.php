@@ -3,9 +3,8 @@
 @section('title', 'Excluir Conta')
 
 @section('content')
-    <x-status />
-
     <x-panel title="Exclusão de Conta" icon="file-warning">
+        <x-status />
         <x-slot:actions><a href="{{ route('account.manage') }}" class="lg-back"><x-icon name="arrow-right" class="w-3 h-3 rotate-180" />Voltar</a></x-slot:actions>
 
         @if ($scheduled)

@@ -3,9 +3,8 @@
 @section('title', 'Usar Game Code')
 
 @section('content')
-    <x-status />
-
     <x-panel title="Usar Game Code" icon="gift">
+        <x-status />
         <x-back-link :href="route('account')" class="mb-3">Voltar para Conta</x-back-link>
         <x-alert type="info" class="mb-3">Resgate um código de jogo por dias VIP ou {{ config('ot.shop.coins_name') }}. O prêmio vai para esta conta e o código não pode ser usado de novo.</x-alert>
 

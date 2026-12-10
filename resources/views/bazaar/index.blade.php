@@ -20,9 +20,8 @@
 @endphp
 
 @section('content')
-    <x-status />
-
     <x-panel :title="$title" :icon="$panelIcon">
+        <x-status />
         <p class="mb-3 text-xs">{{ $intro }}</p>
         @if ($tab === 'mine')
             <ul class="-mt-1 mb-3 list-disc pl-5 text-xs">

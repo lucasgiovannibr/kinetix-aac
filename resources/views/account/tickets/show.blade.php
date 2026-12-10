@@ -3,9 +3,8 @@
 @section('title', "Ticket #{$ticket->id}")
 
 @section('content')
-    <x-status />
-
     <x-panel :title="'Ticket #'.$ticket->id" icon="ticket">
+        <x-status />
         @if ($links['back'])
             <x-back-link :href="$links['back']" class="mb-3">Ver Tickets</x-back-link>
         @else

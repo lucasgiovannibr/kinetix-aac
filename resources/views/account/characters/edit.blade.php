@@ -3,9 +3,8 @@
 @section('title', 'Editar Personagem')
 
 @section('content')
-    <x-status />
-
     <x-panel title="Editar Informações do Personagem" icon="user">
+        <x-status />
         <x-back-link :href="route('account')" class="mb-3">Voltar para Conta</x-back-link>
         <x-alert type="info" class="mb-3">Aqui você pode ver e editar as informações do seu personagem. Se não quiser preencher um campo, apenas deixe em branco.</x-alert>
 

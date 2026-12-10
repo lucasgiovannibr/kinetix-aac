@@ -3,9 +3,8 @@
 @section('title', 'Sessões Ativas')
 
 @section('content')
-    <x-status />
-
     <x-panel title="Sessões Ativas" icon="shield-check">
+        <x-status />
         <x-back-link :href="route('account.manage')" class="mb-3">Voltar para Gerenciar Conta</x-back-link>
 
         <x-card class="mb-3 text-[11px]">Estes são os navegadores conectados à sua conta no site. Se não reconhecer algum, encerre a sessão e troque sua senha.</x-card>

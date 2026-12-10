@@ -3,9 +3,8 @@
 @section('title', 'Senha Temporária')
 
 @section('content')
-    <x-status />
-
     <x-panel title="Senha Temporária" icon="hourglass">
+        <x-status />
         <x-back-link :href="route('account.manage')" class="mb-3">Voltar para Gerenciar Conta</x-back-link>
 
         <x-card class="mb-4 text-[11px] leading-relaxed">

@@ -3,9 +3,8 @@
 @section('title', 'Alterar Senha')
 
 @section('content')
-    <x-status />
-
     <x-panel title="Alterar Senha" icon="key-round">
+        <x-status />
         <x-back-link :href="route('account.manage')" class="mb-3">Voltar para Gerenciar Conta</x-back-link>
 
         <x-card class="mb-4 text-[11px]">Use uma senha forte, que você não usa em outros sites. Ao trocar a senha, as outras sessões do site e do client são encerradas.</x-card>

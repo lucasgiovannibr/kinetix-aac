@@ -3,8 +3,6 @@
 @section('title', 'Meus Tickets')
 
 @section('content')
-    <x-status />
-
     @if ($knownIssues->isNotEmpty())
         <x-panel title="Problemas Conhecidos" icon="triangle-alert">
             <x-support.known-issues :issues="$knownIssues" />
@@ -12,6 +10,7 @@
     @endif
 
     <x-panel title="Tickets de Suporte" icon="ticket">
+        <x-status />
         <x-card as="form" method="GET" action="{{ route('support') }}" class="mb-3 grid grid-cols-2 sm:grid-cols-[1fr_1fr_1fr_1fr_auto] gap-2 items-end">
             <div>
                 <label for="f-cat" class="block text-[10px] text-muted mb-0.5">Categoria</label>

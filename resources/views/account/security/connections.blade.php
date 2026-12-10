@@ -3,10 +3,9 @@
 @section('title', 'Contas Conectadas')
 
 @section('content')
-    <x-status />
-    @error('connection')<x-alert type="error" class="mb-3">{{ $message }}</x-alert>@enderror
-
     <x-panel title="Contas Conectadas" icon="link">
+        <x-status />
+        @error('connection')<x-alert type="error" class="mb-3">{{ $message }}</x-alert>@enderror
         <div class="mb-3 flex items-center justify-between">
             <x-back-link :href="route('account')">Voltar para Conta</x-back-link>
             <a href="{{ route('account.connections') }}" class="acc-action" title="Atualizar" aria-label="Atualizar"><x-icon name="refresh" class="w-3.5 h-3.5" /></a>

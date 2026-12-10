@@ -3,10 +3,9 @@
 @section('title', 'Guerras — '.$guild->name)
 
 @section('content')
-    <x-status />
-    @error('war')<x-alert type="error" class="mb-3">{{ $message }}</x-alert>@enderror
-
     <x-panel :title="'Guerras — '.$guild->name" icon="swords">
+        <x-status />
+        @error('war')<x-alert type="error" class="mb-3">{{ $message }}</x-alert>@enderror
         <div class="mb-3 flex flex-wrap gap-2">
             <x-back-link :href="route('guilds.show', $guild->name)">Voltar para a Guilda</x-back-link>
             <x-button variant="secondary" size="sm" icon="trophy" :href="route('guild-wars')">Todas as Guerras</x-button>

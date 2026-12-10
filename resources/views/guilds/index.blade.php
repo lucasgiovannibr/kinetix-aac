@@ -3,9 +3,8 @@
 @section('title', 'Guildas')
 
 @section('content')
-    <x-status />
-
     <x-panel title="Guildas" icon="shield">
+        <x-status />
         <form method="GET" action="{{ route('guilds') }}" class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
             <div>
                 <label class="block text-xs text-muted mb-1">Mundo</label>

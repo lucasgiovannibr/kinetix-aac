@@ -3,9 +3,8 @@
 @section('title', 'Candidatura a Tutor')
 
 @section('content')
-    <x-status />
-
     <x-panel title="Candidatura a Tutor" icon="graduation-cap">
+        <x-status />
         <x-back-link :href="route('support')" class="mb-3">Voltar para o suporte</x-back-link>
         <p class="text-xs">Tutores ajudam os novatos no canal Help, explicam as regras e avisam a equipe sobre problemas. Não têm poder de punir: o trabalho é orientar.</p>
         <x-table variant="info" class="mt-3">

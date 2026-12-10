@@ -9,12 +9,11 @@
 @endphp
 
 @section('content')
-    <x-status />
-    <x-account.freeze-notice :freeze="$accountFreeze" />
-    <x-account.requirements-notice :requirements="$pendingRequirements" />
-
     {{-- Twitch --}}
     <x-panel title="Twitch" icon="twitch">
+        <x-status />
+        <x-account.freeze-notice :freeze="$accountFreeze" />
+        <x-account.requirements-notice :requirements="$pendingRequirements" />
         <x-card class="flex flex-col sm:flex-row sm:items-center gap-3">
             <p class="flex-1 text-xs text-muted leading-relaxed">Vincule sua conta da Twitch e, se você faz lives, inscreva seu canal no programa de parceiros.</p>
             <x-button size="sm" icon="twitch" :href="route('account.twitch')" class="shrink-0">Twitch</x-button>

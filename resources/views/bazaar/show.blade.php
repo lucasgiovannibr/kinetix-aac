@@ -22,9 +22,8 @@
 @endphp
 
 @section('content')
-    <x-status />
-
     <x-panel title="Detalhes do Leilão" icon="gavel">
+        <x-status />
         <a href="{{ route('bazaar') }}" class="mb-3 inline-flex items-center gap-1 text-[11px] rt-link"><x-icon name="arrow-left" class="w-3 h-3" />Voltar aos Leilões</a>
 
         <div class="flex flex-wrap items-start justify-between gap-3">

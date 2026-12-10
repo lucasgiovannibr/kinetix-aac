@@ -8,10 +8,9 @@
 @endphp
 
 @section('content')
-    <x-status />
-    @error('shop')<x-alert type="error" class="mb-3">{{ $message }}</x-alert>@enderror
-
     <x-panel title="Minhas Assinaturas" icon="refresh">
+        <x-status />
+        @error('shop')<x-alert type="error" class="mb-3">{{ $message }}</x-alert>@enderror
         <a href="{{ route('account.manage') }}" class="rt-link mb-3 inline-flex items-center gap-1 text-[11px]"><x-icon name="chevron-left" class="w-3 h-3" />Voltar para Conta</a>
 
         <x-card class="mb-4 flex items-center gap-3">

@@ -8,10 +8,9 @@
 @endphp
 
 @section('content')
-    <x-status />
-    @error('shop')<x-alert type="error" class="mb-3">{{ $message }}</x-alert>@enderror
-
     <x-panel title="Loja" icon="coins">
+        <x-status />
+        @error('shop')<x-alert type="error" class="mb-3">{{ $message }}</x-alert>@enderror
         <x-slot:actions>
             <x-button variant="secondary" size="sm" icon="refresh" :href="route('shop.subscriptions')">Assinaturas</x-button>
         </x-slot:actions>

@@ -3,11 +3,10 @@
 @section('title', $guild->name)
 
 @section('content')
-    <x-status />
-    @error('guild')<x-alert type="error" class="mb-3">{{ $message }}</x-alert>@enderror
-    @if ($errors->member->any())<x-alert type="error" class="mb-3">{{ $errors->member->first() }}</x-alert>@endif
-
     <x-panel :title="$guild->name" icon="shield">
+        <x-status />
+        @error('guild')<x-alert type="error" class="mb-3">{{ $message }}</x-alert>@enderror
+        @if ($errors->member->any())<x-alert type="error" class="mb-3">{{ $errors->member->first() }}</x-alert>@endif
         <div class="mb-3 flex flex-wrap gap-2">
             <x-back-link :href="route('guilds')">Voltar para Guildas</x-back-link>
             <x-button variant="secondary" size="sm" icon="swords" :href="route('guilds.wars', $guild->name)">Guerras{{ $activeWars ? " ({$activeWars})" : '' }}</x-button>

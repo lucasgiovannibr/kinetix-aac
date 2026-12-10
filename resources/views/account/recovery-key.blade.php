@@ -3,9 +3,8 @@
 @section('title', 'Recovery Key')
 
 @section('content')
-    <x-status />
-
     <x-panel title="Recovery Key" icon="key-round">
+        <x-status />
         <a href="{{ route('account.manage') }}" class="rt-link mb-3 inline-flex items-center gap-1 text-[11px]"><x-icon name="chevron-left" class="w-3 h-3" />Voltar para Conta</a>
 
         @if ($key)

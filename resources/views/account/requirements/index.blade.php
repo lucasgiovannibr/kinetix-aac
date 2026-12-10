@@ -3,9 +3,8 @@
 @section('title', 'Pendências da Conta')
 
 @section('content')
-    <x-status />
-
     <x-panel title="Pendências da Conta" icon="list-checks">
+        <x-status />
         <x-back-link :href="route('account')" class="mb-3">Voltar para Conta</x-back-link>
 
         @if ($pending->isEmpty())

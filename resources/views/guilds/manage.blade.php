@@ -7,9 +7,8 @@
 @endphp
 
 @section('content')
-    <x-status />
-
     <x-panel :title="'Gerenciar — '.$guild->name" icon="settings">
+        <x-status />
         <x-back-link :href="route('guilds.show', $guild->name)" class="mb-3">Voltar para a Guilda</x-back-link>
         @if ($errors->member->any())<x-alert type="error" class="mb-3">{{ $errors->member->first() }}</x-alert>@endif
 
