@@ -265,8 +265,6 @@ body {
 .tk-cat:hover { background: var(--hover-bg); }
 .tk-cat:has(input:checked) { border-color: var(--color-gold-bright); box-shadow: 0 0 0 1px var(--color-gold-bright), inset 0 0 0 999px #fff3; }
 .tk-cat:has(input:focus-visible) { outline: 2px solid var(--text-link); outline-offset: 1px; }
-.tk-thumb { display: block; width: 72px; height: 72px; overflow: hidden; border: 1px solid var(--box-inner-border); border-radius: .25rem; background: #0001; }
-.tk-thumb img { width: 100%; height: 100%; object-fit: cover; }
 
 /* Char Bazaar */
 .bz-card { margin: .5rem 0; padding: .6rem .75rem; background: var(--box-inner-bg); border: 1px solid var(--box-inner-border); border-radius: .25rem; box-shadow: var(--box-inner-shadow); }
@@ -329,13 +327,6 @@ body {
 .cl-release-more:hover { background: var(--hover-bg); }
 
 /* Loja */
-.sh-steps { display: flex; gap: .5rem; counter-reset: s; }
-.sh-steps li { flex: 1; display: flex; align-items: center; gap: .4rem; padding: .35rem .5rem; font-size: 11px; color: var(--text-muted); background: var(--box-inner-bg); border: 1px solid var(--box-inner-border); border-radius: .25rem; }
-.sh-steps li.is-current { color: var(--foreground); font-weight: 700; border-color: var(--color-gold-bright); }
-.sh-steps li.is-done { color: var(--color-success); }
-.sh-step-n { display: grid; place-items: center; width: 18px; height: 18px; flex-shrink: 0; border-radius: 50%; font-size: 10px; font-weight: 700; color: #fff; background: #9a8f7a; }
-.sh-steps li.is-current .sh-step-n { background: var(--color-gold-bright); }
-.sh-steps li.is-done .sh-step-n { background: var(--color-success); }
 .sh-card { position: relative; display: block; padding: .75rem .5rem; text-align: center; background: var(--box-inner-bg); border: 1px solid var(--box-inner-border); border-radius: .25rem; box-shadow: var(--box-inner-shadow); transition: transform .15s, border-color .15s; cursor: pointer; }
 .sh-card-static { cursor: default; }
 a.sh-card:hover { transform: translateY(-2px); border-color: var(--color-gold-bright); }

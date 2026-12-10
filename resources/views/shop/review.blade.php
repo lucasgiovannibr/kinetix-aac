@@ -8,7 +8,7 @@
     <x-panel title="Revisar Compra" icon="coins">
         <x-slot:actions><x-button size="sm" :href="$item['type'] === 'subscription' ? route('shop.subscriptions') : route('shop')">Voltar</x-button></x-slot:actions>
         <x-shop.not-configured :configured="$configured" />
-        <x-shop.steps :step="2" />
+        <x-steps :steps="['Escolher', 'Revisar', 'Pagamento']" :current="2" label="Etapas da compra" class="mb-4" />
 
         <x-table variant="info" class="mb-3">
             <tbody>

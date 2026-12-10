@@ -2,11 +2,6 @@
 
 @section('title', 'Pedido #'.$order->id)
 
-@php
-    $tz = config('app.timezone');
-    $fmt = fn ($date) => $date?->setTimezone($tz)->format('d/m/Y H:i') ?? '—';
-@endphp
-
 @section('header')
     <x-admin.page-header :title="'Pedido #'.$order->id" :crumbs="['Financeiro' => null, 'Pagamentos' => route('admin.payments')]">
         <x-slot:badges><x-shop.order-status :order="$order" /></x-slot:badges>
@@ -23,35 +18,30 @@
         <x-slot:meta>
             <x-admin.meta icon="package">{{ $order->product_name }}</x-admin.meta>
             <x-admin.meta icon="wallet"><strong>{{ App\Support\Shop::money((int) $order->amount, $order->currency) }}</strong></x-admin.meta>
-            <x-admin.meta icon="calendar">Criado em {{ $fmt($order->created_at) }}</x-admin.meta>
+            <x-admin.meta icon="calendar">Criado em <x-date :value="$order->created_at" empty="—" /></x-admin.meta>
         </x-slot:meta>
     </x-admin.page-header>
 @endsection
 
 @section('content')
     @php
+        $failed = in_array($order->status, ['failed', 'expired'], true);
+        $when = fn ($at, bool $done) => $done || $at ? App\Support\DisplayDate::format(App\Support\DisplayDate::parse($at)) : ($order->status === 'pending' ? 'Aguardando' : 'Pendente');
         $steps = [
-            ['Pedido criado', $order->created_at, 'shopping-cart', true],
-            [match ($order->status) { 'failed' => 'Pagamento falhou', 'expired' => 'Checkout expirou sem pagamento', default => 'Pagamento confirmado' },
-                $order->paid_at, match ($order->status) { 'failed' => 'x', 'expired' => 'clock', default => 'credit-card' }, $order->status === 'paid'],
+            ['label' => 'Pedido criado', 'icon' => 'shopping-cart', 'state' => 'done', 'hint' => $when($order->created_at, true)],
+            ['label' => match ($order->status) { 'failed' => 'Pagamento falhou', 'expired' => 'Checkout expirou sem pagamento', default => 'Pagamento confirmado' },
+                'icon' => match ($order->status) { 'failed' => 'x', 'expired' => 'clock', default => 'credit-card' },
+                'state' => $failed ? 'failed' : ($order->status === 'paid' ? 'done' : 'pending'), 'hint' => $when($order->paid_at, $order->status === 'paid')],
         ];
         if ($order->coins) {
-            $steps[] = [App\Support\DisplayNumber::format($order->coins).' coins creditadas', $order->coins_credited_at, 'coins', (bool) $order->coins_credited_at];
+            $steps[] = ['label' => App\Support\DisplayNumber::format($order->coins).' coins creditadas', 'icon' => 'coins', 'state' => $order->coins_credited_at ? 'done' : 'pending', 'hint' => $when($order->coins_credited_at, (bool) $order->coins_credited_at)];
         }
         if ($order->vip_days) {
-            $steps[] = [$order->vip_days.' dias de VIP creditados', $order->vip_credited_at, 'crown', (bool) $order->vip_credited_at];
+            $steps[] = ['label' => $order->vip_days.' dias de VIP creditados', 'icon' => 'crown', 'state' => $order->vip_credited_at ? 'done' : 'pending', 'hint' => $when($order->vip_credited_at, (bool) $order->vip_credited_at)];
         }
     @endphp
     <x-admin.card title="Andamento" icon="route">
-        <ol class="rt-admin-steps">
-            @foreach ($steps as [$label, $at, $icon, $done])
-                <li @class(['is-done' => $done, 'is-bad' => in_array($order->status, ['failed', 'expired']) && $loop->index === 1])>
-                    <span class="rt-admin-steps-dot"><x-icon :name="$icon" class="h-3.5 w-3.5" /></span>
-                    <span class="text-xs font-semibold">{{ $label }}</span>
-                    <span class="text-[11px] text-muted">{{ $done || $at ? $fmt($at) : ($order->status === 'pending' ? 'Aguardando' : 'Pendente') }}</span>
-                </li>
-            @endforeach
-        </ol>
+        <x-steps :steps="$steps" label="Andamento do pedido" />
     </x-admin.card>
 
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
@@ -70,8 +60,8 @@
                     </tr>
                     <tr><th>Produto</th><td>{{ $order->product_name }} <span class="text-muted">({{ App\Models\ShopOrder::TYPES[$order->product_type] ?? $order->product_type }})</span></td></tr>
                     <tr><th>Valor</th><td>{{ App\Support\Shop::money((int) $order->amount, $order->currency) }}</td></tr>
-                    <tr><th>Criado em</th><td>{{ $fmt($order->created_at) }}</td></tr>
-                    <tr><th>Pago em</th><td>{{ $fmt($order->paid_at) }}</td></tr>
+                    <tr><th>Criado em</th><td><x-date :value="$order->created_at" empty="—" /></td></tr>
+                    <tr><th>Pago em</th><td><x-date :value="$order->paid_at" empty="—" /></td></tr>
                     @if ($subscription)
                         <tr><th>Assinatura</th><td>{{ App\Support\Shop::subscription($subscription->product_id)['name'] ?? $subscription->product_id }} ({{ $subscription->isActive() ? 'ativa' : 'encerrada' }})</td></tr>
                     @endif
@@ -86,7 +76,7 @@
                         <tr>
                             <th><x-coin :size="14" /><x-number :value="$order->coins" /> coins</th>
                             <td>
-                                @if ($order->coins_credited_at)<x-badge variant="success" soft>Creditadas em {{ $fmt($order->coins_credited_at) }}</x-badge>
+                                @if ($order->coins_credited_at)<x-badge variant="success" soft>Creditadas em <x-date :value="$order->coins_credited_at" /></x-badge>
                                 @elseif ($order->status === 'paid')<x-badge variant="danger" soft>Falta creditar</x-badge>
                                 @else<span class="text-muted">Só depois do pagamento</span>@endif
                             </td>
@@ -96,7 +86,7 @@
                         <tr>
                             <th>{{ $order->vip_days }} dias de VIP</th>
                             <td>
-                                @if ($order->vip_credited_at)<x-badge variant="success" soft>Creditado em {{ $fmt($order->vip_credited_at) }}</x-badge>
+                                @if ($order->vip_credited_at)<x-badge variant="success" soft>Creditado em <x-date :value="$order->vip_credited_at" /></x-badge>
                                 @elseif ($order->status === 'paid')<x-badge variant="danger" soft>Falta creditar</x-badge> <span class="text-[11px] text-muted">Entra quando a conta sair do jogo.</span>
                                 @else<span class="text-muted">Só depois do pagamento</span>@endif
                             </td>

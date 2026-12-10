@@ -31,7 +31,7 @@
                 <x-button variant="secondary" size="sm" :href="route('home')" icon="external-link" aria-label="Ver o site"><span class="hidden sm:inline">Ver site</span></x-button>
                 @isset($staffMember)
                     <div class="rt-admin-user" title="{{ $staffMember->role->label() }} · Mundos: {{ $staffMember->worldsLabel() }}">
-                        <span class="rt-admin-user-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($staffMember->account?->name ?? '?', 0, 1)) }}</span>
+                        <x-avatar :name="$staffMember->account?->name" tone="secondary" />
                         <span class="hidden min-w-0 sm:block">
                             <span class="rt-admin-user-name">{{ $staffMember->account?->name }}</span>
                             <span class="rt-admin-user-role">{{ $staffMember->role->label() }}</span>

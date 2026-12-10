@@ -5,7 +5,7 @@
 @section('content')
     <x-panel :title="'Pedido #'.$order->id" icon="coins">
         <x-slot:actions><x-button size="sm" :href="route('shop')">Voltar para a Loja</x-button></x-slot:actions>
-        <x-shop.steps :step="3" />
+        <x-steps :steps="['Escolher', 'Revisar', 'Pagamento']" :current="3" label="Etapas da compra" class="mb-4" />
 
         <x-card class="text-center">
             @if ($order->status === 'paid' && $order->product_type === 'recovery_key')

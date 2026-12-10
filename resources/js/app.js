@@ -189,6 +189,57 @@ document.addEventListener('click', (e) => {
     if (e.target.closest('a[aria-disabled="true"]')) e.preventDefault();
 });
 
+// Senha: botão de mostrar/ocultar (<x-field type="password">) e medidor de força (strength).
+document.addEventListener('click', (e) => {
+    const button = e.target.closest('[data-password-toggle]');
+    if (!button) return;
+    const input = document.getElementById(button.getAttribute('aria-controls'));
+    if (!input) return;
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    const text = show ? 'Ocultar senha' : 'Mostrar senha';
+    button.setAttribute('aria-pressed', String(show));
+    button.setAttribute('aria-label', text);
+    button.dataset.tooltip = text;
+    const [eye, eyeOff] = button.querySelectorAll('svg');
+    eye?.classList.toggle('hidden', show);
+    eyeOff?.classList.toggle('hidden', !show);
+});
+
+const PASSWORD_LEVELS = [
+    ['Muito curta', 'danger'],
+    ['Fraca', 'danger'],
+    ['Razoável', 'warning'],
+    ['Boa', 'success'],
+    ['Forte', 'success'],
+];
+function passwordScore(value) {
+    if (value.length < 8) return 0;
+    const kinds = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter((r) => r.test(value)).length;
+    let score = 1 + (kinds >= 2) + (kinds >= 3 || value.length >= 12) + (value.length >= 12 && kinds >= 3);
+    if (/^(.)\1+$/.test(value) || /^(?:1234|abcd|senha|password|qwer)/i.test(value)) score = 1;
+    return Math.min(score, 4);
+}
+$$('[data-password-meter]').forEach((meter) => {
+    const input = document.getElementById(meter.dataset.passwordMeter);
+    const bar = meter.querySelector('.rt-progress');
+    const fill = bar?.firstElementChild;
+    const text = meter.querySelector('[data-password-meter-text]');
+    if (!input || !bar || !fill) return;
+    input.addEventListener('input', () => {
+        meter.hidden = input.value === '';
+        const score = passwordScore(input.value);
+        const [label, variant] = PASSWORD_LEVELS[score];
+        const percent = Math.max(score, 0.5) * 25;
+        fill.style.width = `${percent}%`;
+        bar.setAttribute('aria-valuenow', String(percent));
+        bar.classList.remove('rt-progress-danger', 'rt-progress-warning', 'rt-progress-success');
+        bar.classList.add(`rt-progress-${variant}`);
+        text.textContent = label;
+        text.className = `rt-hint text-${variant}`;
+    });
+});
+
 // Lista carregando: <form method="GET" data-loading-target="#lista"> deixa a lista com brilho de "carregando"
 // (e aria-busy) enquanto a próxima página chega. Vale para envio normal e para data-autosubmit.
 function markListLoading(form) {
@@ -238,21 +289,41 @@ document.querySelectorAll('[data-ticket-form]').forEach((form) => {
     });
 });
 
-// Anexos de ticket (<x-ticket.attach>): até N imagens de 2MB, com contador e miniaturas.
-document.querySelectorAll('[data-attach-box]').forEach((box) => {
-    const max = Number(box.dataset.attachMax);
-    const file = box.querySelector('[data-attach]');
-    const count = box.querySelector('[data-attach-count]');
-    const preview = box.querySelector('[data-attach-preview]');
-    file.addEventListener('change', () => {
+// Escolha de arquivo (<x-file-input>): recusa tipo errado, arquivo grande e excesso, mostra nome/contagem e miniaturas.
+function formatKb(kb) {
+    return kb >= 1024 ? `${(kb / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB` : `${kb} KB`;
+}
+function fileMatchesAccept(file, accept) {
+    if (!accept) return true;
+    return accept.split(',').map((a) => a.trim().toLowerCase()).some((a) => (a.startsWith('.')
+        ? file.name.toLowerCase().endsWith(a)
+        : a.endsWith('/*') ? file.type.startsWith(a.slice(0, -1)) : file.type === a));
+}
+document.querySelectorAll('[data-file-input]').forEach((box) => {
+    const input = box.querySelector('[data-file]');
+    const status = box.querySelector('[data-file-status]');
+    const preview = box.querySelector('[data-file-preview]');
+    const max = Number(box.dataset.fileMax || 1);
+    const maxKb = Number(box.dataset.fileMaxKb || 0);
+    input.addEventListener('change', () => {
+        const chosen = [...input.files];
+        const ok = chosen.filter((f) => fileMatchesAccept(f, input.accept) && (!maxKb || f.size <= maxKb * 1024)).slice(0, max);
+        if (ok.length < chosen.length) {
+            const what = max > 1 ? `até ${max} arquivos` : 'um arquivo';
+            const type = input.accept ? ' do tipo aceito' : '';
+            const size = maxKb ? ` de até ${formatKb(maxKb)}${max > 1 ? ' cada' : ''}` : '';
+            alertDialog({ title: 'Arquivo não aceito', message: `Escolha ${what}${type}${size}.` });
+        }
         const dt = new DataTransfer();
-        [...file.files].filter((f) => f.type.startsWith('image/') && f.size <= 2 * 1024 * 1024).slice(0, max).forEach((f) => dt.items.add(f));
-        if (dt.files.length < file.files.length) alertDialog({ title: 'Anexos', message: `Só são aceitas até ${max} imagens de no máximo 2MB cada.` });
-        file.files = dt.files;
-        count.textContent = `${file.files.length}/${max} arquivos`;
-        preview.replaceChildren(...[...file.files].map((f) => {
+        ok.forEach((f) => dt.items.add(f));
+        input.files = dt.files;
+        status.textContent = box.dataset.fileMax
+            ? `${ok.length}/${max} arquivos`
+            : (ok[0] ? `${ok[0].name} (${formatKb(Math.max(1, Math.round(ok[0].size / 1024)))})` : 'Nenhum arquivo escolhido');
+        status.title = ok.map((f) => f.name).join(', ');
+        preview?.replaceChildren(...ok.filter((f) => f.type.startsWith('image/')).map((f) => {
             const thumb = document.createElement('span');
-            thumb.className = 'tk-thumb';
+            thumb.className = 'rt-file-thumb';
             const img = document.createElement('img');
             img.src = URL.createObjectURL(f);
             img.alt = f.name;

@@ -11,7 +11,7 @@
                 <x-field name="email" label="E-mail" type="email" icon="mail" placeholder="seu@email.com" autocomplete="email" required />
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <x-field name="password" label="Senha" type="password" icon="lock" placeholder="Mínimo de 8 caracteres" autocomplete="new-password" required />
+                <x-field name="password" label="Senha" type="password" icon="lock" placeholder="Mínimo de 8 caracteres" autocomplete="new-password" strength required />
                 <x-field name="password_confirmation" label="Confirmar Senha" type="password" icon="lock" placeholder="Repita sua senha" autocomplete="new-password" required />
             </div>
 

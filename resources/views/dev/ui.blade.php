@@ -171,6 +171,35 @@
         <div id="dev-loading-demo" class="rt-loading mt-3 rounded border border-line p-2 text-xs" aria-busy="true">Lista atual esmaecida enquanto o filtro carrega (<code>data-loading-target</code>).</div>
     </x-panel>
 
+    <x-panel title="Etapas, senha, arquivo, linha do tempo e avatar" icon="list-ordered">
+        <x-steps :steps="['Escolher', 'Revisar', 'Pagamento']" :current="2" label="Etapas da compra" />
+        <x-steps class="mt-4" label="Andamento do pedido" :steps="[
+            ['label' => 'Pedido criado', 'icon' => 'shopping-cart', 'state' => 'done', 'hint' => '10/12/2026 14:00'],
+            ['label' => 'Pagamento falhou', 'icon' => 'x', 'state' => 'failed', 'hint' => 'Pendente'],
+            ['label' => '250 coins creditadas', 'icon' => 'coins', 'hint' => 'Pendente'],
+        ]" />
+        <div class="mt-4 grid gap-3 sm:grid-cols-2">
+            <x-field name="dev_password" label="Nova senha" type="password" icon="lock" autocomplete="new-password" strength />
+            <x-field name="dev_password_current" label="Senha atual" type="password" icon="lock" autocomplete="off" />
+            <x-file-input name="dev_logo" label="Logo" accept="image/png,image/jpeg" :max-kb="100" preview hint="PNG ou JPG até 100 KB." />
+            <x-file-input name="dev_files[]" label="Anexos" accept="image/*" :max="3" :max-kb="2048" button="Anexar imagem" icon="image-plus" preview mark="optional" />
+        </div>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <x-timeline label="Exemplo de histórico">
+                <x-timeline.item title="Banida por 7 dias" icon="gavel" variant="danger" :date="now()->subDay()" by="Admin">Uso de programa não autorizado.</x-timeline.item>
+                <x-timeline.item title="Advertência" icon="triangle-alert" variant="warning" :date="now()->subDays(9)" by="Tutor" />
+                <x-timeline.item title="Conta criada" icon="user-plus" variant="success" :date="now()->subYear()" />
+            </x-timeline>
+            <div class="flex flex-wrap items-center gap-2">
+                <x-avatar name="Bubble" size="sm" />
+                <x-avatar name="Eternal Oblivion" />
+                <x-avatar name="Kharos" size="lg" />
+                <x-avatar name="Admin" tone="gold" size="lg" />
+                <x-avatar name="Logo" src="/images/brand/icon.png" size="lg" />
+            </div>
+        </div>
+    </x-panel>
+
     <x-panel title="Cards (x-card, x-stat)" icon="book-open">
         <div class="grid gap-2 sm:grid-cols-3">
             <x-card title="Título do card">Conteúdo de um card comum.</x-card>

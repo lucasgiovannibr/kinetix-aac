@@ -79,6 +79,9 @@
     @endphp
     <x-panel title="Autenticação de Dois Fatores" icon="shield" id="2fa">
         <x-alert error="twofa" class="mb-3 text-center" />
+        @if (! $twofa && ($step === 'app_key' || ($step === 'app_qr' && $secret)))
+            <x-steps :steps="['Recovery Key', 'Escanear o QR code', '2FA ativo']" :current="$step === 'app_key' ? 1 : 2" label="Etapas para ativar o 2FA" class="mx-auto mb-4 max-w-md" />
+        @endif
 
         @if ($twofa)
             <div class="mb-3 flex items-center gap-3">

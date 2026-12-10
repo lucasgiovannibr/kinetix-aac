@@ -18,6 +18,11 @@ Site do servidor (Laravel 13 + Blade + Tailwind v4 + JS puro, sem React). Leia `
 - Coluna que ordena: `<x-table.sort column :sort :direction>` (`first="desc"` para números); o controller lê e valida `?sort=` e `?dir=`.
 - Filtros em uso como etiquetas removíveis: `<x-filter-chips :filters>` (lista `['label' => ..., 'params' => [...]]` montada no controller ou em `app/Support`).
 - Carregando: `<x-skeleton>` (`lines`, `variant text|box|avatar`); lista que escurece enquanto o filtro carrega: `data-loading-target="#lista"` no `<form>` GET.
+- Etapas de um processo (compra, ativar 2FA, andamento de pedido): `<x-steps :steps :current label>` (cada etapa texto ou `['label', 'hint', 'icon', 'state' => done|current|failed|pending]`).
+- Senha: `<x-field type="password">` já tem o botão de mostrar/ocultar; em senha nova, `strength` mostra o medidor de força.
+- Envio de arquivo: `<x-file-input name accept :max-kb>` (`max` para vários, nome com `[]`; `preview` para miniaturas). Nunca `<input type="file">` solto nem `<x-field type="file">`.
+- Histórico de eventos (punições, alterações): `<x-timeline>` + `<x-timeline.item title icon variant :date by>` (detalhe no slot).
+- Inicial/foto de alguém em círculo: `<x-avatar :name>` (`src`, `size sm|md|lg`, `tone`).
 - Painel de página: `<x-panel title icon>`.
 - Barra de progresso: `<x-progress :value :max>` (`variant primary|success|danger|warning|gold`, `size sm|md`, `label`). Proibido `<span style="width: ...%">` montado à mão.
 - Abas/filtros em botões no site público: `<x-tabs label :current :items>` (cada item `label`, `href`, `icon`, `hint`, `count`; `tight` para A-Z); no painel, `<x-admin.tabs>`.

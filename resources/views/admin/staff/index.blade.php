@@ -45,13 +45,18 @@
                         @php($act = $activity[$member->account_id])
                         <tr @class(['rt-admin-row-alert' => $requireTwoFactor && ! $act['twoFactor']])>
                             <td>
-                                @can('players.view')
-                                    <a href="{{ route('admin.players.show', $member->account_id) }}" class="rt-link font-semibold">{{ $accounts[$member->account_id] ?? '#'.$member->account_id }}</a>
-                                @else
-                                    <span class="font-semibold">{{ $accounts[$member->account_id] ?? '#'.$member->account_id }}</span>
-                                @endcan
-                                @if ($member->account_id === $selfId)<x-badge variant="info" soft class="ml-1">Você</x-badge>@endif
-                                @if ($member->added_by)<span class="block text-[10px] text-muted">Adicionado por {{ $accounts[$member->added_by] ?? '#'.$member->added_by }}</span>@endif
+                                <div class="flex items-center gap-2">
+                                    <x-avatar :name="$accounts[$member->account_id] ?? null" size="sm" />
+                                    <div>
+                                        @can('players.view')
+                                            <a href="{{ route('admin.players.show', $member->account_id) }}" class="rt-link font-semibold">{{ $accounts[$member->account_id] ?? '#'.$member->account_id }}</a>
+                                        @else
+                                            <span class="font-semibold">{{ $accounts[$member->account_id] ?? '#'.$member->account_id }}</span>
+                                        @endcan
+                                        @if ($member->account_id === $selfId)<x-badge variant="info" soft class="ml-1">Você</x-badge>@endif
+                                        @if ($member->added_by)<span class="block text-[10px] text-muted">Adicionado por {{ $accounts[$member->added_by] ?? '#'.$member->added_by }}</span>@endif
+                                    </div>
+                                </div>
                             </td>
                             <td><x-badge :variant="$member->role->value === 'admin' ? 'gold' : 'neutral'" soft>{{ $member->role->label() }}</x-badge></td>
                             @if ($multiWorld)<td>{{ $member->worldsLabel() }}</td>@endif

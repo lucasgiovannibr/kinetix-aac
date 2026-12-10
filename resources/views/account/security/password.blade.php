@@ -13,7 +13,7 @@
             @csrf
             <x-field name="current_password" label="Senha atual" type="password" icon="lock" autocomplete="current-password" required autofocus />
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <x-field name="password" label="Nova senha" type="password" icon="lock" placeholder="Mínimo de 8 caracteres" autocomplete="new-password" required />
+                <x-field name="password" label="Nova senha" type="password" icon="lock" placeholder="Mínimo de 8 caracteres" autocomplete="new-password" strength required />
                 <x-field name="password_confirmation" label="Confirmar nova senha" type="password" icon="lock" placeholder="Repita a nova senha" autocomplete="new-password" required />
             </div>
             <div class="flex justify-center"><x-button size="lg" icon="key-round">Alterar Senha</x-button></div>

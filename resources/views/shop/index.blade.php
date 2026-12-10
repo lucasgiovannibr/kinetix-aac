@@ -14,7 +14,7 @@
             <x-button variant="secondary" size="sm" icon="refresh" :href="route('shop.subscriptions')">Assinaturas</x-button>
         </x-slot:actions>
         <x-shop.not-configured :configured="$configured" />
-        <x-shop.steps :step="1" />
+        <x-steps :steps="['Escolher', 'Revisar', 'Pagamento']" :current="1" label="Etapas da compra" class="mb-4" />
 
         <div class="mb-3 grid grid-cols-2 gap-2">
             <x-stat label="Seu saldo" class="text-center"><span class="inline-flex items-center gap-1"><x-coin /><x-number :value="$balance['coins']" /> {{ $coinsName }}</span></x-stat>

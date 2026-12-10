@@ -20,7 +20,7 @@
             @csrf
             <x-field name="account" label="Nome da Conta" icon="user" autocomplete="username" required />
             <x-field name="recovery_key" label="Recovery Key" icon="key-round" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" autocomplete="off" required />
-            <x-field name="password" label="Nova Senha" type="password" icon="lock" autocomplete="new-password" required />
+            <x-field name="password" label="Nova Senha" type="password" icon="lock" autocomplete="new-password" strength required />
             <x-field name="password_confirmation" label="Repita a Nova Senha" type="password" icon="lock" autocomplete="new-password" required />
             <div class="md:col-span-2 flex justify-center">
                 <x-button size="lg" icon="key-round">Trocar Senha</x-button>

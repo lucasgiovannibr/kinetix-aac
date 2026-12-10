@@ -133,18 +133,11 @@
                     @if ($timeline->isEmpty())
                         <x-admin.empty icon="scale">Nenhuma advertência ou punição. Conta limpa.</x-admin.empty>
                     @else
-                        <ul class="divide-y divide-line">
+                        <x-timeline label="Histórico disciplinar" class="p-3">
                             @foreach ($timeline as $item)
-                                <li class="flex gap-2 p-3 text-[12px]">
-                                    <x-badge :variant="$item->variant" soft :icon="$item->icon" class="h-fit" />
-                                    <div class="min-w-0">
-                                        <p class="font-semibold">{{ $item->title }}</p>
-                                        @if ($item->detail)<p class="whitespace-pre-line">{{ str($item->detail)->limit(300) }}</p>@endif
-                                        <p class="text-[10px] text-muted"><x-date :value="$item->date" empty="—" />@if ($item->by) · {{ $item->by }}@endif</p>
-                                    </div>
-                                </li>
+                                <x-timeline.item :title="$item->title" :icon="$item->icon" :variant="$item->variant" :date="$item->date" :by="$item->by">{{ $item->detail ? str($item->detail)->limit(300) : '' }}</x-timeline.item>
                             @endforeach
-                        </ul>
+                        </x-timeline>
                     @endif
                 </x-admin.card>
             </div>

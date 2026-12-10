@@ -56,7 +56,7 @@
                 <div class="min-w-0 flex-1 space-y-2">
                     <form method="POST" action="{{ route('guilds.logo.store', $guild->name) }}" enctype="multipart/form-data" class="flex flex-col gap-2 sm:flex-row sm:items-start">
                         @csrf
-                        <div class="min-w-0 flex-1"><x-field type="file" name="logo" accept="image/png,image/jpeg,image/gif" required aria-label="Arquivo do logo" :hint="'PNG, JPG ou GIF até '.$logoMaxKb.' KB. Vira 64×64 px (GIF animado fica parado).'" /></div>
+                        <x-file-input name="logo" class="min-w-0 flex-1" accept="image/png,image/jpeg,image/gif" :max-kb="$logoMaxKb" button="Escolher imagem" icon="image" required aria-label="Arquivo do logo" :hint="'PNG, JPG ou GIF até '.$logoMaxKb.' KB. Vira 64×64 px (GIF animado fica parado).'" />
                         <x-button size="sm" icon="upload">Enviar Logo</x-button>
                     </form>
                     @if ($logo)
