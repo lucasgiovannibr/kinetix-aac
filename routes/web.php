@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\EconomyController as AdminEconomyController;
 use App\Http\Controllers\Admin\ForbiddenNameController as AdminForbiddenNameController;
 use App\Http\Controllers\Admin\FraudAlertController as AdminFraudAlertController;
 use App\Http\Controllers\Admin\GameCodeController as AdminGameCodeController;
+use App\Http\Controllers\Admin\HouseController as AdminHouseController;
 use App\Http\Controllers\Admin\ItemSearchController as AdminItemSearchController;
 use App\Http\Controllers\Admin\KnownIssueController as AdminKnownIssueController;
 use App\Http\Controllers\Admin\NewsController as AdminNewsController;
@@ -291,6 +292,13 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
     Route::get('/players', [AdminPlayerController::class, 'index'])->name('players');
     Route::get('/players/{account}', [AdminPlayerController::class, 'show'])->whereNumber('account')->name('players.show');
     Route::get('/items', [AdminItemSearchController::class, 'index'])->name('items');
+    Route::controller(AdminHouseController::class)->group(function () {
+        Route::get('/houses', 'index')->name('houses');
+        Route::get('/houses/{house}', 'show')->whereNumber('house')->name('houses.show');
+        Route::post('/houses/{house}/evict', 'evict')->whereNumber('house')->name('houses.evict');
+        Route::post('/houses/{house}/transfer', 'transfer')->whereNumber('house')->name('houses.transfer');
+        Route::post('/houses/{house}/cancel', 'cancel')->whereNumber('house')->name('houses.cancel');
+    });
     Route::get('/search', AdminSearchController::class)->name('search');
     Route::post('/players/{account}/freeze', [AdminAccountFreezeController::class, 'store'])->whereNumber('account')->name('players.freeze');
     Route::get('/freezes', [AdminAccountFreezeController::class, 'index'])->name('freezes');

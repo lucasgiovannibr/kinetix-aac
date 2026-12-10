@@ -77,6 +77,9 @@ class StaffAuditLog extends Model
         'notice.delete' => 'Aviso do site excluído',
         'names.add' => 'Nome proibido adicionado',
         'names.remove' => 'Nome proibido retirado',
+        'house.evict' => 'Despejo de casa marcado',
+        'house.transfer' => 'Transferência de casa marcada',
+        'house.cancel' => 'Mudança de casa desmarcada',
         'coins.adjust' => 'Coins ajustadas',
         'coins.export' => 'Extrato de coins exportado (CSV)',
         'coins.request' => 'Ajuste de coins pedido (aguarda aprovação)',
@@ -138,11 +141,11 @@ class StaffAuditLog extends Model
     public const GROUPS = [
         'staff' => 'Equipe', 'account' => 'Contas', 'players' => 'Jogadores', 'coins' => 'Coins', 'order' => 'Pagamentos', 'audit' => 'Auditoria',
         'code' => 'Códigos', 'ticket' => 'Tickets', 'news' => 'Notícias', 'changelog' => 'Changelog', 'poll' => 'Enquetes',
-        'partner' => 'Parceiros', 'requirement' => 'Pendências', 'fraud' => 'Antifraude', 'report' => 'Denúncias', 'note' => 'Notas internas', 'notice' => 'Avisos do site', 'names' => 'Nomes proibidos',
+        'partner' => 'Parceiros', 'requirement' => 'Pendências', 'fraud' => 'Antifraude', 'report' => 'Denúncias', 'note' => 'Notas internas', 'notice' => 'Avisos do site', 'names' => 'Nomes proibidos', 'house' => 'Casas',
     ];
 
     /** Ações que mexem em dinheiro, acesso ou punição: aparecem destacadas no log. */
-    public const SENSITIVE = ['staff.grant', 'staff.revoke', 'staff.update', 'coins.adjust', 'coins.approve', 'order.credit', 'players.ban', 'players.unban', 'players.ipban', 'players.ipunban', 'players.namelock', 'players.unnamelock', 'account.freeze', 'account.unfreeze', 'account.2fa_disable', 'account.email_change', 'account.password_reset'];
+    public const SENSITIVE = ['staff.grant', 'staff.revoke', 'staff.update', 'coins.adjust', 'coins.approve', 'order.credit', 'players.ban', 'players.unban', 'players.ipban', 'players.ipunban', 'players.namelock', 'players.unnamelock', 'account.freeze', 'account.unfreeze', 'account.2fa_disable', 'account.email_change', 'account.password_reset', 'house.evict', 'house.transfer'];
 
     /** Páginas do painel de cada tipo de alvo: [rota, parâmetro, permissão]. */
     private const TARGET_PAGES = [
@@ -153,6 +156,7 @@ class StaffAuditLog extends Model
         'poll' => ['admin.polls.show', 'poll', 'polls.manage'],
         'news' => ['admin.news.edit', 'news', 'news.manage'],
         'changelog' => ['admin.changelog.edit', 'changelog', 'news.manage'],
+        'house' => ['admin.houses.show', 'house', 'players.view'],
     ];
 
     public function isSensitive(): bool
@@ -216,6 +220,7 @@ class StaffAuditLog extends Model
         'status' => 'Situação', 'type' => 'Tipo', 'published_at' => 'Publicada em', 'amount' => 'Quantidade',
         'coin_type' => 'Tipo de coin', 'balance' => 'Saldo', 'count' => 'Códigos criados', 'max_uses' => 'Usos por código',
         'codes' => 'Códigos', 'coins' => 'Coins creditadas', 'vip' => 'VIP creditado', 'filters' => 'Filtros',
+        'owner' => 'Dono', 'previous_owner' => 'Dono anterior', 'new_owner' => 'Novo dono', 'cancelled' => 'Desmarcado',
     ];
 
     private static function formatValue(string $key, mixed $value): string
