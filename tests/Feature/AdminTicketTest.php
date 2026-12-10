@@ -93,6 +93,31 @@ class AdminTicketTest extends TestCase
         $this->assertSame('closed', $ticket->fresh()->status);
     }
 
+    public function test_closed_ticket_must_be_reopened_before_replying(): void
+    {
+        $ticket = Ticket::factory()->create(['status' => 'closed']);
+        $this->actingAs($this->staff());
+
+        $this->get("/admin/tickets/{$ticket->id}")->assertOk()
+            ->assertSee('Para responder, reabra o ticket')->assertDontSee('Enviar resposta');
+        $this->post("/admin/tickets/{$ticket->id}/reply", ['body' => 'Oi de novo.', 'then' => 'answered'])
+            ->assertSessionHas('status', 'Este ticket está fechado. Reabra o ticket para responder.');
+
+        $this->assertSame('closed', $ticket->fresh()->status);
+        $this->assertDatabaseMissing('ticket_messages', ['ticket_id' => $ticket->id, 'body' => 'Oi de novo.']);
+    }
+
+    public function test_late_filter_lists_tickets_waiting_more_than_a_day(): void
+    {
+        Ticket::factory()->create(['subject' => 'Espera de dois dias', 'last_reply_at' => now()->subDays(2)]);
+        Ticket::factory()->create(['subject' => 'Espera de uma hora', 'last_reply_at' => now()->subHour()]);
+        Ticket::factory()->create(['subject' => 'Respondido antigo', 'status' => 'answered', 'last_reply_at' => now()->subDays(3)]);
+        $this->actingAs($this->staff());
+
+        $this->get('/admin/tickets?late=1')->assertOk()
+            ->assertSee('Espera de dois dias')->assertDontSee('Espera de uma hora')->assertDontSee('Respondido antigo');
+    }
+
     public function test_close_and_reopen_are_audited_once(): void
     {
         $ticket = Ticket::factory()->create();

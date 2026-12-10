@@ -17,20 +17,30 @@
         <div data-drawer class="rt-admin-drawer hidden lg:block">
             <div data-drawer-close class="rt-admin-drawer-backdrop lg:hidden"></div>
             <div class="rt-admin-drawer-panel">
-                <x-admin.sidebar :groups="$adminMenu" :member="$staffMember" />
+                <x-admin.sidebar :groups="$adminMenu" />
             </div>
         </div>
 
         <div class="rt-admin-main">
             <header class="rt-admin-topbar">
                 <x-button variant="secondary" size="sm" type="button" icon="menu" data-drawer-open aria-label="Abrir menu" class="lg:hidden" />
-                <span class="min-w-0 flex-1 truncate text-[11px] text-on-dark/70 lg:invisible">
-                    @isset($staffMember) {{ $staffMember->account?->name }} · {{ $staffMember->role->label() }} @endisset
-                </span>
+                <a href="{{ route('admin.dashboard') }}" class="rt-admin-topbar-brand lg:hidden">
+                    <img src="/images/brand/icon.png" alt="" width="24" height="24" class="h-6 w-6">Painel
+                </a>
+                <span class="flex-1"></span>
                 <x-button variant="secondary" size="sm" :href="route('home')" icon="external-link" aria-label="Ver o site"><span class="hidden sm:inline">Ver site</span></x-button>
+                @isset($staffMember)
+                    <div class="rt-admin-user" title="{{ $staffMember->role->label() }} · Mundos: {{ $staffMember->worldsLabel() }}">
+                        <span class="rt-admin-user-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($staffMember->account?->name ?? '?', 0, 1)) }}</span>
+                        <span class="hidden min-w-0 sm:block">
+                            <span class="rt-admin-user-name">{{ $staffMember->account?->name }}</span>
+                            <span class="rt-admin-user-role">{{ $staffMember->role->label() }}</span>
+                        </span>
+                    </div>
+                @endisset
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <x-button variant="danger" size="sm" icon="log-out" aria-label="Sair"><span class="hidden sm:inline">Sair</span></x-button>
+                    <x-button variant="danger" size="sm" icon="log-out" aria-label="Sair" title="Sair" />
                 </form>
             </header>
 

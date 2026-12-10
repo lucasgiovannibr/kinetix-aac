@@ -61,7 +61,8 @@
                 </tbody>
             </x-table>
         @endif
-        @if ($news->hasPages())<x-slot:footer><x-pagination :paginator="$news" label="publicações" /></x-slot:footer>
+        @if ($news->hasPages())
+            <x-slot:footer><x-pagination :paginator="$news" label="publicações" /></x-slot:footer>
         @endif
     </x-admin.card>
 @endsection

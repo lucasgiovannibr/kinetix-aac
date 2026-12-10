@@ -29,6 +29,16 @@
                     <td>
                         {{ $log->actionLabel() }}
                         @if ($log->world)<x-badge variant="info" soft class="ml-1">{{ $log->world }}</x-badge>@endif
+                        @if ($details = $log->details())
+                            <details class="rt-admin-details">
+                                <summary>Detalhes</summary>
+                                <dl>
+                                    @foreach ($details as $label => $value)
+                                        <dt>{{ $label }}</dt><dd>{{ $value }}</dd>
+                                    @endforeach
+                                </dl>
+                            </details>
+                        @endif
                     </td>
                     <td>{{ $log->target_label ?? '—' }}</td>
                     <td>{{ $log->reason ?? '—' }}</td>

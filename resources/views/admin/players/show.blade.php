@@ -149,8 +149,9 @@
                         </tbody>
                     </x-table>
                 @endif
-                @if ($payments->hasPages())<x-slot:footer><x-pagination :paginator="$payments" label="pedidos" /></x-slot:footer>
-        @endif
+                @if ($payments->hasPages())
+                    <x-slot:footer><x-pagination :paginator="$payments" label="pedidos" /></x-slot:footer>
+                @endif
             </x-admin.card>
             @break
 
@@ -158,8 +159,9 @@
             <div @class(['grid grid-cols-1 gap-4', 'xl:grid-cols-[2fr_1fr]' => $canAdjustCoins])>
                 <x-admin.card title="Extrato" icon="list" flush>
                     <x-admin.coin-ledger :rows="$ledger" :show-account="false" />
-                    @if ($ledger->hasPages())<x-slot:footer><x-pagination :paginator="$ledger" label="movimentações" /></x-slot:footer>
-        @endif
+                    @if ($ledger->hasPages())
+                        <x-slot:footer><x-pagination :paginator="$ledger" label="movimentações" /></x-slot:footer>
+                    @endif
                 </x-admin.card>
                 @if ($canAdjustCoins)
                     <x-admin.card title="Ajustar coins" icon="coins" class="self-start">
@@ -236,6 +238,9 @@
                         </tbody>
                     </x-table>
                 @endif
+                @if ($allTickets->hasPages())
+                    <x-slot:footer><x-pagination :paginator="$allTickets" label="tickets" /></x-slot:footer>
+                @endif
             </x-admin.card>
             @break
 
@@ -261,7 +266,7 @@
             </x-admin.card>
 
             <x-admin.card title="Contas com o mesmo IP" icon="network" flush>
-                <x-slot:actions><span class="text-[11px] text-muted">Outras contas cujo último login veio de um IP desta conta.</span></x-slot:actions>
+                <x-slot:toolbar><span class="text-[11px] text-muted">Outras contas cujo último login veio de um IP desta conta.</span></x-slot:toolbar>
                 @if ($sharedIp->isEmpty())
                     <x-admin.empty icon="network">Nenhuma outra conta usou esses IPs.</x-admin.empty>
                 @else

@@ -71,6 +71,16 @@ class AdminFinanceTest extends TestCase
         $this->get('/admin/payments?search=buyer')->assertOk()->assertSee('Pedido pendente');
     }
 
+    public function test_revenue_is_summed_per_currency(): void
+    {
+        $buyer = $this->account('buyer');
+        $this->order($buyer, ['amount' => 1000, 'coins_credited_at' => now()]);
+        $this->order($buyer, ['amount' => 2500, 'currency' => 'usd', 'coins_credited_at' => now()]);
+
+        $this->actingAs($this->staff())->get('/admin/payments')->assertOk()
+            ->assertSee('R$ 10,00 + 25,00 USD');
+    }
+
     public function test_staff_can_credit_a_paid_order_again(): void
     {
         $buyer = $this->account('buyer', ['coins_transferable' => 10]);

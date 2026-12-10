@@ -21,7 +21,7 @@
 @section('content')
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr]">
         <x-admin.card title="Extrato" icon="list" flush class="min-w-0">
-            <x-slot:actions>
+            <x-slot:toolbar>
                 <div class="mr-auto flex flex-wrap gap-1.5">
                     <x-admin.chip :href="route('admin.coins', array_merge($keep, ['direction' => null]))" :active="$direction === ''">Tudo</x-admin.chip>
                     @foreach (App\Support\CoinLedger::DIRECTIONS as $key => $label)
@@ -35,10 +35,11 @@
                     <x-input type="search" name="search" :value="$search" maxlength="60" placeholder="Conta ou descrição" aria-label="Buscar" class="w-44" />
                     <x-button size="sm" icon="search" class="h-[30px]" aria-label="Filtrar" />
                 </form>
-            </x-slot:actions>
+            </x-slot:toolbar>
             <x-admin.coin-ledger :rows="$ledger" />
-            @if ($ledger->hasPages())<x-slot:footer><x-pagination :paginator="$ledger" label="movimentações" /></x-slot:footer>
-        @endif
+            @if ($ledger->hasPages())
+                <x-slot:footer><x-pagination :paginator="$ledger" label="movimentações" /></x-slot:footer>
+            @endif
         </x-admin.card>
 
         <div class="space-y-4">

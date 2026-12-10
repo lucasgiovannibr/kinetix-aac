@@ -172,17 +172,18 @@
 
             <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
                 <x-admin.kpi label="Receita do mês" icon="trending-up" href="#" hint="12 pedidos pagos">R$ 540,00</x-admin.kpi>
-                <x-admin.kpi label="Jogadores online" icon="users">87</x-admin.kpi>
+                <x-admin.kpi label="Jogadores online" icon="users" hint="Recorde: 142">87</x-admin.kpi>
+                <x-admin.kpi label="Tickets aguardando" icon="life-buoy" href="#" hint="3 há mais de 24 h" alert>8</x-admin.kpi>
             </div>
 
             <x-admin.card title="Pedidos" icon="receipt" flush>
-                <x-slot:actions>
+                <x-slot:toolbar>
                     <div class="mr-auto flex flex-wrap gap-1.5">
                         <x-admin.chip href="#" active :count="182">Pagos</x-admin.chip>
                         <x-admin.chip href="#" :count="1" alert>Falta creditar</x-admin.chip>
                     </div>
                     <x-admin.search action="#" placeholder="Pedido ou conta" />
-                </x-slot:actions>
+                </x-slot:toolbar>
                 <x-admin.empty icon="receipt">Nenhum pedido encontrado com esses filtros.</x-admin.empty>
                 <x-slot:footer><span class="text-[11px] text-muted">Rodapé (paginação, botões)</span></x-slot:footer>
             </x-admin.card>

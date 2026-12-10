@@ -73,7 +73,8 @@
                 </tbody>
             </x-table>
         @endif
-        @if ($auctions->hasPages())<x-slot:footer><x-pagination :paginator="$auctions" label="leilões" /></x-slot:footer>
+        @if ($auctions->hasPages())
+            <x-slot:footer><x-pagination :paginator="$auctions" label="leilões" /></x-slot:footer>
         @endif
     </x-admin.card>
 @endsection

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StaffRole;
 use App\Models\Canary\Account;
 use App\Support\World;
 use Illuminate\Database\Eloquent\Model;
@@ -81,6 +82,61 @@ class StaffAuditLog extends Model
     public function actionLabel(): string
     {
         return self::ACTIONS[$this->action] ?? $this->action;
+    }
+
+    /**
+     * O campo `data` em linhas legíveis para a tabela do log (ex.: "Cargo" => "Suporte → Gamemaster").
+     *
+     * @return array<string, string>
+     */
+    public function details(): array
+    {
+        // Números internos (ex.: id da mensagem do ticket) não ajudam quem lê o log.
+        $data = array_diff_key((array) $this->data, ['message_id' => true]);
+
+        // Antes/depois do mesmo formato viram uma linha por campo ("Cargo: Suporte → Gamemaster").
+        if (isset($data['from'], $data['to']) && is_array($data['from']) && is_array($data['to'])) {
+            foreach (array_unique([...array_keys($data['from']), ...array_keys($data['to'])]) as $key) {
+                $before = self::formatValue($key, $data['from'][$key] ?? null);
+                $after = self::formatValue($key, $data['to'][$key] ?? null);
+                $data["{$key}_change"] = $before === $after ? $after : "{$before} → {$after}";
+            }
+            unset($data['from'], $data['to']);
+        } elseif (array_key_exists('from', $data) && array_key_exists('to', $data)) {
+            $data['balance'] = self::formatValue('from', $data['from']).' → '.self::formatValue('to', $data['to']);
+            unset($data['from'], $data['to']);
+        }
+
+        return collect($data)
+            ->mapWithKeys(fn ($value, string $key) => [
+                self::DATA_LABELS[str_replace('_change', '', $key)] ?? $key => str_ends_with($key, '_change') || $key === 'balance' ? $value : self::formatValue($key, $value),
+            ])
+            ->all();
+    }
+
+    /** Nome dos campos de `data` para exibir. */
+    private const DATA_LABELS = [
+        'changed' => 'Campos alterados', 'role' => 'Cargo', 'worlds' => 'Mundos', 'via' => 'Feito por',
+        'options' => 'Opções', 'votes' => 'Votos', 'results' => 'Resultado',
+        'status' => 'Situação', 'type' => 'Tipo', 'published_at' => 'Publicada em', 'amount' => 'Quantidade',
+        'coin_type' => 'Tipo de coin', 'balance' => 'Saldo', 'count' => 'Códigos criados', 'max_uses' => 'Usos por código',
+        'codes' => 'Códigos', 'coins' => 'Coins creditadas', 'vip' => 'VIP creditado',
+    ];
+
+    private static function formatValue(string $key, mixed $value): string
+    {
+        return match (true) {
+            $key === 'worlds' && $value === null => 'Todos',
+            $key === 'role' && is_string($value) => StaffRole::tryFrom($value)?->label() ?? $value,
+            $key === 'via' && $value === 'console' => 'Terminal',
+            $key === 'status' && is_string($value) && isset(Ticket::STATUSES[$value]) => Ticket::STATUSES[$value],
+            $value === null || $value === '' || $value === [] => '—',
+            is_bool($value) => $value ? 'Sim' : 'Não',
+            is_int($value) || is_float($value) => number_format($value, 0, ',', '.'),
+            is_array($value) && array_is_list($value) => implode(', ', array_map(fn ($v) => self::formatValue($key, $v), $value)),
+            is_array($value) => collect($value)->map(fn ($v, $k) => "{$k}: ".self::formatValue((string) $k, $v))->implode('; '),
+            default => (string) $value,
+        };
     }
 
     public function actor(): BelongsTo

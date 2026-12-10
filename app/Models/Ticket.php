@@ -59,6 +59,12 @@ class Ticket extends Model
         return $query->where('account_id', $accountId);
     }
 
+    /** Última mensagem há mais de 24 horas (combine com status open para "atrasados"). */
+    public function scopeLate(Builder $query): Builder
+    {
+        return $query->where('last_reply_at', '<', now()->subDay());
+    }
+
     public function categoryLabel(): string
     {
         return self::CATEGORIES[$this->category] ?? $this->category;

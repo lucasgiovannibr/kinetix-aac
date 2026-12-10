@@ -28,7 +28,15 @@ class PollController extends Controller
             ->paginate(25)
             ->withQueryString();
 
-        return view('admin.polls.index', ['polls' => $polls, 'status' => $status, 'statuses' => Poll::STATUSES]);
+        return view('admin.polls.index', [
+            'polls' => $polls, 'status' => $status, 'statuses' => Poll::STATUSES,
+            'counts' => [
+                '' => Poll::count(),
+                'scheduled' => Poll::where('starts_at', '>', now())->count(),
+                'open' => Poll::active()->count(),
+                'closed' => Poll::closed()->count(),
+            ],
+        ]);
     }
 
     public function show(Poll $poll): View

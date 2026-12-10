@@ -27,9 +27,9 @@
     <x-admin.card flush>
         <x-slot:actions>
             <div class="mr-auto flex flex-wrap gap-1.5">
-                <x-admin.chip :href="route('admin.payments', ['type' => $type, 'search' => $search])" :active="$filter === ''">Todos</x-admin.chip>
+                <x-admin.chip :href="route('admin.payments', array_filter(['type' => $type, 'search' => $search]))" :active="$filter === ''" :count="$counts['all']">Todos</x-admin.chip>
                 @foreach ($filters as $key => $label)
-                    <x-admin.chip :href="route('admin.payments', ['status' => $key, 'type' => $type, 'search' => $search])" :active="$filter === $key"
+                    <x-admin.chip :href="route('admin.payments', array_filter(['status' => $key, 'type' => $type, 'search' => $search]))" :active="$filter === $key"
                         :count="$counts[$key] ?? 0" :alert="$key === 'uncredited'">{{ $label }}</x-admin.chip>
                 @endforeach
             </div>
@@ -72,7 +72,8 @@
                 </tbody>
             </x-table>
         @endif
-        @if ($orders->hasPages())<x-slot:footer><x-pagination :paginator="$orders" label="pedidos" /></x-slot:footer>
+        @if ($orders->hasPages())
+            <x-slot:footer><x-pagination :paginator="$orders" label="pedidos" /></x-slot:footer>
         @endif
     </x-admin.card>
 

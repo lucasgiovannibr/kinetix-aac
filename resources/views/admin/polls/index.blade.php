@@ -14,9 +14,9 @@
     <x-admin.card flush>
         <x-slot:actions>
             <div class="mr-auto flex flex-wrap gap-1.5">
-                <x-admin.chip :href="route('admin.polls')" :active="$status === ''">Todas</x-admin.chip>
+                <x-admin.chip :href="route('admin.polls')" :active="$status === ''" :count="$counts['']">Todas</x-admin.chip>
                 @foreach ($statuses as $key => $label)
-                    <x-admin.chip :href="route('admin.polls', ['status' => $key])" :active="$status === $key">{{ $label }}</x-admin.chip>
+                    <x-admin.chip :href="route('admin.polls', ['status' => $key])" :active="$status === $key" :count="$counts[$key] ?? 0">{{ $label }}</x-admin.chip>
                 @endforeach
             </div>
         </x-slot:actions>
@@ -56,7 +56,8 @@
                 </tbody>
             </x-table>
         @endif
-        @if ($polls->hasPages())<x-slot:footer><x-pagination :paginator="$polls" label="enquetes" /></x-slot:footer>
+        @if ($polls->hasPages())
+            <x-slot:footer><x-pagination :paginator="$polls" label="enquetes" /></x-slot:footer>
         @endif
     </x-admin.card>
 @endsection

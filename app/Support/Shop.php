@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Canary\PlayerOnline;
 use App\Models\ShopOrder;
 use App\Models\ShopSubscription;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -64,6 +65,29 @@ class Shop
         $value = number_format($cents / 100, 2, ',', '.');
 
         return $currency === 'BRL' ? "R$ {$value}" : "{$value} {$currency}";
+    }
+
+    /**
+     * Soma do valor dos pedidos da consulta, separada por moeda ("R$ 120,00 + 30,00 USD").
+     * Somar moedas diferentes num número só daria um total errado.
+     *
+     * @param  Builder<ShopOrder>  $orders
+     */
+    public static function total(Builder $orders): string
+    {
+        $sums = (clone $orders)->reorder()->selectRaw('currency, sum(amount) as total')->groupBy('currency')
+            ->pluck('total', 'currency')->filter();
+
+        if ($sums->isEmpty()) {
+            return self::money(0);
+        }
+
+        // A moeda da loja primeiro.
+        $main = strtolower((string) config('ot.shop.currency'));
+
+        return $sums->sortKeysUsing(fn ($a, $b) => ($b === $main) <=> ($a === $main) ?: strcmp($a, $b))
+            ->map(fn ($cents, $currency) => self::money((int) $cents, $currency))
+            ->implode(' + ');
     }
 
     // ------------------------------------------------------------ Stripe API

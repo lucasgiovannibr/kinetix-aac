@@ -25,16 +25,20 @@
             </x-admin.card>
 
             <x-admin.card title="Responder" icon="message-square-reply">
-                <form method="POST" action="{{ route('admin.tickets.reply', $ticket) }}" class="space-y-3">
-                    @csrf
-                    <x-textarea name="body" label="Resposta" rows="6" maxlength="5000" required
-                        hint="O jogador vê a resposta assinada como Equipe. Seu nome fica só no painel e no log." />
-                    <div class="flex flex-wrap items-end justify-between gap-3">
-                        <x-form-select name="then" label="Depois de enviar" class="sm:w-64"
-                            :options="['answered' => 'Marcar como respondido', 'closed' => 'Fechar o ticket']" selected="answered" />
-                        <x-button variant="success" icon="send">Enviar resposta</x-button>
-                    </div>
-                </form>
+                @if ($ticket->isClosed())
+                    <x-admin.empty icon="lock">Este ticket está fechado. Para responder, reabra o ticket no quadro Situação.</x-admin.empty>
+                @else
+                    <form method="POST" action="{{ route('admin.tickets.reply', $ticket) }}" class="space-y-3">
+                        @csrf
+                        <x-textarea name="body" label="Resposta" rows="6" maxlength="5000" required
+                            hint="O jogador vê a resposta assinada como Equipe. Seu nome fica só no painel e no log." />
+                        <div class="flex flex-wrap items-end justify-between gap-3">
+                            <x-form-select name="then" label="Depois de enviar" class="sm:w-64"
+                                :options="['answered' => 'Marcar como respondido', 'closed' => 'Fechar o ticket']" selected="answered" />
+                            <x-button variant="success" icon="send">Enviar resposta</x-button>
+                        </div>
+                    </form>
+                @endif
             </x-admin.card>
         </div>
 

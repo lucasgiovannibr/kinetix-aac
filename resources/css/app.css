@@ -54,6 +54,9 @@
     --color-gold: #c8a24a;
     --color-gold-bright: #d4a017;
     --color-goldenrod: #b8860b;
+    /* Moldura de bronze da faixa de título (header-editable.png): filete claro e contorno escuro. */
+    --color-frame: #c29a68;
+    --color-frame-dark: #4a2f1c;
     --color-on-dark: #f0e6d2;
     --color-night: #17100a;
     --color-night-soft: #2a1d12;

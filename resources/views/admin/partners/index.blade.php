@@ -57,7 +57,8 @@
                 </tbody>
             </x-table>
         @endif
-        @if ($applications->hasPages())<x-slot:footer><x-pagination :paginator="$applications" label="inscrições" /></x-slot:footer>
+        @if ($applications->hasPages())
+            <x-slot:footer><x-pagination :paginator="$applications" label="inscrições" /></x-slot:footer>
         @endif
     </x-admin.card>
 @endsection

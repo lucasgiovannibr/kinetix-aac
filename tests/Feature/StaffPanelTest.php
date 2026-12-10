@@ -11,6 +11,7 @@ use App\Support\TwoFactor;
 use App\Support\Worlds;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -143,6 +144,38 @@ class StaffPanelTest extends TestCase
 
         $this->get('/admin/audit?action=players.ban')->assertOk()
             ->assertSee('Bot Runner')->assertSee('belaria')->assertDontSee('Novo GM');
+    }
+
+    public function test_audit_log_shows_details_and_filters_by_member_and_date(): void
+    {
+        $admin = $this->staff(StaffRole::Admin);
+        StaffAuditLog::record('staff.update', ['type' => 'account', 'id' => 9, 'label' => 'Promovido'], data: [
+            'from' => ['role' => 'support', 'worlds' => null], 'to' => ['role' => 'gamemaster', 'worlds' => null],
+        ], actor: $admin);
+        StaffAuditLog::record('staff.grant', ['type' => 'account', 'id' => 10, 'label' => 'Pelo terminal'], data: ['via' => 'console']);
+        $old = StaffAuditLog::record('staff.grant', ['type' => 'account', 'id' => 11, 'label' => 'Registro antigo'], actor: $admin);
+        DB::table('staff_audit_logs')->where('id', $old->id)->update(['created_at' => now()->subDays(10)]);
+
+        $this->actingAs($admin)->get('/admin/audit')->assertOk()
+            ->assertSee('Suporte → Gamemaster')->assertSee('Terminal');
+        $this->get("/admin/audit?actor={$admin->id}")->assertOk()
+            ->assertSee('Promovido')->assertDontSee('Pelo terminal');
+        $this->get('/admin/audit?actor=console')->assertOk()
+            ->assertSee('Pelo terminal')->assertDontSee('Promovido');
+        $this->get('/admin/audit?from='.now()->subDays(2)->format('Y-m-d'))->assertOk()
+            ->assertSee('Promovido')->assertDontSee('Registro antigo');
+        $this->get('/admin/audit?to='.now()->subDays(5)->format('Y-m-d').'&from=lixo')->assertOk()
+            ->assertSee('Registro antigo')->assertDontSee('Promovido');
+    }
+
+    public function test_dashboard_hides_account_sheet_views_from_recent_actions(): void
+    {
+        $admin = $this->staff(StaffRole::Admin);
+        StaffAuditLog::record('account.view', ['type' => 'account', 'id' => 3, 'label' => 'Conta espiada'], actor: $admin);
+        StaffAuditLog::record('poll.close', ['type' => 'poll', 'id' => 1, 'label' => 'Enquete fechada'], actor: $admin);
+
+        $this->actingAs($admin)->get('/admin')->assertOk()
+            ->assertSee('Enquete fechada')->assertDontSee('Conta espiada');
     }
 
     public function test_audit_log_entries_cannot_be_changed_or_deleted(): void

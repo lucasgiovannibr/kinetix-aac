@@ -54,8 +54,9 @@
                     </tbody>
                 </x-table>
             @endif
-            @if ($codes->hasPages())<x-slot:footer><x-pagination :paginator="$codes" label="códigos" /></x-slot:footer>
-        @endif
+            @if ($codes->hasPages())
+                <x-slot:footer><x-pagination :paginator="$codes" label="códigos" /></x-slot:footer>
+            @endif
         </x-admin.card>
 
         <x-admin.card title="Criar códigos" icon="plus" class="self-start">

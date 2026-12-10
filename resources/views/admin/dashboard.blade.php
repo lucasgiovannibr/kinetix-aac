@@ -14,7 +14,7 @@
 @section('content')
     <div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         @foreach ($kpis as $kpi)
-            <x-admin.kpi :label="$kpi['label']" :icon="$kpi['icon']" :href="$kpi['href']" :hint="$kpi['hint']">{{ $kpi['value'] }}</x-admin.kpi>
+            <x-admin.kpi :label="$kpi['label']" :icon="$kpi['icon']" :href="$kpi['href']" :hint="$kpi['hint']" :alert="$kpi['alert']">{{ $kpi['value'] }}</x-admin.kpi>
         @endforeach
     </div>
 

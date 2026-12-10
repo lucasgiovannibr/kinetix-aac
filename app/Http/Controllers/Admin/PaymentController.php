@@ -36,6 +36,7 @@ class PaymentController extends Controller
             ->withQueryString();
 
         $counts = ShopOrder::selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $counts['all'] = $counts->sum();
         $counts['uncredited'] = ShopOrder::uncredited()->count();
 
         $paidThisMonth = ShopOrder::where('status', 'paid')->where('amount', '>', 0)->where('paid_at', '>=', now()->startOfMonth());
@@ -46,11 +47,11 @@ class PaymentController extends Controller
             'filter' => $filter, 'type' => $type, 'search' => $search,
             'filters' => self::FILTERS, 'types' => ShopOrder::TYPES, 'counts' => $counts,
             'revenue' => [
-                'month' => Shop::money((int) (clone $paidThisMonth)->sum('amount')),
+                'month' => Shop::total($paidThisMonth),
                 'monthOrders' => (clone $paidThisMonth)->count(),
-                'lastMonth' => Shop::money((int) ShopOrder::where('status', 'paid')
-                    ->whereBetween('paid_at', [now()->subMonthNoOverflow()->startOfMonth(), now()->startOfMonth()])->sum('amount')),
-                'total' => Shop::money((int) ShopOrder::where('status', 'paid')->sum('amount')),
+                'lastMonth' => Shop::total(ShopOrder::where('status', 'paid')
+                    ->whereBetween('paid_at', [now()->subMonthNoOverflow()->startOfMonth(), now()->startOfMonth()])),
+                'total' => Shop::total(ShopOrder::where('status', 'paid')),
             ],
             'subscriptions' => ShopSubscription::whereIn('status', ['active', 'trialing', 'past_due'])->latest('id')->get(),
             'subscriptionAccounts' => Account::whereIn('id', ShopSubscription::whereIn('status', ['active', 'trialing', 'past_due'])->pluck('account_id'))->pluck('name', 'id'),

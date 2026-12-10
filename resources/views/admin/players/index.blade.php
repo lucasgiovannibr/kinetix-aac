@@ -47,7 +47,8 @@
                 </tbody>
             </x-table>
         @endif
-        @if ($accounts->hasPages())<x-slot:footer><x-pagination :paginator="$accounts" label="contas" /></x-slot:footer>
+        @if ($accounts->hasPages())
+            <x-slot:footer><x-pagination :paginator="$accounts" label="contas" /></x-slot:footer>
         @endif
     </x-admin.card>
 @endsection

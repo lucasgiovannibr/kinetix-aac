@@ -28,9 +28,15 @@ class TicketController extends Controller
         $status = array_key_exists($status, Ticket::STATUSES) ? $status : '';
         $category = array_key_exists($c = (string) $request->query('category'), Ticket::CATEGORIES) ? $c : '';
         $search = mb_substr(trim((string) $request->query('search')), 0, 60);
+        // Atrasados: aguardando a equipe há mais de 24 horas (o mesmo aviso do painel).
+        $late = $request->boolean('late');
+        if ($late) {
+            $status = 'open';
+        }
 
         $tickets = Ticket::query()
             ->when($status !== '', fn ($q) => $q->where('status', $status))
+            ->when($late, fn ($q) => $q->late())
             ->when($category !== '', fn ($q) => $q->where('category', $category))
             ->when($search !== '', fn ($q) => $this->search($q, $search))
             // Aguardando equipe: quem espera há mais tempo primeiro.
@@ -43,7 +49,8 @@ class TicketController extends Controller
             'tickets' => $tickets,
             'accounts' => Account::whereIn('id', $tickets->pluck('account_id')->unique())->pluck('name', 'id'),
             'counts' => Ticket::selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
-            'status' => $status, 'category' => $category, 'search' => $search,
+            'lateCount' => Ticket::where('status', 'open')->late()->count(),
+            'status' => $status, 'category' => $category, 'search' => $search, 'late' => $late,
             'statuses' => Ticket::STATUSES, 'categories' => Ticket::CATEGORIES,
         ]);
     }
@@ -62,6 +69,11 @@ class TicketController extends Controller
 
     public function reply(Request $request, Ticket $ticket): RedirectResponse
     {
+        // Responder um ticket fechado o reabriria sem ninguém perceber: primeiro reabra.
+        if ($ticket->isClosed()) {
+            return redirect()->route('admin.tickets.show', $ticket)->with('status', 'Este ticket está fechado. Reabra o ticket para responder.');
+        }
+
         $data = $request->validate([
             'body' => ['required', 'string', 'min:2', 'max:5000'],
             'then' => ['required', Rule::in(['answered', 'closed'])],

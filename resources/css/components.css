@@ -178,54 +178,84 @@
     .rt-admin-drawer-backdrop { position: absolute; inset: 0; background: rgb(0 0 0 / .6); }
     .rt-admin-drawer-panel { position: absolute; top: 0; bottom: 0; left: 0; width: 16rem; max-width: 85vw; }
     @media (min-width: 1024px) {
-        .rt-admin-drawer { position: sticky; top: 0; inset: auto; z-index: 30; height: 100vh; flex-shrink: 0; }
+        /* inset antes de top: o atalho inset zera o top e o sticky deixaria de grudar. */
+        .rt-admin-drawer { position: sticky; inset: auto; top: 0; z-index: 30; height: 100vh; flex-shrink: 0; }
         .rt-admin-drawer-panel { position: relative; height: 100%; max-width: none; }
     }
 
+    /*
+     * Menu lateral e barra do topo têm a mesma altura (--admin-bar-h) e a mesma linha de bronze embaixo,
+     * então a marca do menu e a barra formam uma faixa contínua.
+     */
+    .rt-admin { --admin-bar-h: 3.5rem; }
     .rt-admin-sidebar {
-        display: flex; flex-direction: column; height: 100%; overflow-y: auto; color: var(--color-on-dark);
+        display: flex; flex-direction: column; height: 100%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--color-frame) 45%, transparent) transparent; color: var(--color-on-dark);
         background: linear-gradient(to bottom, var(--color-night-soft), var(--color-night));
-        border-right: 2px solid var(--color-goldenrod);
-        box-shadow: inset -1px 0 0 rgb(255 255 255 / .05), 4px 0 16px rgb(0 0 0 / .45);
+        border-right: 1px solid color-mix(in oklab, var(--color-frame) 55%, transparent);
+        box-shadow: inset -1px 0 0 rgb(255 255 255 / .04), 4px 0 16px rgb(0 0 0 / .45);
     }
     .rt-admin-brand {
-        display: flex; align-items: center; gap: .6rem; padding: 1rem;
-        border-bottom: 1px solid color-mix(in oklab, var(--color-goldenrod) 45%, transparent);
+        position: sticky; top: 0; z-index: 1; display: flex; flex-shrink: 0; align-items: center; gap: .65rem;
+        height: var(--admin-bar-h); padding: 0 1rem; background: var(--color-night-soft);
+        border-bottom: 1px solid color-mix(in oklab, var(--color-frame) 60%, transparent);
     }
+    .rt-admin-brand img { filter: drop-shadow(0 1px 2px rgb(0 0 0 / .6)); }
     .rt-admin-brand-title { font-family: var(--font-display); font-size: 13px; font-weight: 700; line-height: 1.2; text-transform: uppercase; letter-spacing: .06em; text-shadow: 1px 1px 2px #000c; }
     .rt-admin-brand-sub { font-size: 10px; color: var(--color-gold); }
-    .rt-admin-group { padding: .9rem 1rem .35rem; font-family: var(--font-display); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; color: var(--color-gold); }
-    .rt-admin-link {
-        display: flex; align-items: center; gap: .6rem; margin: 1px .5rem; padding: .45rem .65rem;
-        font-size: 12px; font-weight: 500; color: color-mix(in oklab, var(--color-on-dark) 82%, transparent);
-        border: 1px solid transparent; border-left: 3px solid transparent; border-radius: .25rem;
-        transition: background-color .15s, color .15s;
+    /* Título de grupo com filete de bronze que some para a direita. */
+    .rt-admin-group {
+        display: flex; align-items: center; gap: .5rem; padding: 1rem 1rem .35rem;
+        font-family: var(--font-display); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; color: var(--color-gold);
     }
-    .rt-admin-link:hover { color: var(--color-on-dark); background: rgb(255 255 255 / .06); }
+    .rt-admin-group::after { content: ""; flex: 1; height: 1px; background: linear-gradient(to right, color-mix(in oklab, var(--color-frame) 50%, transparent), transparent); }
+    .rt-admin-link {
+        position: relative; display: flex; align-items: center; gap: .6rem; margin: 1px .5rem; padding: .45rem .65rem;
+        font-size: 12px; font-weight: 500; color: color-mix(in oklab, var(--color-on-dark) 80%, transparent);
+        border: 1px solid transparent; border-left: 3px solid transparent; border-radius: .25rem;
+        transition: background-color .15s, color .15s, border-color .15s;
+    }
+    .rt-admin-link-icon { width: 1rem; height: 1rem; flex-shrink: 0; color: color-mix(in oklab, var(--color-gold) 75%, transparent); transition: color .15s; }
+    .rt-admin-link:hover { color: var(--color-on-dark); background: rgb(255 255 255 / .05); border-color: rgb(255 255 255 / .06); }
+    .rt-admin-link:hover .rt-admin-link-icon { color: var(--color-gold-bright); }
     .rt-admin-link:focus-visible { outline: 2px solid var(--color-gold-bright); outline-offset: 1px; }
+    /* Item ativo: o mesmo azul do botão principal, com a borda esquerda dourada. */
     .rt-admin-link[aria-current="page"] {
-        color: var(--btn-primary-text);
+        color: var(--btn-primary-text); font-weight: 600;
         background: linear-gradient(to right, var(--btn-primary-from), var(--btn-primary-to));
         border-color: var(--btn-primary-border); border-left-color: var(--color-gold-bright);
         box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 1px 3px rgb(0 0 0 / .5);
     }
+    .rt-admin-link[aria-current="page"] .rt-admin-link-icon { color: var(--color-on-dark); }
     .rt-admin-link[aria-disabled="true"] { cursor: default; opacity: .5; }
-    .rt-admin-link[aria-disabled="true"]:hover { background: transparent; color: color-mix(in oklab, var(--color-on-dark) 82%, transparent); }
+    .rt-admin-link[aria-disabled="true"]:hover { background: transparent; border-color: transparent; color: color-mix(in oklab, var(--color-on-dark) 80%, transparent); }
+    .rt-admin-link[aria-disabled="true"]:hover .rt-admin-link-icon { color: color-mix(in oklab, var(--color-gold) 75%, transparent); }
     .rt-admin-soon { margin-left: auto; padding: 0 .35rem; white-space: nowrap; font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--color-gold); border: 1px solid color-mix(in oklab, var(--color-gold) 50%, transparent); border-radius: 999px; }
-    .rt-admin-sidebar-foot {
-        margin-top: auto; padding: .75rem 1rem; font-size: 11px;
-        border-top: 1px solid color-mix(in oklab, var(--color-goldenrod) 45%, transparent); background: rgb(0 0 0 / .2);
-    }
 
-    .rt-admin-count { margin-left: auto; min-width: 1.25rem; padding: 0 .35rem; text-align: center; font-size: 10px; font-weight: 700; color: var(--color-night); background: var(--color-gold-bright); border-radius: 999px; }
+    .rt-admin-count { margin-left: auto; min-width: 1.25rem; padding: 0 .35rem; text-align: center; font-size: 10px; font-weight: 700; color: var(--color-night); background: var(--color-gold-bright); border-radius: 999px; box-shadow: 0 0 0 1px var(--color-frame-dark); }
 
     /* Área de trabalho: fundo escuro liso (a arte do site fica só de leve atrás) para o conteúdo respirar. */
     .rt-admin-main { display: flex; flex: 1; flex-direction: column; min-width: 0; background: color-mix(in oklab, var(--color-night) 90%, transparent); }
     .rt-admin-topbar {
-        position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: .75rem; padding: .45rem 1rem;
-        color: var(--color-on-dark); background: var(--color-night-soft);
-        border-bottom: 1px solid color-mix(in oklab, var(--color-goldenrod) 60%, transparent); box-shadow: 0 2px 8px rgb(0 0 0 / .4);
+        position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: .6rem; height: var(--admin-bar-h); padding: 0 1rem;
+        color: var(--color-on-dark); background: color-mix(in oklab, var(--color-night-soft) 94%, transparent); backdrop-filter: blur(6px);
+        border-bottom: 1px solid color-mix(in oklab, var(--color-frame) 60%, transparent); box-shadow: 0 2px 8px rgb(0 0 0 / .4);
     }
+    .rt-admin-topbar-brand { display: flex; align-items: center; gap: .5rem; font-family: var(--font-display); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; text-shadow: 1px 1px 2px #000c; }
+    /* Quem está logado: medalhão com a inicial (azul e bronze, como nos cartões de número) + nome e cargo. */
+    .rt-admin-user {
+        display: flex; align-items: center; gap: .5rem; max-width: 14rem; padding: .2rem .2rem .2rem .2rem;
+        border: 1px solid color-mix(in oklab, var(--color-frame) 40%, transparent); border-radius: 999px; background: rgb(0 0 0 / .25);
+    }
+    @media (min-width: 640px) { .rt-admin-user { padding-right: .8rem; } }
+    .rt-admin-user-avatar {
+        display: grid; flex-shrink: 0; place-items: center; width: 28px; height: 28px;
+        font-family: var(--font-display); font-size: 13px; font-weight: 700; color: var(--color-on-dark); text-shadow: 1px 1px 1px #000a;
+        border: 1px solid var(--color-frame); border-radius: 999px;
+        background: radial-gradient(circle at 35% 30%, var(--color-secondary-light), var(--color-secondary-dark));
+        box-shadow: 0 0 0 1px var(--color-frame-dark), inset 0 1px 0 rgb(255 255 255 / .25);
+    }
+    .rt-admin-user-name { display: block; overflow: hidden; font-size: 12px; font-weight: 600; line-height: 1.2; white-space: nowrap; text-overflow: ellipsis; }
+    .rt-admin-user-role { display: block; font-size: 10px; line-height: 1.2; color: var(--color-gold); }
     .rt-admin-content { width: 100%; max-width: 1320px; margin-inline: auto; padding: 1rem 1rem 2.5rem; }
     .rt-admin-content > .rt-alert { box-shadow: 0 1px 3px rgb(0 0 0 / .4); }
     .rt-admin-content > .rt-alert-success { background: color-mix(in srgb, var(--color-success) 18%, var(--color-parchment)); }
@@ -253,12 +283,38 @@
     .rt-admin-tab-count { padding: 0 .35rem; font-size: 10px; border-radius: 999px; background: rgb(255 255 255 / .1); }
 
     /* Bloco de conteúdo (<x-admin.card>): pergaminho com cabeçalho simples. */
-    .rt-admin-card { overflow: hidden; color: var(--color-ink); background: var(--color-parchment); border: 1px solid var(--color-box-border); border-radius: .375rem; box-shadow: 0 1px 3px rgb(0 0 0 / .4); }
+    .rt-admin-card { min-width: 0; color: var(--color-ink); }
+    /* Caixa com moldura de bronze nas cores da faixa (filete claro + contorno escuro); com faixa de título, o topo reto entra por baixo da faixa. */
+    .rt-admin-card-box {
+        overflow: hidden; background: var(--color-parchment);
+        border: 2px solid var(--color-frame); outline: 1px solid var(--color-frame-dark); border-radius: 6px;
+        box-shadow: inset 0 0 12px color-mix(in srgb, var(--color-goldenrod) 15%, transparent), 0 2px 8px rgb(0 0 0 / .35);
+    }
+    /* Na base, a moldura da faixa é chanfrada e termina ~15 px (100 px da arte × 44/289) para dentro da ponta: a caixa
+       recua o mesmo tanto (6 px da faixa para fora + 9 px aqui) para a borda dourada continuar a moldura. */
+    .rt-admin-card-bar + .rt-admin-card-box { margin: -8px 9px 0; padding-top: 8px; border-top: 0; border-radius: 0 0 6px 6px; }
+    /*
+     * Faixa do título com a arte dos painéis do site (header-editable.png, 6114×289) em 9 partes:
+     * pontas e molduras ficam na escala 44/289 e só o miolo azul estica na largura.
+     * A altura é fixa, então a arte nunca deforma; as margens laterais negativas compensam a sombra transparente
+     * da imagem e as pontas ornamentadas.
+     */
+    .rt-admin-card-bar {
+        position: relative; z-index: 1; display: flex; align-items: center; gap: .5rem;
+        height: 44px; margin: 0 -6px; padding: 2px 5.25rem 0 26px;
+        border: 0; border-image: url('/images/ui/page/header-editable.png') 56 580 49 160 fill / 8.5px 88.3px 7.5px 24.4px stretch;
+    }
+    .rt-admin-card-bar .rt-btn { white-space: nowrap; }
+    .rt-admin-card-title {
+        display: flex; flex: 1; align-items: center; gap: .45rem; min-width: 0;
+        font-family: var(--font-medieval); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+        color: var(--color-on-dark); text-shadow: 1px 1px 2px #000c;
+    }
     .rt-admin-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .6rem 1rem; border-bottom: 1px solid var(--color-line); background: color-mix(in oklab, var(--color-surface) 45%, var(--color-parchment)); }
-    .rt-admin-card-title { display: flex; align-items: center; gap: .4rem; font-family: var(--font-display); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
     .rt-admin-card-body { padding: .85rem 1rem; }
     .rt-admin-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; padding: .6rem 1rem; border-top: 1px solid var(--color-line); background: color-mix(in oklab, var(--color-surface) 30%, var(--color-parchment)); }
-    .rt-admin-card > .rt-table, .rt-admin-card > div > .rt-table { margin: 0; border: 0; border-radius: 0; }
+    .rt-admin-card-box > div:not(.rt-admin-card-body) > .rt-table,
+    .rt-admin-card-box > div:not(.rt-admin-card-body) > .overflow-x-auto > .rt-table { margin: 0; border: 0; border-radius: 0; }
 
     /* Atalhos de filtro com contador (<x-admin.chip>). */
     .rt-admin-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .65rem; font-size: 11px; font-weight: 600; white-space: nowrap; border: 1px solid var(--color-line); border-radius: 999px; background: var(--color-parchment); }
@@ -268,12 +324,31 @@
     .rt-admin-chip.is-alert:not([aria-current]) { color: var(--color-danger); border-color: color-mix(in srgb, var(--color-danger) 45%, transparent); }
 
     /* Números do painel (<x-admin.kpi>). */
-    .rt-admin-kpi { display: flex; flex-direction: column; gap: .15rem; padding: .75rem 1rem; color: var(--color-ink); background: var(--color-parchment); border: 1px solid var(--color-box-border); border-left: 3px solid var(--color-gold-bright); border-radius: .375rem; box-shadow: 0 1px 3px rgb(0 0 0 / .4); }
-    a.rt-admin-kpi { transition: background-color .15s; }
-    a.rt-admin-kpi:hover { background: color-mix(in oklab, var(--color-surface) 40%, var(--color-parchment)); }
-    .rt-admin-kpi-label { display: flex; align-items: center; gap: .35rem; font-size: 11px; color: var(--color-muted); }
-    .rt-admin-kpi-value { font-family: var(--font-display); font-size: 22px; font-weight: 700; line-height: 1.2; }
-    .rt-admin-kpi-hint { font-size: 10px; color: var(--color-muted); }
+    /* Cartão de número: mesma moldura de bronze dos cards; ícone num medalhão azul como a faixa de título. */
+    .rt-admin-kpi {
+        position: relative; display: flex; flex-direction: column; gap: .15rem; min-width: 0; min-height: 6.25rem;
+        padding: .75rem .9rem .7rem; color: var(--color-ink);
+        background: linear-gradient(var(--color-parchment), color-mix(in oklab, var(--color-surface) 30%, var(--color-parchment)));
+        border: 2px solid var(--color-frame); outline: 1px solid var(--color-frame-dark); border-radius: 6px;
+        box-shadow: inset 0 0 12px color-mix(in srgb, var(--color-goldenrod) 15%, transparent), 0 2px 8px rgb(0 0 0 / .35);
+        transition: border-color .15s, transform .15s, box-shadow .15s;
+    }
+    a.rt-admin-kpi:hover { border-color: var(--color-gold-bright); transform: translateY(-1px); box-shadow: inset 0 0 14px color-mix(in srgb, var(--color-goldenrod) 25%, transparent), 0 4px 12px rgb(0 0 0 / .45); }
+    a.rt-admin-kpi:focus-visible { outline: 2px solid var(--color-gold-bright); outline-offset: 2px; }
+    .rt-admin-kpi-icon {
+        position: absolute; top: .6rem; right: .6rem; display: grid; place-items: center; width: 30px; height: 30px;
+        color: var(--color-on-dark); border: 1px solid var(--color-frame); border-radius: 999px;
+        background: radial-gradient(circle at 35% 30%, var(--color-secondary-light), var(--color-secondary-dark));
+        box-shadow: 0 0 0 1px var(--color-frame-dark), inset 0 1px 0 rgb(255 255 255 / .25);
+    }
+    .rt-admin-kpi-label { padding-right: 2.25rem; font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--color-muted); }
+    /* Números em Inter: os algarismos do Cinzel confundem (o 1 parece um I). */
+    .rt-admin-kpi-value { margin-top: auto; padding-top: .35rem; font-size: 24px; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .rt-admin-kpi-hint { padding-right: 1.25rem; overflow: hidden; font-size: 11px; white-space: nowrap; text-overflow: ellipsis; color: var(--color-muted); }
+    .rt-admin-kpi-go { position: absolute; right: .55rem; bottom: .55rem; color: var(--color-muted); opacity: .5; transition: opacity .15s, color .15s, transform .15s; }
+    a.rt-admin-kpi:hover .rt-admin-kpi-go { color: var(--color-link); opacity: 1; transform: translate(1px, -1px); }
+    .rt-admin-kpi.is-alert .rt-admin-kpi-icon { background: radial-gradient(circle at 35% 30%, var(--color-danger), var(--color-blood)); }
+    .rt-admin-kpi.is-alert .rt-admin-kpi-hint { font-weight: 600; color: var(--color-danger); }
 
     /* Lista "Precisa de atenção" (<x-admin.attention>). */
     .rt-admin-attention > li + li { border-top: 1px solid var(--color-line); }
@@ -283,6 +358,12 @@
 
     /* Estado vazio (<x-admin.empty>). */
     .rt-admin-empty { display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: 2rem 1rem; text-align: center; font-size: 12px; color: var(--color-muted); }
+
+    /* Detalhes de um registro do log de auditoria (<x-admin.audit-table>). */
+    .rt-admin-details { margin-top: .15rem; font-size: 11px; }
+    .rt-admin-details > summary { cursor: pointer; color: var(--color-link); width: max-content; }
+    .rt-admin-details > dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .1rem .6rem; margin-top: .25rem; max-width: 32rem; white-space: normal; overflow-wrap: anywhere; }
+    .rt-admin-details dt { color: var(--color-muted); }
 
     /* Barra fixa de salvar dos formulários. */
     .rt-admin-savebar { position: sticky; bottom: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 1rem; background: var(--color-night-soft); border: 1px solid color-mix(in oklab, var(--color-goldenrod) 60%, transparent); border-radius: .375rem; box-shadow: 0 -2px 10px rgb(0 0 0 / .4); }

@@ -57,7 +57,7 @@ class PlayerController extends Controller
             'payments' => ['payments' => ShopOrder::where('account_id', $account->id)->latest('id')->paginate(20)->withQueryString()],
             'coins' => ['ledger' => CoinLedger::paginate(['account' => $account->id], 25)],
             'bazaar' => $this->bazaar($account),
-            'tickets' => ['allTickets' => Ticket::where('account_id', $account->id)->latest('id')->get()],
+            'tickets' => ['allTickets' => Ticket::where('account_id', $account->id)->latest('id')->paginate(20)->withQueryString()],
             'overview' => ['staffActions' => StaffAuditLog::with('actor')->where('target_type', 'account')->where('target_id', $account->id)
                 ->where('action', '!=', 'account.view')->latest('id')->limit(8)->get()],
             default => [],
@@ -79,7 +79,7 @@ class PlayerController extends Controller
             'accountModel' => $account,
             'tabs' => $tabs,
             'counts' => $counts,
-            'paid' => Shop::money((int) ShopOrder::where('account_id', $account->id)->where('status', 'paid')->sum('amount')),
+            'paid' => Shop::total(ShopOrder::where('account_id', $account->id)->where('status', 'paid')),
             'canAdjustCoins' => $request->user()->can(StaffPermission::CoinsManage->value),
             'canSeePayments' => $request->user()->can(StaffPermission::PaymentsView->value),
         ]);
