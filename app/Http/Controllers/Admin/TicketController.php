@@ -12,6 +12,7 @@ use App\Models\Ticket;
 use App\Models\TicketAttachment;
 use App\Models\TicketMessage;
 use App\Support\AccountLookup;
+use App\Support\Punishments;
 use App\Support\RecoveryClaim;
 use App\Support\TicketMail;
 use App\Support\TicketReplies;
@@ -102,6 +103,7 @@ class TicketController extends Controller
             'knownIssues' => KnownIssue::open()->latest('id')->pluck('title', 'id'),
             'online' => $this->onlineNames(array_filter([$ticket->character_name, $ticket->reported_name])),
             // Personagem denunciado (para pedir a troca de nome direto pela pendência na conta dele).
+            'reportedBanReason' => Punishments::reasonForViolation(data_get($ticket->details, 'violation')),
             'reportedPlayer' => $ticket->reported_name ? DB::connection('canary')->table('players')
                 ->where('name', $ticket->reported_name)->where('deletion', 0)->first(['id', 'account_id']) : null,
         ]);

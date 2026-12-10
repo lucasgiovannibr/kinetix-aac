@@ -98,6 +98,8 @@
                                 @can('players.ban')
                                     <x-button variant="secondary" size="sm" icon="pencil-line" class="mt-1"
                                         :href="route('admin.players.show', ['account' => $reportedPlayer->account_id, 'tab' => 'requirements', 'type' => 'rename_character', 'player' => $reportedPlayer->id, 'ticket' => $ticket->id])">Pedir troca de nome</x-button>
+                                    <x-button variant="danger" size="sm" icon="gavel" class="mt-1"
+                                        :href="route('admin.players.show', ['account' => $reportedPlayer->account_id, 'tab' => 'security', 'ticket' => $ticket->id, 'reason' => $reportedBanReason]).'#banir'">Banir conta</x-button>
                                 @endcan
                             @endif
                         </td></tr>

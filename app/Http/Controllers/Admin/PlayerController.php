@@ -13,6 +13,7 @@ use App\Models\Ticket;
 use App\Support\AccountLookup;
 use App\Support\Bazaar;
 use App\Support\CoinLedger;
+use App\Support\Punishments;
 use App\Support\Shop;
 use App\Support\Worlds;
 use Illuminate\Http\Request;
@@ -98,9 +99,34 @@ class PlayerController extends Controller
             'freeze' => AccountFreeze::with('frozenBy')->active()->where('account_id', $account->id)->latest('id')->first(),
             'freezeHistory' => $tab === 'security' ? AccountFreeze::with(['frozenBy', 'liftedBy'])->where('account_id', $account->id)
                 ->whereNotNull('lifted_at')->latest('id')->limit(10)->get() : collect(),
+            'punish' => $tab === 'security' ? $this->punish($request, $account, $details) : null,
             'freezeLevels' => AccountFreeze::LEVELS,
             'reviewDays' => AccountFreeze::REVIEW_DAYS,
         ]);
+    }
+
+    /**
+     * Aba Segurança: dados dos formulários de banir e de bloquear nome. A duração já vem sugerida pela
+     * reincidência; vindo de uma denúncia (?reason=&ticket=), o motivo chega preenchido.
+     *
+     * @param  array<string, mixed>  $details
+     * @return array<string, mixed>
+     */
+    private function punish(Request $request, Account $account, array $details): array
+    {
+        $reason = (string) $request->query('reason');
+        $ticket = (int) $request->query('ticket');
+
+        return [
+            'reasons' => Punishments::REASONS,
+            'durations' => Punishments::DURATIONS,
+            'suggestedDays' => Punishments::suggestedDays($details['banHistory']->count()),
+            'reason' => array_key_exists($reason, Punishments::REASONS) ? $reason : null,
+            'details' => $ticket ? "Denúncia no ticket #{$ticket}" : null,
+            'characters' => $details['characters']->where('deletion', 0)->pluck('name', 'id')->all(),
+            'namelocks' => Punishments::namelocks($account->id),
+            'ips' => $details['characters']->pluck('ip')->filter()->unique()->values()->all(),
+        ];
     }
 
     /**

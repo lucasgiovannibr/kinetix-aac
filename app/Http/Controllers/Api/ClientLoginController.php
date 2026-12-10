@@ -11,8 +11,10 @@ use App\Models\Canary\Player;
 use App\Models\Canary\PlayerOnline;
 use App\Models\CharacterOption;
 use App\Models\TempPassword;
+use App\Support\AccountLookup;
 use App\Support\CanaryWorld;
 use App\Support\Compendium;
+use App\Support\Punishments;
 use App\Support\TwoFactor;
 use App\Support\World;
 use App\Support\Worlds;
@@ -112,6 +114,12 @@ class ClientLoginController extends Controller
         // Conta congelada para análise (só depois da senha e da 2FA, para não contar a estranhos que a conta existe).
         if (AccountFreeze::activeFor($account->id)?->blocksGame()) {
             return $this->error(3, 'Sua conta está em análise pela equipe e não pode entrar no jogo agora. Veja os detalhes em '.route('account').'.');
+        }
+
+        // IP banido pela equipe: o Canary também recusa na entrada do jogo, aqui o jogador já vê o motivo.
+        $ip = (string) $request->ip();
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) && ($ipBan = Punishments::activeIpBan(AccountLookup::ipValue($ip)))) {
+            return $this->error(3, 'Seu IP está banido: '.($ipBan->reason ?: 'sem motivo informado').'.');
         }
 
         $players = Player::where('account_id', $account->id)

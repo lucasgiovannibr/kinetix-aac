@@ -23,6 +23,9 @@
             @if ($canModerate && ! $freeze)
                 <x-button variant="secondary" size="sm" :href="route('admin.players.show', ['account' => $account['id'], 'tab' => 'security']).'#congelar'" icon="snowflake">Congelar conta</x-button>
             @endif
+            @if ($canModerate && ! $ban && ! $account['staff'])
+                <x-button variant="danger" size="sm" :href="route('admin.players.show', ['account' => $account['id'], 'tab' => 'security']).'#banir'" icon="gavel">Banir conta</x-button>
+            @endif
             @if ($canAdjustCoins)
                 <x-button size="sm" :href="route('admin.players.show', ['account' => $account['id'], 'tab' => 'coins'])" icon="coins">Ajustar coins</x-button>
             @endif
@@ -43,6 +46,15 @@
     @if ($ban)
         <x-alert type="error" icon="gavel" title="Conta banida">
             {{ $ban->reason }} — desde {{ $fmt($ban->banned_at) }}, {{ $ban->until ? 'até '.$fmt($ban->until) : 'permanente' }}. Banida por {{ $ban->by }}.
+            @if ($canModerate)
+                <form method="POST" action="{{ route('admin.players.unban', $account['id']) }}" class="mt-2 flex flex-wrap items-center gap-1.5"
+                    data-confirm="Retirar o banimento? A conta volta a entrar no jogo na hora.">
+                    @csrf
+                    <x-input name="unban_reason" maxlength="255" required placeholder="Por que o banimento foi retirado" aria-label="Motivo para retirar o banimento" class="w-72" />
+                    <x-button variant="secondary" size="sm" icon="lock-open">Retirar banimento</x-button>
+                </form>
+                <x-form.error name="unban_reason" />
+            @endif
         </x-alert>
     @endif
 
@@ -356,6 +368,62 @@
             @break
 
         @case('security')
+            @if ($canModerate)
+                <div class="grid grid-cols-1 gap-4 xl:grid-cols-[3fr_2fr]">
+                    @if (! $ban && ! $account['staff'])
+                        <x-admin.card title="Banir conta" icon="gavel" id="banir" class="self-start">
+                            <form method="POST" action="{{ route('admin.players.ban', $account['id']) }}" class="space-y-3"
+                                data-confirm="Banir a conta {{ $account['name'] }}? Ela não consegue mais entrar no jogo até o fim do prazo.">
+                                @csrf
+                                <div class="grid grid-cols-1 gap-3 md:grid-cols-[2fr_1fr]">
+                                    <x-form-select name="reason" label="Motivo" :options="$punish['reasons']" :selected="old('reason', $punish['reason'])" placeholder="Escolha o motivo" mark="required" required
+                                        hint="O jogador vê este motivo ao tentar entrar." />
+                                    <x-form-select name="days" label="Duração" :options="$punish['durations']" :selected="(string) old('days', $punish['suggestedDays'])" mark="required"
+                                        :hint="$banHistory->isEmpty() ? 'Primeiro banimento da conta.' : $banHistory->count().' banimento(s) anterior(es): a duração já vem aumentada.'" />
+                                </div>
+                                <x-field name="details" label="Detalhe" maxlength="200" :value="old('details', $punish['details'])" mark="optional"
+                                    hint="Vai junto do motivo, ex.: “cavebot em Roshamuul”. Obrigatório em “Outro motivo”." />
+                                @if ($punish['ips'])
+                                    <x-checkbox name="with_ip" hint="{{ implode(', ', $punish['ips']) }}. Cuidado: bloqueia também quem divide a mesma internet (casa, lan house).">Banir também os IPs dos personagens, pelo mesmo prazo</x-checkbox>
+                                @endif
+                                <x-button variant="danger" icon="gavel">Banir conta</x-button>
+                                <p class="text-[11px] text-muted">As sessões do jogo são apagadas. Quem já está dentro do jogo continua até sair.</p>
+                            </form>
+                        </x-admin.card>
+                    @endif
+
+                    <x-admin.card title="Bloquear nome (namelock)" icon="pencil-off" class="self-start">
+                        @if ($punish['namelocks']->isNotEmpty())
+                            <ul class="mb-3 space-y-2">
+                                @foreach ($punish['namelocks'] as $playerId => $lockReason)
+                                    <li class="rounded border border-line p-2 text-[12px]">
+                                        <strong>{{ $punish['characters'][$playerId] ?? '#'.$playerId }}</strong> <span class="text-muted">— {{ $lockReason }}</span>
+                                        <form method="POST" action="{{ route('admin.namelocks.remove', $playerId) }}" class="mt-1.5 flex flex-wrap items-center gap-1.5"
+                                            data-confirm="Retirar o bloqueio de nome? O personagem volta a entrar no jogo com o nome atual.">
+                                            @csrf
+                                            <x-input name="unban_reason" maxlength="255" required placeholder="Motivo" aria-label="Motivo para retirar o bloqueio" class="w-48" />
+                                            <x-button variant="secondary" size="sm" icon="lock-open">Retirar</x-button>
+                                        </form>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                        @if ($punish['characters'])
+                            <form method="POST" action="{{ route('admin.players.namelock', $account['id']) }}" class="space-y-3"
+                                data-confirm="Bloquear o nome deste personagem? Ele não entra no jogo até trocar de nome.">
+                                @csrf
+                                <x-form-select name="player_id" label="Personagem" :options="$punish['characters']" placeholder="Escolha o personagem" mark="required" required />
+                                <x-field name="namelock_reason" label="Motivo" maxlength="255" mark="required" required />
+                                <x-button variant="secondary" icon="pencil-off">Bloquear nome</x-button>
+                                <p class="text-[11px] text-muted">Prefere que o próprio jogador troque, com prazo? Use uma <a href="{{ route('admin.players.show', ['account' => $account['id'], 'tab' => 'requirements', 'type' => 'rename_character']) }}" class="rt-link">pendência de troca de nome</a>.</p>
+                            </form>
+                        @else
+                            <x-admin.empty icon="users">A conta não tem personagens.</x-admin.empty>
+                        @endif
+                    </x-admin.card>
+                </div>
+            @endif
+
             @if ($canModerate && ! $freeze)
                 <x-admin.card title="Congelar conta" icon="snowflake" id="congelar">
                     <form method="POST" action="{{ route('admin.players.freeze', $account['id']) }}" class="space-y-3"

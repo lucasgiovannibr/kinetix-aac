@@ -25,6 +25,12 @@ class StaffAuditLog extends Model
         'account.view' => 'Ficha da conta aberta',
         'account.freeze' => 'Conta congelada para análise',
         'account.unfreeze' => 'Conta liberada da análise',
+        'players.ban' => 'Conta banida',
+        'players.unban' => 'Banimento retirado',
+        'players.ipban' => 'IP banido',
+        'players.ipunban' => 'Banimento de IP retirado',
+        'players.namelock' => 'Nome de personagem bloqueado',
+        'players.unnamelock' => 'Bloqueio de nome retirado',
         'requirement.create' => 'Pendência criada na conta',
         'requirement.cancel' => 'Pendência cancelada',
         'fraud.resolved' => 'Alerta de fraude resolvido',
@@ -114,7 +120,7 @@ class StaffAuditLog extends Model
     ];
 
     /** Ações que mexem em dinheiro, acesso ou punição: aparecem destacadas no log. */
-    public const SENSITIVE = ['staff.grant', 'staff.revoke', 'staff.update', 'coins.adjust', 'order.credit', 'players.ban', 'players.unban', 'account.freeze', 'account.unfreeze'];
+    public const SENSITIVE = ['staff.grant', 'staff.revoke', 'staff.update', 'coins.adjust', 'order.credit', 'players.ban', 'players.unban', 'players.ipban', 'players.ipunban', 'players.namelock', 'players.unnamelock', 'account.freeze', 'account.unfreeze'];
 
     /** Páginas do painel de cada tipo de alvo: [rota, parâmetro, permissão]. */
     private const TARGET_PAGES = [
