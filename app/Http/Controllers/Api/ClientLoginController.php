@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\AccountFreeze;
 use App\Models\Canary\Account;
 use App\Models\Canary\BoostedBoss;
 use App\Models\Canary\BoostedCreature;
@@ -106,6 +107,11 @@ class ClientLoginController extends Controller
             if (! TwoFactor::check($account, $token)) {
                 return $this->error(6, 'Two-factor token is not correct.');
             }
+        }
+
+        // Conta congelada para análise (só depois da senha e da 2FA, para não contar a estranhos que a conta existe).
+        if (AccountFreeze::activeFor($account->id)?->blocksGame()) {
+            return $this->error(3, 'Sua conta está em análise pela equipe e não pode entrar no jogo agora. Veja os detalhes em '.route('account').'.');
         }
 
         $players = Player::where('account_id', $account->id)

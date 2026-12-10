@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\StaffPermission;
 use App\Http\Controllers\Controller;
+use App\Models\AccountFreeze;
+use App\Models\AccountRequirement;
 use App\Models\Canary\Account;
+use App\Models\FraudAlert;
 use App\Models\GameCode;
 use App\Models\ShopOrder;
 use App\Models\StaffAuditLog;
@@ -123,6 +126,10 @@ class DashboardController extends Controller
         $items = [];
 
         if ($can(StaffPermission::PaymentsView)) {
+            $items[] = ['label' => 'Alertas de fraude em aberto', 'icon' => 'shield-alert', 'count' => FraudAlert::open()->count(),
+                'href' => route('admin.fraud'), 'variant' => 'danger'];
+        }
+        if ($can(StaffPermission::PaymentsView)) {
             $items[] = ['label' => 'Pedidos pagos sem crédito', 'icon' => 'receipt', 'count' => ShopOrder::uncredited()->count(),
                 'href' => route('admin.payments', ['status' => 'uncredited']), 'variant' => 'danger'];
         }
@@ -135,6 +142,14 @@ class DashboardController extends Controller
             $items[] = ['label' => 'Leilões travados em Processando', 'icon' => 'store',
                 'count' => DB::connection('canary')->table('character_auctions')->where('status', 2)->where('end_at', '<', now()->subDay()->timestamp)->count(),
                 'href' => route('admin.bazaar', ['status' => 'processing']), 'variant' => 'warning'];
+        }
+        if ($can(StaffPermission::PlayersView)) {
+            $items[] = ['label' => 'Pendências na conta com o prazo vencido', 'icon' => 'list-checks', 'count' => AccountRequirement::overdue()->count(),
+                'href' => route('admin.requirements', ['filter' => 'overdue']), 'variant' => 'info'];
+        }
+        if ($can(StaffPermission::PlayersBan)) {
+            $items[] = ['label' => 'Contas congeladas com a revisão vencida', 'icon' => 'snowflake', 'count' => AccountFreeze::dueForReview()->count(),
+                'href' => route('admin.freezes', ['filter' => 'due']), 'variant' => 'warning'];
         }
         if ($can(StaffPermission::TicketsReply)) {
             $items[] = ['label' => 'Tickets abertos sem responsável', 'icon' => 'user-round-x',

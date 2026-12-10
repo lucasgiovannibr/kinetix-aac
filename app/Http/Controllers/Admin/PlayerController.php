@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\StaffPermission;
 use App\Http\Controllers\Controller;
+use App\Models\AccountFreeze;
+use App\Models\AccountRequirement;
 use App\Models\Canary\Account;
 use App\Models\ShopOrder;
 use App\Models\StaffAuditLog;
@@ -28,7 +30,7 @@ class PlayerController extends Controller
     /** Abas da ficha da conta. */
     private const TABS = [
         'overview' => 'Resumo', 'characters' => 'Personagens', 'payments' => 'Pagamentos', 'coins' => 'Coins',
-        'bazaar' => 'Char Bazaar', 'tickets' => 'Tickets', 'security' => 'Segurança',
+        'bazaar' => 'Char Bazaar', 'tickets' => 'Tickets', 'requirements' => 'Pendências', 'security' => 'Segurança',
     ];
 
     public function index(Request $request): View
@@ -66,6 +68,7 @@ class PlayerController extends Controller
             'coins' => ['ledger' => CoinLedger::paginate(['account' => $account->id], 25)],
             'bazaar' => $this->bazaar($account),
             'tickets' => ['allTickets' => Ticket::where('account_id', $account->id)->latest('id')->paginate(20)->withQueryString()],
+            'requirements' => $this->requirements($request, $account),
             'overview' => ['staffActions' => StaffAuditLog::with('actor')->where('target_type', 'account')->where('target_id', $account->id)
                 ->where('action', '!=', 'account.view')->latest('id')->limit(8)->get()],
             default => [],
@@ -75,6 +78,7 @@ class PlayerController extends Controller
             'characters' => $details['characters']->where('deletion', 0)->count(),
             'payments' => ShopOrder::where('account_id', $account->id)->count(),
             'tickets' => Ticket::where('account_id', $account->id)->count(),
+            'requirements' => AccountRequirement::pending()->where('account_id', $account->id)->count(),
         ];
         $tabs = collect(self::TABS)->map(fn (string $label, string $key) => [
             'label' => $label,
@@ -90,7 +94,32 @@ class PlayerController extends Controller
             'paid' => Shop::total(ShopOrder::where('account_id', $account->id)->where('status', 'paid')),
             'canAdjustCoins' => $request->user()->can(StaffPermission::CoinsManage->value),
             'canSeePayments' => $request->user()->can(StaffPermission::PaymentsView->value),
+            'canModerate' => $request->user()->can(StaffPermission::PlayersBan->value, Worlds::default()),
+            'freeze' => AccountFreeze::with('frozenBy')->active()->where('account_id', $account->id)->latest('id')->first(),
+            'freezeHistory' => $tab === 'security' ? AccountFreeze::with(['frozenBy', 'liftedBy'])->where('account_id', $account->id)
+                ->whereNotNull('lifted_at')->latest('id')->limit(10)->get() : collect(),
+            'freezeLevels' => AccountFreeze::LEVELS,
+            'reviewDays' => AccountFreeze::REVIEW_DAYS,
         ]);
+    }
+
+    /**
+     * Aba Pendências: histórico da conta e o formulário de nova pendência. Vindo de um ticket de denúncia
+     * (?type=rename_character&player=ID&ticket=ID), o formulário já chega preenchido.
+     */
+    private function requirements(Request $request, Account $account): array
+    {
+        return [
+            'requirements' => AccountRequirement::with(['creator', 'canceller'])->where('account_id', $account->id)->latest('id')->get(),
+            'requirementTypes' => AccountRequirement::TYPES,
+            'requirementDueDays' => AccountRequirement::DUE_DAYS,
+            'requirementCharacters' => $account->players()->where('deletion', 0)->orderBy('name')->pluck('name', 'id')->all(),
+            'prefill' => [
+                'type' => array_key_exists($t = (string) $request->query('type'), AccountRequirement::TYPES) ? $t : 'rename_character',
+                'player' => (int) $request->query('player') ?: null,
+                'ticket' => (int) $request->query('ticket') ?: null,
+            ],
+        ];
     }
 
     /** Leilões em que a conta vendeu um personagem e os lances que ela deu. */

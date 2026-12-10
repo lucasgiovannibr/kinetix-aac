@@ -3,7 +3,10 @@
 namespace App\Support;
 
 use App\Enums\StaffPermission;
+use App\Models\AccountFreeze;
+use App\Models\AccountRequirement;
 use App\Models\Canary\Account;
+use App\Models\FraudAlert;
 use App\Models\KnownIssue;
 use App\Models\ShopOrder;
 use App\Models\Ticket;
@@ -14,7 +17,7 @@ use Illuminate\Support\Facades\Route;
 /**
  * Menu lateral do painel da equipe, agrupado por área. Cada item só aparece para quem tem a permissão dele;
  * grupo sem item visível some. Item cuja rota ainda não existe aparece como "Em breve". Alguns itens mostram
- * um contador do que espera a equipe (tickets sem resposta, pagamentos sem crédito, parceiros para avaliar).
+ * um contador do que espera a equipe (tickets sem resposta, pagamentos sem crédito, parceiros para avaliar, congelamentos com a revisão vencida, pendências vencidas, alertas de fraude).
  */
 class AdminMenu
 {
@@ -25,11 +28,15 @@ class AdminMenu
         ],
         'Jogadores' => [
             ['Contas', 'user-search', 'admin.players', StaffPermission::PlayersView, null],
+            ['Contas congeladas', 'snowflake', 'admin.freezes', StaffPermission::PlayersBan, 'freezes'],
+            ['Pendências', 'list-checks', 'admin.requirements', StaffPermission::PlayersView, 'requirements'],
             ['Banimentos', 'gavel', 'admin.bans', StaffPermission::PlayersBan, null],
         ],
         'Financeiro' => [
             ['Pagamentos', 'receipt', 'admin.payments', StaffPermission::PaymentsView, 'uncredited'],
             ['Coins', 'coins', 'admin.coins', StaffPermission::PaymentsView, null],
+            ['Economia', 'chart-line', 'admin.economy', StaffPermission::PaymentsView, null],
+            ['Antifraude', 'shield-alert', 'admin.fraud', StaffPermission::PaymentsView, 'fraud'],
             ['Códigos', 'ticket', 'admin.codes', StaffPermission::CodesManage, null],
         ],
         'Mercado' => [
@@ -88,6 +95,9 @@ class AdminMenu
             'partners' => TwitchPartnerApplication::where('status', 'pending')->count(),
             'tutors' => TutorApplication::where('status', 'pending')->count(),
             'issues' => KnownIssue::open()->count(),
+            'freezes' => AccountFreeze::dueForReview()->count(),
+            'requirements' => AccountRequirement::overdue()->count(),
+            'fraud' => FraudAlert::open()->count(),
             default => 0,
         };
     }

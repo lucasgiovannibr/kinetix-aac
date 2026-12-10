@@ -3,13 +3,18 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AccountExtrasController;
 use App\Http\Controllers\AccountProfileController;
+use App\Http\Controllers\AccountRequirementController;
 use App\Http\Controllers\AccountSecurityController;
 use App\Http\Controllers\AccountServicesController;
+use App\Http\Controllers\Admin\AccountFreezeController as AdminAccountFreezeController;
+use App\Http\Controllers\Admin\AccountRequirementController as AdminAccountRequirementController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\BazaarController as AdminBazaarController;
 use App\Http\Controllers\Admin\ChangelogController as AdminChangelogController;
 use App\Http\Controllers\Admin\CoinController as AdminCoinController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\EconomyController as AdminEconomyController;
+use App\Http\Controllers\Admin\FraudAlertController as AdminFraudAlertController;
 use App\Http\Controllers\Admin\GameCodeController as AdminGameCodeController;
 use App\Http\Controllers\Admin\KnownIssueController as AdminKnownIssueController;
 use App\Http\Controllers\Admin\NewsController as AdminNewsController;
@@ -126,7 +131,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/bazaar/watched', [BazaarController::class, 'watched'])->name('bazaar.watched');
     Route::post('/bazaar/{auction}/watch', [BazaarController::class, 'toggleWatch'])->whereNumber('auction')->middleware('throttle:30,1')->name('bazaar.watch');
     Route::get('/bazaar/{auction}/bid', [BazaarController::class, 'confirmBid'])->whereNumber('auction')->name('bazaar.bid');
-    Route::post('/bazaar/{auction}/bid', [BazaarController::class, 'placeBid'])->whereNumber('auction')->middleware('throttle:20,1')->name('bazaar.bid.store');
+    Route::post('/bazaar/{auction}/bid', [BazaarController::class, 'placeBid'])->whereNumber('auction')->middleware(['throttle:20,1', 'not-frozen'])->name('bazaar.bid.store');
 });
 Route::get('/bans', [BanController::class, 'index'])->name('bans');
 Route::get('/polls', [PollController::class, 'index'])->name('polls');
@@ -189,19 +194,19 @@ Route::middleware('auth')->group(function () {
     Route::post('/account/2fa/disable', [TwoFactorController::class, 'disable'])->middleware('throttle:10,1')->name('account.2fa.disable');
     Route::get('/account/subscriptions', [AccountServicesController::class, 'subscriptions'])->name('account.subscriptions');
     Route::get('/account/game-code', [AccountServicesController::class, 'gameCode'])->name('account.game-code');
-    Route::post('/account/game-code', [AccountServicesController::class, 'redeem'])->middleware('throttle:10,1')->name('account.game-code.redeem');
+    Route::post('/account/game-code', [AccountServicesController::class, 'redeem'])->middleware(['throttle:10,1', 'not-frozen'])->name('account.game-code.redeem');
     Route::get('/account/recovery-key', [AccountServicesController::class, 'recoveryKey'])->name('account.recovery-key');
     Route::post('/account/recovery-key/confirm', [AccountServicesController::class, 'confirmRecoveryKey'])->name('account.recovery-key.confirm');
     Route::get('/account/badges', [AccountExtrasController::class, 'badges'])->name('account.badges');
     Route::post('/account/badges', [AccountExtrasController::class, 'saveBadges'])->name('account.badges.update');
     Route::get('/account/terminate', [AccountExtrasController::class, 'terminate'])->name('account.terminate');
-    Route::post('/account/terminate', [AccountExtrasController::class, 'requestTermination'])->middleware('throttle:6,1')->name('account.terminate.request');
+    Route::post('/account/terminate', [AccountExtrasController::class, 'requestTermination'])->middleware(['throttle:6,1', 'not-frozen'])->name('account.terminate.request');
     Route::post('/account/terminate/cancel', [AccountExtrasController::class, 'cancelTermination'])->name('account.terminate.cancel');
     // Segurança da conta
     Route::get('/account/password', [AccountSecurityController::class, 'password'])->name('account.password');
     Route::post('/account/password', [AccountSecurityController::class, 'updatePassword'])->middleware('throttle:6,1')->name('account.password.update');
     Route::get('/account/email', [AccountSecurityController::class, 'email'])->name('account.email');
-    Route::post('/account/email', [AccountSecurityController::class, 'updateEmail'])->middleware('throttle:6,1')->name('account.email.update');
+    Route::post('/account/email', [AccountSecurityController::class, 'updateEmail'])->middleware(['throttle:6,1', 'not-frozen'])->name('account.email.update');
     Route::get('/account/sessions', [AccountSecurityController::class, 'sessions'])->name('account.sessions');
     Route::delete('/account/sessions/others', [AccountSecurityController::class, 'destroyOtherSessions'])->name('account.sessions.others');
     Route::delete('/account/sessions/{id}', [AccountSecurityController::class, 'destroySession'])->name('account.sessions.destroy');
@@ -212,6 +217,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/account/twitch/apply', [TwitchController::class, 'apply'])->middleware('throttle:5,1')->name('account.twitch.apply');
     Route::get('/account/tutor', [TutorController::class, 'index'])->name('account.tutor');
     Route::post('/account/tutor', [TutorController::class, 'apply'])->middleware('throttle:5,1')->name('account.tutor.apply');
+    // Pendências pedidas pela equipe (troca de nome, advertência, 2FA).
+    Route::controller(AccountRequirementController::class)->group(function () {
+        Route::get('/account/pending', 'index')->name('account.requirements');
+        Route::post('/account/pending/{requirement}/acknowledge', 'acknowledge')->whereNumber('requirement')->name('account.requirements.acknowledge');
+        Route::get('/account/pending/{requirement}/rename', 'rename')->whereNumber('requirement')->name('account.requirements.rename');
+        Route::post('/account/pending/{requirement}/rename', 'updateName')->whereNumber('requirement')->middleware('throttle:10,1')->name('account.requirements.rename.update');
+    });
     Route::get('/account/connections', [ConnectionController::class, 'index'])->name('account.connections');
     Route::delete('/account/connections/{provider}', [ConnectionController::class, 'destroy'])->name('account.connections.destroy');
     // Oculto e principal: aparecem na lista "Select Character" do client.
@@ -225,7 +237,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/account/characters/{player}/achievements', [CharacterController::class, 'achievements'])->whereNumber('player')->name('account.characters.achievements');
     Route::get('/account/characters/{player}/delete', [CharacterController::class, 'delete'])->whereNumber('player')->name('account.characters.delete');
     Route::post('/account/characters/{player}/delete/cancel', [CharacterController::class, 'cancelDeletion'])->whereNumber('player')->name('account.characters.delete.cancel');
-    Route::delete('/account/characters/{player}', [CharacterController::class, 'destroy'])->whereNumber('player')->middleware('throttle:6,1')->name('account.characters.destroy');
+    Route::delete('/account/characters/{player}', [CharacterController::class, 'destroy'])->whereNumber('player')->middleware(['throttle:6,1', 'not-frozen'])->name('account.characters.destroy');
 
     // Tickets de suporte
     Route::get('/support', [TicketController::class, 'index'])->name('support');
@@ -257,7 +269,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/shop/subscriptions/cancel', [ShopController::class, 'cancelSubscription'])->name('shop.subscriptions.cancel');
     Route::get('/shop/orders/{order}', [ShopController::class, 'done'])->whereNumber('order')->name('shop.done');
     Route::get('/shop/{product}', [ShopController::class, 'review'])->name('shop.review');
-    Route::post('/shop/{product}', [ShopController::class, 'checkout'])->middleware('throttle:10,1')->name('shop.checkout');
+    Route::post('/shop/{product}', [ShopController::class, 'checkout'])->middleware(['throttle:10,1', 'not-frozen'])->name('shop.checkout');
 });
 Route::post('/stripe/webhook', [ShopController::class, 'webhook'])->name('stripe.webhook');
 
@@ -266,6 +278,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/players', [AdminPlayerController::class, 'index'])->name('players');
     Route::get('/players/{account}', [AdminPlayerController::class, 'show'])->whereNumber('account')->name('players.show');
+    Route::post('/players/{account}/freeze', [AdminAccountFreezeController::class, 'store'])->whereNumber('account')->name('players.freeze');
+    Route::get('/freezes', [AdminAccountFreezeController::class, 'index'])->name('freezes');
+    Route::post('/players/{account}/requirements', [AdminAccountRequirementController::class, 'store'])->whereNumber('account')->name('players.requirements.store');
+    Route::get('/requirements', [AdminAccountRequirementController::class, 'index'])->name('requirements');
+    Route::post('/requirements/{requirement}/cancel', [AdminAccountRequirementController::class, 'cancel'])->whereNumber('requirement')->name('requirements.cancel');
+    Route::post('/freezes/{freeze}/lift', [AdminAccountFreezeController::class, 'lift'])->whereNumber('freeze')->name('freezes.lift');
     Route::middleware('can:news.manage')->controller(AdminNewsController::class)->group(function () {
         Route::get('/news', 'index')->name('news');
         Route::get('/news/create', 'create')->name('news.create');
@@ -321,6 +339,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
         Route::get('/payments/{order}', [AdminPaymentController::class, 'show'])->whereNumber('order')->name('payments.show');
         Route::post('/payments/{order}/credit', [AdminPaymentController::class, 'credit'])->whereNumber('order')->middleware('can:coins.manage')->name('payments.credit');
         Route::get('/coins', [AdminCoinController::class, 'index'])->name('coins');
+        Route::get('/economy', [AdminEconomyController::class, 'index'])->name('economy');
+        Route::get('/fraud', [AdminFraudAlertController::class, 'index'])->name('fraud');
+        Route::post('/fraud/scan', [AdminFraudAlertController::class, 'scan'])->middleware('throttle:6,1')->name('fraud.scan');
+        Route::post('/fraud/{alert}/close', [AdminFraudAlertController::class, 'close'])->whereNumber('alert')->name('fraud.close');
         Route::get('/coins/export', [AdminCoinController::class, 'export'])->name('coins.export');
         Route::get('/coins/lookup', [AdminCoinController::class, 'lookup'])->middleware('can:coins.manage')->name('coins.lookup');
         Route::post('/coins/adjust', [AdminCoinController::class, 'adjust'])->middleware('can:coins.manage')->name('coins.adjust');

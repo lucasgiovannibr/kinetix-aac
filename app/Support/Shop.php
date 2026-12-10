@@ -2,7 +2,10 @@
 
 namespace App\Support;
 
+use App\Models\AccountFreeze;
+use App\Models\Canary\Account;
 use App\Models\Canary\PlayerOnline;
+use App\Models\FraudAlert;
 use App\Models\ShopOrder;
 use App\Models\ShopSubscription;
 use Illuminate\Database\Eloquent\Builder;
@@ -218,6 +221,10 @@ class Shop
                         'account_id' => $order->account_id, 'product_id' => $order->product_id, 'status' => 'active',
                     ]);
                 }
+                // Guardado para achar o pedido se o pagamento for contestado (o aviso de contestação só traz o payment_intent).
+                if (is_string($obj['payment_intent'] ?? null)) {
+                    $order->update(['stripe_payment_intent_id' => $obj['payment_intent']]);
+                }
                 if (($obj['payment_status'] ?? '') === 'paid' && (int) ($obj['amount_total'] ?? -1) === $order->amount
                     && strtolower($obj['currency'] ?? '') === $order->currency) {
                     self::markPaid($order);
@@ -237,6 +244,10 @@ class Shop
 
             case 'invoice.paid':
                 self::subscriptionRenewal($obj);
+                break;
+
+            case 'charge.dispute.created':
+                self::disputeOpened($obj);
                 break;
 
             case 'customer.subscription.updated':
@@ -259,6 +270,60 @@ class Shop
         return $order && $order->stripe_session_id === ($session['id'] ?? null) ? $order : null;
     }
 
+    /**
+     * O comprador contestou o pagamento no banco (chargeback): marca o pedido, cria um alerta no antifraude e,
+     * se ot.fraud.freeze_on_dispute, congela a economia da conta enquanto a equipe analisa.
+     */
+    private static function disputeOpened(array $dispute): void
+    {
+        $order = self::orderForDispute($dispute);
+        $order?->update(['disputed_at' => now()]);
+        $amount = self::money((int) ($dispute['amount'] ?? 0), $dispute['currency'] ?? null);
+        $reason = (string) ($dispute['reason'] ?? 'não informado');
+
+        FraudAlert::raise('dispute', 'dispute:'.($dispute['id'] ?? $dispute['charge'] ?? '?'), $order?->account_id, 'danger',
+            $order ? "Pagamento do pedido #{$order->id} contestado no banco ({$amount})" : "Pagamento contestado no Stripe sem pedido achado ({$amount})",
+            array_filter(['Pedido' => $order ? "#{$order->id} {$order->product_name}" : null, 'Coins do pedido' => $order?->coins,
+                'Motivo dado pelo banco' => $reason, 'Cobrança no Stripe' => $dispute['charge'] ?? null]));
+
+        if ($order && config('ot.fraud.freeze_on_dispute') && ! AccountFreeze::activeFor($order->account_id) && ($account = Account::find($order->account_id))) {
+            AccountFreezes::freeze($account, [
+                'level' => 'economy',
+                'reason' => "Contestação de pagamento no Stripe (pedido #{$order->id}, motivo: {$reason})",
+                'player_message' => "Olá! O pagamento do pedido #{$order->id} foi contestado junto ao banco ou à operadora do cartão. "
+                    .'Enquanto isso é analisado, as ações de valor da sua conta ficam bloqueadas. Se a contestação foi um engano, responda este ticket.',
+                'review_days' => 7,
+            ]);
+        }
+    }
+
+    /** Pedido da contestação: pelo payment_intent guardado; nos pedidos antigos, perguntando ao Stripe. */
+    private static function orderForDispute(array $dispute): ?ShopOrder
+    {
+        $intent = is_string($dispute['payment_intent'] ?? null) ? $dispute['payment_intent'] : null;
+        if ($intent && ($order = ShopOrder::where('stripe_payment_intent_id', $intent)->first())) {
+            return $order;
+        }
+
+        try {
+            if ($intent) {
+                $sessionId = self::api('GET', '/checkout/sessions?payment_intent='.urlencode($intent))['data'][0]['id'] ?? null;
+                if ($sessionId && ($order = ShopOrder::where('stripe_session_id', $sessionId)->first())) {
+                    return $order;
+                }
+            }
+            if (is_string($dispute['charge'] ?? null)) {
+                $invoice = self::api('GET', '/charges/'.urlencode($dispute['charge']))['invoice'] ?? null;
+
+                return $invoice ? ShopOrder::where('stripe_invoice_id', $invoice)->first() : null;
+            }
+        } catch (RuntimeException) {
+            // Sem resposta do Stripe: o alerta é criado mesmo assim, sem o pedido.
+        }
+
+        return null;
+    }
+
     /** Renovações mensais viram um pedido novo (a primeira cobrança já foi creditada pelo checkout). */
     private static function subscriptionRenewal(array $invoice): void
     {
@@ -276,6 +341,7 @@ class Shop
             'product_name' => $plan['name'].' (renovação)', 'coins' => $plan['coins'], 'vip_days' => $plan['days'],
             'amount' => (int) ($invoice['amount_paid'] ?? 0), 'currency' => strtolower($invoice['currency'] ?? config('ot.shop.currency')),
             'stripe_subscription_id' => $subId, 'stripe_invoice_id' => $invoice['id'],
+            'stripe_payment_intent_id' => is_string($invoice['payment_intent'] ?? null) ? $invoice['payment_intent'] : null,
         ]);
         self::markPaid($order);
     }

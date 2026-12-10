@@ -258,6 +258,18 @@
         </div>
     </x-panel>
 
+    <x-panel title="Conta em análise (x-account.freeze-notice)" icon="snowflake">
+        <x-account.freeze-notice :freeze="new \App\Models\AccountFreeze(['level' => 'full', 'ticket_id' => null])" />
+        <x-account.freeze-notice :freeze="new \App\Models\AccountFreeze(['level' => 'economy', 'ticket_id' => null])" />
+    </x-panel>
+
+    <x-panel title="Pendências da conta (x-account.requirements-notice)" icon="list-checks">
+        <x-account.requirements-notice :requirements="collect([
+            new \App\Models\AccountRequirement(['type' => 'rename_character', 'player_name' => 'Xx Matador Xx', 'status' => 'pending', 'due_at' => now()->addDays(3)]),
+            new \App\Models\AccountRequirement(['type' => 'enable_two_factor', 'status' => 'pending', 'due_at' => now()->subDay()]),
+        ])" />
+    </x-panel>
+
     <x-panel title="Conquistas por grau (x-account.achievement-group)" icon="trophy">
         <form data-max-checked="5">
             <x-account.achievement-group :grade="2" :selected="['Alumni']" :per-page="2" :items="[

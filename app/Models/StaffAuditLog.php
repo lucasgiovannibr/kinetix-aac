@@ -23,6 +23,12 @@ class StaffAuditLog extends Model
         'staff.revoke' => 'Cargo na equipe retirado',
         'staff.update' => 'Cargo na equipe alterado',
         'account.view' => 'Ficha da conta aberta',
+        'account.freeze' => 'Conta congelada para análise',
+        'account.unfreeze' => 'Conta liberada da análise',
+        'requirement.create' => 'Pendência criada na conta',
+        'requirement.cancel' => 'Pendência cancelada',
+        'fraud.resolved' => 'Alerta de fraude resolvido',
+        'fraud.dismissed' => 'Alerta de fraude marcado como falso positivo',
         'news.create' => 'Notícia criada',
         'news.update' => 'Notícia editada',
         'news.delete' => 'Notícia excluída',
@@ -104,11 +110,11 @@ class StaffAuditLog extends Model
     public const GROUPS = [
         'staff' => 'Equipe', 'account' => 'Contas', 'players' => 'Jogadores', 'coins' => 'Coins', 'order' => 'Pagamentos', 'audit' => 'Auditoria',
         'code' => 'Códigos', 'ticket' => 'Tickets', 'news' => 'Notícias', 'changelog' => 'Changelog', 'poll' => 'Enquetes',
-        'partner' => 'Parceiros',
+        'partner' => 'Parceiros', 'requirement' => 'Pendências', 'fraud' => 'Antifraude',
     ];
 
     /** Ações que mexem em dinheiro, acesso ou punição: aparecem destacadas no log. */
-    public const SENSITIVE = ['staff.grant', 'staff.revoke', 'staff.update', 'coins.adjust', 'order.credit', 'players.ban', 'players.unban'];
+    public const SENSITIVE = ['staff.grant', 'staff.revoke', 'staff.update', 'coins.adjust', 'order.credit', 'players.ban', 'players.unban', 'account.freeze', 'account.unfreeze'];
 
     /** Páginas do painel de cada tipo de alvo: [rota, parâmetro, permissão]. */
     private const TARGET_PAGES = [

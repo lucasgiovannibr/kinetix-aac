@@ -19,7 +19,7 @@ class ShopOrder extends Model
 
     protected function casts(): array
     {
-        return ['paid_at' => 'datetime', 'coins_credited_at' => 'datetime', 'vip_credited_at' => 'datetime'];
+        return ['paid_at' => 'datetime', 'coins_credited_at' => 'datetime', 'vip_credited_at' => 'datetime', 'disputed_at' => 'datetime'];
     }
 
     /** Pedidos pagos em que ainda falta creditar coins ou VIP (a mesma regra de awaitingCredit(), para consultas). */

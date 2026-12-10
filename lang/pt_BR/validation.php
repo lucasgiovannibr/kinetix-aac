@@ -249,5 +249,11 @@ return [
         'worlds' => 'mundos',
         'worlds.*' => 'mundo',
         'reason' => 'motivo',
+        'player_message' => 'mensagem para o jogador',
+        'review_days' => 'prazo de revisão',
+        'lift_reason' => 'motivo da liberação',
+        'player_id' => 'personagem',
+        'due_days' => 'prazo',
+        'note' => 'observação',
     ],
 ];

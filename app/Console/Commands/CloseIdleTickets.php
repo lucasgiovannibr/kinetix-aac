@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\AccountFreeze;
 use App\Models\Ticket;
 use App\Support\TicketMail;
 use Illuminate\Console\Command;
@@ -23,7 +24,8 @@ class CloseIdleTickets extends Command
         }
 
         $closed = 0;
-        Ticket::idle($days)->orderBy('id')->each(function (Ticket $ticket) use ($days, &$closed) {
+        // O ticket de uma conta congelada é o canal da análise: fica aberto até a equipe liberar a conta.
+        Ticket::idle($days)->whereNotIn('id', AccountFreeze::active()->whereNotNull('ticket_id')->select('ticket_id'))->orderBy('id')->each(function (Ticket $ticket) use ($days, &$closed) {
             DB::transaction(function () use ($ticket, $days) {
                 $ticket->messages()->create([
                     'from_staff' => true,

@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Enums\StaffPermission;
+use App\Models\AccountFreeze;
+use App\Models\AccountRequirement;
 use App\Models\Canary\Account;
 use App\Models\Canary\BoostedBoss;
 use App\Models\Canary\BoostedCreature;
@@ -47,6 +49,12 @@ class AppServiceProvider extends ServiceProvider
             $view->with('adminMenu', $account ? AdminMenu::for($account) : [])
                 ->with('staffMember', $account?->staffMember?->setRelation('account', $account));
         });
+
+        // Avisos da área da conta: congelamento para análise e pendências pedidas pela equipe.
+        View::composer(['account.show', 'account.manage'], fn ($view) => $view->with([
+            'accountFreeze' => auth()->check() ? AccountFreeze::activeFor((int) auth()->id()) : null,
+            'pendingRequirements' => auth()->check() ? AccountRequirement::pending()->where('account_id', auth()->id())->orderBy('due_at')->get() : collect(),
+        ]));
 
         // Mundo principal para as páginas que ainda mostram um mundo só (até terem seletor de mundo).
         View::composer([

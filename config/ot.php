@@ -199,6 +199,23 @@ return [
         'partner_requirements' => 'Webcam nas lives e lives exclusivamente do servidor. Não há mínimo de seguidores nem de viewers.',
     ],
 
+    // Antifraude (/admin/fraud): limites das regras de App\Support\FraudDetector (rodam por ot:detect-fraud).
+    'fraud' => [
+        // Conta nova (criada há menos de N dias) que recebeu pelo menos X coins transferidas.
+        'new_account_days' => (int) env('OT_FRAUD_NEW_ACCOUNT_DAYS', 7),
+        'new_account_transfer_coins' => (int) env('OT_FRAUD_NEW_ACCOUNT_COINS', 250),
+        // Uma conta recebendo coins de N personagens diferentes em X dias.
+        'funnel_senders' => (int) env('OT_FRAUD_FUNNEL_SENDERS', 3),
+        'funnel_days' => (int) env('OT_FRAUD_FUNNEL_DAYS', 7),
+        // Comprou na loja e transferiu pelo menos X% das coins em até N horas.
+        'buy_transfer_hours' => (int) env('OT_FRAUD_BUY_TRANSFER_HOURS', 48),
+        'buy_transfer_share' => (int) env('OT_FRAUD_BUY_TRANSFER_SHARE', 50),
+        // Ajuste de coins pela equipe a partir deste valor vira alerta para conferência.
+        'staff_adjust_coins' => (int) env('OT_FRAUD_STAFF_ADJUST_COINS', 1000),
+        // Contestação de pagamento no Stripe congela a economia da conta na hora.
+        'freeze_on_dispute' => (bool) env('OT_FRAUD_FREEZE_ON_DISPUTE', true),
+    ],
+
     // Painel da equipe (/admin). Exigir verificação em duas etapas para entrar: deixe true em produção.
     // OT_ADMIN_REQUIRE_2FA=false só para desenvolvimento.
     'admin' => [

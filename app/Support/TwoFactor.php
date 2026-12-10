@@ -22,6 +22,8 @@ class TwoFactor
             'method' => $method, 'secret' => $secret ? Crypt::encryptString($secret) : null,
             'last_step' => $step, 'created_at' => now(), 'updated_at' => now(),
         ]);
+        // Pendência "ativar a 2FA" pedida pela equipe: resolve na hora.
+        AccountRequirements::syncTwoFactor($accountId);
     }
 
     public static function disable(int $accountId): void

@@ -11,6 +11,7 @@
     <x-admin.page-header :title="$account['name']" :crumbs="['Jogadores' => null, 'Contas' => route('admin.players')]">
         <x-slot:badges>
             @if ($ban)<x-badge variant="danger" icon="gavel">Banida</x-badge>@endif
+            @if ($freeze)<x-badge :variant="$freeze->blocksGame() ? 'danger' : 'warning'" icon="snowflake">Congelada · {{ $freeze->levelLabel() }}</x-badge>@endif
             @if ($account['vip_days'] > 0)<x-badge variant="gold" soft icon="crown">VIP {{ $account['vip_days'] }} dias</x-badge>@endif
             @if ($account['staff'])<x-badge variant="info" soft>{{ $account['staff']->role->label() }}</x-badge>@endif
             @if ($characters->contains('online', true))<x-badge variant="success" soft icon="wifi">Online</x-badge>@endif
@@ -19,6 +20,9 @@
             @can('audit.view')
                 <x-button variant="secondary" size="sm" :href="route('admin.audit', ['target' => 'account:'.$account['id']])" icon="history">Histórico no log</x-button>
             @endcan
+            @if ($canModerate && ! $freeze)
+                <x-button variant="secondary" size="sm" :href="route('admin.players.show', ['account' => $account['id'], 'tab' => 'security']).'#congelar'" icon="snowflake">Congelar conta</x-button>
+            @endif
             @if ($canAdjustCoins)
                 <x-button size="sm" :href="route('admin.players.show', ['account' => $account['id'], 'tab' => 'coins'])" icon="coins">Ajustar coins</x-button>
             @endif
@@ -39,6 +43,30 @@
     @if ($ban)
         <x-alert type="error" icon="gavel" title="Conta banida">
             {{ $ban->reason }} — desde {{ $fmt($ban->banned_at) }}, {{ $ban->until ? 'até '.$fmt($ban->until) : 'permanente' }}. Banida por {{ $ban->by }}.
+        </x-alert>
+    @endif
+
+    @if ($freeze)
+        <x-alert :type="$freeze->isDueForReview() ? 'error' : 'warning'" icon="snowflake" title="Conta congelada para análise ({{ $freeze->levelLabel() }})">
+            <p>{{ $freeze->reason }}</p>
+            <p class="mt-1 text-[11px]">
+                {{ $freeze->levelDescription() }} Congelada em {{ $fmt($freeze->created_at) }} por {{ $freeze->frozenBy?->name ?? '—' }}.
+                Revisar até <strong>{{ $freeze->review_at->format('d/m/Y') }}</strong>@if ($freeze->isDueForReview()) (vencido)@endif.
+                @if ($freeze->ticket_id)
+                    @can('tickets.reply')
+                        Conversa com o jogador no <a href="{{ route('admin.tickets.show', $freeze->ticket_id) }}" class="rt-link">ticket #{{ $freeze->ticket_id }}</a>.
+                    @endcan
+                @endif
+            </p>
+            @if ($canModerate)
+                <form method="POST" action="{{ route('admin.freezes.lift', $freeze) }}" class="mt-2 flex flex-wrap items-center gap-1.5"
+                    data-confirm="Liberar a conta? O jogador é avisado no ticket e o ticket é fechado.">
+                    @csrf
+                    <x-input name="lift_reason" maxlength="255" required placeholder="Conclusão da análise (só a equipe vê)" aria-label="Motivo da liberação" class="w-72" />
+                    <x-button variant="success" size="sm" icon="lock-open">Liberar conta</x-button>
+                </form>
+                <x-form.error name="lift_reason" />
+            @endif
         </x-alert>
     @endif
 
@@ -72,7 +100,7 @@
                                     @endif
                                 </td>
                             </tr>
-                            <tr><th>Situação</th><td>@if ($ban)<x-badge variant="danger" soft>Banida</x-badge>@else<x-badge variant="success" soft>Sem banimento</x-badge>@endif</td></tr>
+                            <tr><th>Situação</th><td>@if ($ban)<x-badge variant="danger" soft>Banida</x-badge>@elseif ($freeze)<x-badge variant="warning" soft>Em análise</x-badge>@else<x-badge variant="success" soft>Sem banimento</x-badge>@endif</td></tr>
                             <tr><th>Banimentos anteriores</th><td>{{ $banHistory->count() }}</td></tr>
                             <tr><th>Contas com o mesmo IP</th><td>{{ $sharedIp->pluck('account_id')->unique()->count() }}</td></tr>
                             <tr><th>Equipe do site</th><td>{{ $account['staff'] ? $account['staff']->role->label() : 'Não' }}</td></tr>
@@ -254,7 +282,125 @@
             </x-admin.card>
             @break
 
+        @case('requirements')
+            @if ($canModerate)
+                <x-admin.card title="Nova pendência" icon="list-plus">
+                    <form method="POST" action="{{ route('admin.players.requirements.store', $account['id']) }}" class="space-y-3"
+                        data-confirm="Criar a pendência? O jogador é avisado por e-mail e na página da conta.">
+                        @csrf
+                        @if ($prefill['ticket'])<input type="hidden" name="source_ticket_id" value="{{ $prefill['ticket'] }}">@endif
+                        <fieldset>
+                            <x-form.label mark="required">O que o jogador precisa fazer</x-form.label>
+                            <div class="grid gap-2 md:grid-cols-3">
+                                @foreach ($requirementTypes as $key => [$title, $icon, $consequence])
+                                    <x-form.choice name="type" :value="$key" :title="$title" :icon="$icon" :description="'Se vencer: '.$consequence" :checked="$prefill['type'] === $key" />
+                                @endforeach
+                            </div>
+                            <x-form.error name="type" />
+                        </fieldset>
+                        <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                            <x-form-select name="player_id" label="Personagem" :options="$requirementCharacters" :selected="$prefill['player']" placeholder="Escolha o personagem"
+                                hint="Só para a troca de nome." />
+                            <x-form-select name="due_days" label="Prazo" :options="$requirementDueDays" selected="3" mark="required" />
+                        </div>
+                        <x-textarea name="message" label="Mensagem para o jogador" mark="required" maxlength="2000" rows="3" required
+                            placeholder="Ex.: O nome do seu personagem foi denunciado por não seguir as regras de nomes. Escolha um novo nome."
+                            hint="Aparece na página de pendências da conta e no e-mail." />
+                        <x-button variant="danger" icon="list-plus">Criar pendência</x-button>
+                    </form>
+                </x-admin.card>
+            @endif
+
+            <x-admin.card title="Pendências da conta" icon="list-checks" flush>
+                @if ($requirements->isEmpty())
+                    <x-admin.empty icon="list-checks">A equipe nunca pediu nada a esta conta.</x-admin.empty>
+                @else
+                    <x-table scroll class="min-w-max">
+                        <thead><tr><th>Pendência</th><th>Situação</th><th>Prazo</th><th>Criada</th><th>Resultado</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach ($requirements as $r)
+                                <tr>
+                                    <td>
+                                        <span class="inline-flex items-center gap-1 font-semibold"><x-icon :name="$r->typeIcon()" class="h-3 w-3" />{{ $r->typeLabel() }}</span>
+                                        @if ($r->player_name)<span class="block text-[10px] text-muted">{{ $r->player_name }}</span>@endif
+                                        <span class="block max-w-xs whitespace-normal text-[10px] text-muted">“{{ str($r->message)->limit(120) }}”</span>
+                                    </td>
+                                    <td><x-badge :variant="$r->statusVariant()" soft>{{ $r->statusLabel() }}</x-badge></td>
+                                    <td class="whitespace-nowrap">{{ $fmt($r->due_at) }}</td>
+                                    <td class="whitespace-nowrap">{{ $fmt($r->created_at) }}<span class="block text-[10px] text-muted">{{ $r->creator?->name ?? '—' }}@if ($r->source_ticket_id) · ticket #{{ $r->source_ticket_id }}@endif</span></td>
+                                    <td class="max-w-xs whitespace-normal text-[11px]">
+                                        @if ($r->status === 'cancelled')
+                                            Cancelada por {{ $r->canceller?->name ?? '—' }} em {{ $fmt($r->resolved_at) }}
+                                        @elseif ($r->resolution)
+                                            {{ $r->resolution }}<span class="block text-[10px] text-muted">{{ $fmt($r->resolved_at) }}</span>
+                                        @elseif ($r->expired_at)
+                                            {{ $r->type === 'rename_character' ? 'Personagem bloqueado por nome (namelock).' : 'Prazo vencido.' }}
+                                        @else
+                                            —
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @if ($canModerate && $r->isPending())
+                                            <form method="POST" action="{{ route('admin.requirements.cancel', $r) }}" data-confirm="Cancelar esta pendência?{{ $r->expired_at && $r->type === 'rename_character' ? ' O namelock aplicado por ela é retirado.' : '' }}">
+                                                @csrf
+                                                <x-button variant="secondary" size="sm" icon="x">Cancelar</x-button>
+                                            </form>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </x-table>
+                @endif
+            </x-admin.card>
+            @break
+
         @case('security')
+            @if ($canModerate && ! $freeze)
+                <x-admin.card title="Congelar conta" icon="snowflake" id="congelar">
+                    <form method="POST" action="{{ route('admin.players.freeze', $account['id']) }}" class="space-y-3"
+                        data-confirm="Congelar a conta {{ $account['name'] }}? O jogador recebe a mensagem num ticket e por e-mail.">
+                        @csrf
+                        <fieldset>
+                            <x-form.label mark="required">Nível</x-form.label>
+                            <div class="grid gap-2 md:grid-cols-2">
+                                @foreach ($freezeLevels as $key => [$title, $description])
+                                    <x-form.choice name="level" :value="$key" :title="$title" :description="$description" :icon="$key === 'full' ? 'lock' : 'coins'" :checked="$key === 'full'" />
+                                @endforeach
+                            </div>
+                            <x-form.error name="level" />
+                        </fieldset>
+                        <div class="grid grid-cols-1 gap-3 md:grid-cols-[2fr_1fr]">
+                            <x-field name="reason" label="Motivo" maxlength="255" mark="required" required hint="Só a equipe vê. Fica no log de auditoria." />
+                            <x-form-select name="review_days" label="Revisar em" :options="$reviewDays" selected="7" hint="Depois disso o caso aparece como pendente no painel." />
+                        </div>
+                        <x-textarea name="player_message" label="Mensagem para o jogador" mark="required" maxlength="2000" rows="4" required
+                            :value="'Olá! Sua conta foi colocada em análise pela equipe e algumas ações ficam bloqueadas até a análise terminar. Se quiser enviar alguma informação que ajude, responda este ticket.'"
+                            hint="Abre um ticket na conta do jogador com esta mensagem; ele também recebe por e-mail." />
+                        <x-button variant="danger" icon="snowflake">Congelar conta</x-button>
+                        <p class="text-[11px] text-muted">Quem já está dentro do jogo continua até sair: o bloqueio vale a partir do próximo login.</p>
+                    </form>
+                </x-admin.card>
+            @endif
+
+            @if ($freezeHistory->isNotEmpty())
+                <x-admin.card title="Análises anteriores" icon="snowflake" flush>
+                    <x-table scroll>
+                        <thead><tr><th>Nível</th><th>Motivo</th><th>Congelada</th><th>Liberada</th></tr></thead>
+                        <tbody>
+                            @foreach ($freezeHistory as $f)
+                                <tr>
+                                    <td>{{ $f->levelLabel() }}</td>
+                                    <td class="whitespace-normal">{{ $f->reason }}</td>
+                                    <td class="whitespace-nowrap">{{ $fmt($f->created_at) }}<span class="block text-[10px] text-muted">{{ $f->frozenBy?->name ?? '—' }}</span></td>
+                                    <td class="whitespace-nowrap">{{ $fmt($f->lifted_at) }}<span class="block text-[10px] text-muted">{{ $f->liftedBy?->name ?? '—' }}@if ($f->lift_reason) · {{ $f->lift_reason }}@endif</span></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </x-table>
+                </x-admin.card>
+            @endif
+
             <x-admin.card title="Histórico de banimentos" icon="gavel" flush>
                 @if ($banHistory->isEmpty())
                     <x-admin.empty icon="gavel">Nenhum banimento anterior.</x-admin.empty>

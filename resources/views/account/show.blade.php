@@ -10,6 +10,8 @@
 
 @section('content')
     <x-status />
+    <x-account.freeze-notice :freeze="$accountFreeze" />
+    <x-account.requirements-notice :requirements="$pendingRequirements" />
 
     {{-- Twitch --}}
     <x-panel title="Twitch" icon="twitch">

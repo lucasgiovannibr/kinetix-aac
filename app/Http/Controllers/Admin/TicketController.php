@@ -101,6 +101,9 @@ class TicketController extends Controller
                 ->notClosed()->whereKeyNot($ticket->id)->latest('id')->limit(20)->get(['id', 'subject']),
             'knownIssues' => KnownIssue::open()->latest('id')->pluck('title', 'id'),
             'online' => $this->onlineNames(array_filter([$ticket->character_name, $ticket->reported_name])),
+            // Personagem denunciado (para pedir a troca de nome direto pela pendência na conta dele).
+            'reportedPlayer' => $ticket->reported_name ? DB::connection('canary')->table('players')
+                ->where('name', $ticket->reported_name)->where('deletion', 0)->first(['id', 'account_id']) : null,
         ]);
     }
 

@@ -14,3 +14,7 @@ Schedule::command('ot:delete-characters')->everyFiveMinutes()->withoutOverlappin
 // Suporte: fecha tickets respondidos que ficaram sem retorno do jogador (prazo em ot.tickets.auto_close_days).
 Schedule::command('ot:close-idle-tickets')->hourly()->withoutOverlapping();
 Schedule::command('ot:import-server-reports')->everyMinute()->withoutOverlapping();
+// Pendências na conta: troca de nome não feita no prazo vira namelock no Canary.
+Schedule::command('ot:expire-requirements')->everyFiveMinutes()->withoutOverlapping();
+// Antifraude: regras que olham pedidos, transferências, ajustes da equipe e lances no Bazaar.
+Schedule::command('ot:detect-fraud')->everyFifteenMinutes()->withoutOverlapping();

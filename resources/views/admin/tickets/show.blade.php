@@ -93,7 +93,14 @@
                     @endif
                     <tr><th>Citado no ticket</th><td>{{ $ticket->character_name ?: '—' }} @if (in_array($ticket->character_name, $online, true))<x-badge variant="success" soft>Online</x-badge>@endif</td></tr>
                     @if ($ticket->reported_name)
-                        <tr><th>Denunciado</th><td><a href="{{ route('characters', ['name' => $ticket->reported_name]) }}" target="_blank" rel="noopener" class="rt-link font-semibold">{{ $ticket->reported_name }}</a> @if (in_array($ticket->reported_name, $online, true))<x-badge variant="success" soft>Online agora</x-badge>@endif</td></tr>
+                        <tr><th>Denunciado</th><td><a href="{{ route('characters', ['name' => $ticket->reported_name]) }}" target="_blank" rel="noopener" class="rt-link font-semibold">{{ $ticket->reported_name }}</a> @if (in_array($ticket->reported_name, $online, true))<x-badge variant="success" soft>Online agora</x-badge>@endif
+                            @if ($reportedPlayer)
+                                @can('players.ban')
+                                    <x-button variant="secondary" size="sm" icon="pencil-line" class="mt-1"
+                                        :href="route('admin.players.show', ['account' => $reportedPlayer->account_id, 'tab' => 'requirements', 'type' => 'rename_character', 'player' => $reportedPlayer->id, 'ticket' => $ticket->id])">Pedir troca de nome</x-button>
+                                @endcan
+                            @endif
+                        </td></tr>
                     @endif
                     <tr><th>Tickets</th><td>{{ $ticketCount }} no total</td></tr>
                     @if ($account?->email && $canViewAccount)
