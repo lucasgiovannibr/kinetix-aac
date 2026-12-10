@@ -55,7 +55,7 @@
                             <td>{{ $m->vocation_name }}</td>
                             <td class="text-center">{{ $m->level }}</td>
                             <td><x-date :value="$m->joined_at" format="date" empty="—" /></td>
-                            <td class="text-right">{!! $m->online ? '<span class="font-semibold text-success">Online</span>' : '<span class="text-muted">Offline</span>' !!}</td>
+                            <td class="text-right"><x-online-dot :online="$m->online" label /></td>
                         </tr>
                         @php
                             $lastRank = $m->rank;
@@ -106,7 +106,7 @@
                     <tbody>
                         @foreach ($invites as $invite)
                             <tr>
-                                <td><x-character.link :name="$invite->name" /> <span class="text-muted">· level {{ $invite->level }}</span></td>
+                                <td><x-character.link :name="$invite->name" /> <span class="text-muted">· <x-character.summary :level="$invite->level" /></span></td>
                                 <td><x-date :value="$invite->invited_at" format="date" /></td>
                                 <td class="text-right">
                                     <div class="flex justify-end gap-1.5">

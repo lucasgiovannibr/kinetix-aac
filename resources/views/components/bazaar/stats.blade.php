@@ -12,7 +12,7 @@
     <x-table>
         <tbody>
             @foreach ($rows as $label => $value)
-                <tr><td>{{ $label }}</td><td class="text-right font-semibold">{{ is_int($value) ? number_format($value, 0, ',', '.') : $value }}</td></tr>
+                <tr><td>{{ $label }}</td><td class="text-right font-semibold">{{ is_int($value) ? App\Support\DisplayNumber::format($value) : $value }}</td></tr>
             @endforeach
             {{ $slot }}
         </tbody>

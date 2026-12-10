@@ -28,7 +28,7 @@
         </x-card>
     </x-panel>
 
-    <x-panel :title="($type !== '' ? $types[$type][0] : 'Todas').' — '.number_format($releases->total(), 0, ',', '.').' '.($releases->total() === 1 ? 'atualização' : 'atualizações')" icon="list">
+    <x-panel :title="($type !== '' ? $types[$type][0] : 'Todas').' — '.App\Support\DisplayNumber::format($releases->total()).' '.($releases->total() === 1 ? 'atualização' : 'atualizações')" icon="list">
         @if ($search !== '')
             <p class="mb-2 text-xs">
                 Resultados para <strong>“{{ $search }}”</strong>.

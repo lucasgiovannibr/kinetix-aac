@@ -115,7 +115,7 @@
                         @foreach ($characters as $character)
                             <li class="flex justify-between gap-2">
                                 <x-character.link :name="$character->name" class="truncate" external />
-                                <span class="shrink-0 text-muted">Level {{ $character->level }} · {{ $vocations[$character->vocation] ?? '—' }}</span>
+                                <x-character.summary :vocation="(int) $character->vocation" :level="$character->level" class="shrink-0 text-muted" />
                             </li>
                         @endforeach
                     </ul>

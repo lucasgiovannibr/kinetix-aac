@@ -4,7 +4,6 @@
 
 @php
     $a = $auction;
-    $n = fn ($v) => number_format((int) $v, 0, ',', '.');
     $world = $gameWorld->name;
 @endphp
 
@@ -24,7 +23,7 @@
             <div class="overflow-hidden rounded-xl border border-line">
                 <div class="bg-surface px-4 py-6 text-center">
                     <p class="text-[10px] uppercase tracking-[.15em] text-muted">Lance máximo</p>
-                    <p class="my-1 inline-flex items-center gap-2 text-4xl font-bold text-link">{{ $n($amount) }}<x-coin :size="24" /></p>
+                    <p class="my-1 inline-flex items-center gap-2 text-4xl font-bold text-link"><x-number :value="$amount" /><x-coin :size="24" /></p>
                     <p class="text-[10px] uppercase tracking-[.15em] text-muted">Coins transferíveis</p>
                 </div>
                 <div class="border-t border-line px-4 py-4 text-xs">
@@ -42,7 +41,7 @@
             </div>
 
             <x-alert type="warning" class="mt-4 text-[11px]">
-                A reserva de <strong>{{ $n($reserve) }} coins</strong> (10% do lance máximo, mínimo {{ config('ot.bazaar.reserve_minimum') }}) será descontada do seu saldo como depósito. Se outro jogador fizer um lance maior, o depósito será devolvido à sua conta. Se você vencer, paga só o necessário para ficar na frente, até esse limite.
+                A reserva de <strong><x-number :value="$reserve" /> coins</strong> (10% do lance máximo, mínimo {{ config('ot.bazaar.reserve_minimum') }}) será descontada do seu saldo como depósito. Se outro jogador fizer um lance maior, o depósito será devolvido à sua conta. Se você vencer, paga só o necessário para ficar na frente, até esse limite.
                 <strong>Lances não podem ser cancelados.</strong>
             </x-alert>
 

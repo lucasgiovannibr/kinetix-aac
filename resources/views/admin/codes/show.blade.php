@@ -11,8 +11,7 @@
     <x-admin.page-header :title="$code->code" :crumbs="['Financeiro' => null, 'Códigos' => route('admin.codes')]" :description="$code->note">
         <x-slot:badges><x-badge :variant="$code->statusVariant()" soft>{{ $code->statusLabel() }}</x-badge></x-slot:badges>
         <x-slot:actions>
-            <span id="code-value" class="sr-only">{{ $code->code }}</span>
-            <x-button variant="secondary" size="sm" icon="copy" type="button" data-copy="#code-value">Copiar código</x-button>
+            <x-button variant="secondary" size="sm" icon="copy" type="button" :data-copy-text="$code->code">Copiar código</x-button>
             @if ($code->status() !== 'expired')
                 <form method="POST" action="{{ route('admin.codes.disable', $code) }}" data-confirm="Desativar o código {{ $code->code }}? Quem já resgatou continua com o prêmio.">
                     @csrf

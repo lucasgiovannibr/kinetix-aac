@@ -31,7 +31,7 @@
                 @endphp
                 <div class="mng-row mb-2">
                     <div class="flex-1 min-w-0">
-                        <p class="text-xs font-semibold">@if ($p)<x-character.link :name="$p->name" /> <span class="font-normal text-muted">· {{ config('ot.vocations')[$p->vocation] ?? '' }} · level {{ $p->level }}</span>@else Personagem removido @endif</p>
+                        <p class="text-xs font-semibold">@if ($p)<x-character.link :name="$p->name" /> <span class="font-normal text-muted">· <x-character.summary :vocation="(int) $p->vocation" :level="$p->level" /></span>@else Personagem removido @endif</p>
                         @if ($app->message)<p class="mt-0.5 text-[11px] break-words">"{{ $app->message }}"</p>@endif
                         <p class="text-[10px] text-muted"><x-date :value="$app->created_at" format="relative" /></p>
                     </div>

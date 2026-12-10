@@ -34,7 +34,7 @@
                         <div class="mt-2 flex flex-wrap gap-1.5">
                             @foreach ($g['members'] as $m)
                                 <a href="{{ route('characters', ['name' => $m['name']]) }}" class="tm-chip">
-                                    <span @class(['tm-dot', 'is-online' => $m['online']]) title="{{ $m['online'] ? 'Online' : 'Offline' }}"></span>{{ $m['name'] }}
+                                    <x-online-dot :online="$m['online']" show-offline />{{ $m['name'] }}
                                 </a>
                             @endforeach
                         </div>

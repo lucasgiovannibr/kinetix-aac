@@ -3,7 +3,6 @@
 @section('title', 'Mundo '.$world['name'])
 
 @php
-    $n = fn ($v) => number_format((int) $v, 0, ',', '.');
     $url = fn (array $q) => route('worlds.show', $world['name']).'?'.http_build_query(array_filter($q));
 @endphp
 
@@ -12,9 +11,9 @@
         <x-back-link :href="route('worlds')" class="mb-3">Voltar para Visão Geral</x-back-link>
         <x-table variant="info">
             <tbody>
-                <tr><th>Status:</th><td>{!! $world['up'] ? '<span class="font-semibold text-success">Online</span>' : '<span class="font-semibold text-danger">Offline</span>' !!}</td></tr>
-                <tr><th>Jogadores Online:</th><td>{{ $n($world['online']) }}</td></tr>
-                @if ($world['record'] > 0)<tr><th>Recorde Online:</th><td>{{ $n($world['record']) }} {{ $world['record'] === 1 ? 'jogador' : 'jogadores' }}</td></tr>@endif
+                <tr><th>Status:</th><td><x-online-dot :online="$world['up']" label offline-tone="danger" /></td></tr>
+                <tr><th>Jogadores Online:</th><td><x-number :value="$world['online']" /></td></tr>
+                @if ($world['record'] > 0)<tr><th>Recorde Online:</th><td><x-number :value="$world['record']" /> {{ $world['record'] === 1 ? 'jogador' : 'jogadores' }}</td></tr>@endif
                 <tr><th>Localização:</th><td>{{ $world['location'] }}</td></tr>
                 <tr><th>Tipo de PvP:</th><td>{{ $world['pvp'] }}</td></tr>
                 @if ($world['created'])<tr><th>Data de Criação:</th><td><x-date :value="$world['created']" format="j \d\e M. \d\e Y" /></td></tr>@endif
@@ -22,7 +21,7 @@
         </x-table>
     </x-panel>
 
-    <x-panel :title="'Jogadores Online ('.$n($world['online']).')'" icon="users">
+    <x-panel :title="'Jogadores Online ('.App\Support\DisplayNumber::format($world['online']).')'" icon="users">
         @php
             $sortQuery = $sort === 'name' ? null : $sort;
             $letterTabs = ['' => ['label' => 'Todos', 'href' => $url(['sort' => $sortQuery])]];

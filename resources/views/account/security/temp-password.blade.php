@@ -15,8 +15,8 @@
         @if (session('temp_plain'))
             <div class="mb-4 rounded border-2 border-dashed border-success bg-success-soft p-3 text-center">
                 <p class="text-[10px] font-semibold uppercase text-muted">Sua senha temporária</p>
-                <p class="my-1 select-all font-mono text-lg font-bold tracking-widest" id="temp-plain">{{ session('temp_plain') }}</p>
-                <x-button size="sm" type="button" data-copy="#temp-plain">Copiar</x-button>
+                <p class="my-1 select-all font-mono text-lg font-bold tracking-widest">{{ session('temp_plain') }}</p>
+                <x-button size="sm" type="button" icon="copy" :data-copy-text="session('temp_plain')">Copiar</x-button>
             </div>
         @endif
 

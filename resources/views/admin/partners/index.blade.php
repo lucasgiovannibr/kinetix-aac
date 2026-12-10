@@ -4,7 +4,6 @@
 
 @php
     $tz = config('app.timezone');
-    $vocations = config('ot.vocations');
 @endphp
 
 @section('header')
@@ -80,7 +79,7 @@
                                     </span>
                                 @endif
                                 @if ($main)
-                                    <span class="block text-[10px] text-muted">{{ $main->name }} · level {{ $main->level }} · {{ $vocations[$main->vocation] ?? '—' }}</span>
+                                    <span class="block text-[10px] text-muted">{{ $main->name }} · <x-character.summary :vocation="(int) $main->vocation" :level="$main->level" /></span>
                                 @endif
                             </td>
                             <td class="whitespace-nowrap align-top">

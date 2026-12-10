@@ -20,7 +20,7 @@
 @section('content')
     <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <x-admin.kpi label="Membros" icon="users" :hint="$stats['admins'].' '.($stats['admins'] === 1 ? 'administrador' : 'administradores')">{{ $stats['members'] }}</x-admin.kpi>
-        <x-admin.kpi label="Ações em 30 dias" icon="activity" hint="Tudo o que a equipe fez no painel">{{ number_format($stats['actions30'], 0, ',', '.') }}</x-admin.kpi>
+        <x-admin.kpi label="Ações em 30 dias" icon="activity" hint="Tudo o que a equipe fez no painel"><x-number :value="$stats['actions30']" /></x-admin.kpi>
         <x-admin.kpi label="Sem verificação em 2 etapas" icon="shield-alert" :alert="$requireTwoFactor && $stats['withoutTwoFactor'] > 0"
             :hint="$requireTwoFactor ? 'Não conseguem entrar no painel' : 'Exigência de 2FA desligada neste ambiente'">{{ $stats['withoutTwoFactor'] }}</x-admin.kpi>
         <x-admin.kpi label="Inativos" icon="moon" :alert="$stats['inactive'] > 0" :hint="'Nenhuma ação há '.$inactiveDays.'+ dias'">{{ $stats['inactive'] }}</x-admin.kpi>

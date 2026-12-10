@@ -733,14 +733,16 @@ document.addEventListener('click', async (e) => {
         return;
     }
 
-    // Copiar texto: <button data-copy="#seletor"> copia o texto do elemento indicado e vira "Copiada!";
-    // <p data-copy> (sem valor) copia o próprio texto ao clicar.
-    const copy = e.target.closest('[data-copy]');
+    // Copiar texto: <button data-copy="#seletor"> copia o texto do elemento indicado (uma linha por item de lista);
+    // <p data-copy> (sem valor) copia o próprio texto; data-copy-text="..." copia esse texto (<x-copy>).
+    const copy = e.target.closest('[data-copy], [data-copy-text]');
     if (copy) {
         const source = copy.dataset.copy ? document.querySelector(copy.dataset.copy) : copy;
-        if (source) {
-            navigator.clipboard.writeText(source.textContent.trim()).then(() => {
-                if (source !== copy) copy.textContent = 'Copiada!';
+        const text = copy.dataset.copyText ?? source?.innerText.trim();
+        if (text) {
+            navigator.clipboard.writeText(text).then(() => {
+                copy.classList.add('is-copied');
+                setTimeout(() => copy.classList.remove('is-copied'), 1500);
                 toast('Copiado para a área de transferência.');
             }, () => toast('Não foi possível copiar. Selecione o texto e copie manualmente.', { type: 'error' }));
         }

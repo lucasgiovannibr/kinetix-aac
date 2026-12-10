@@ -3,8 +3,6 @@
 @section('title', 'Contas')
 
 @php
-    $n = fn ($v) => number_format((int) $v, 0, ',', '.');
-    $vocations = config('ot.vocations');
     $now = time();
     $maxDay = max(1, ...array_column($overview['daily'], 'total'));
     $keep = array_filter(['q' => $search, 'filter' => $filter === 'all' ? null : $filter, 'sort' => $sort === 'recent' ? null : $sort]);
@@ -16,10 +14,10 @@
 
 @section('content')
     <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <x-admin.kpi label="Contas" icon="users" :hint="$n($overview['new7']).' novas nos últimos 7 dias'" :href="route('admin.players', ['filter' => 'new'])">{{ $n($overview['total']) }}</x-admin.kpi>
-        <x-admin.kpi label="Online agora" icon="wifi" hint="Contas com personagem no jogo" :href="route('admin.players', ['filter' => 'online'])">{{ $n($overview['online']) }}</x-admin.kpi>
-        <x-admin.kpi label="Com VIP" icon="crown" :href="route('admin.players', ['filter' => 'vip'])">{{ $n($overview['vip']) }}</x-admin.kpi>
-        <x-admin.kpi label="Banidas" icon="gavel" hint="Banimentos em vigor" :href="route('admin.players', ['filter' => 'banned'])">{{ $n($overview['banned']) }}</x-admin.kpi>
+        <x-admin.kpi label="Contas" icon="users" :hint="App\Support\DisplayNumber::format($overview['new7']).' novas nos últimos 7 dias'" :href="route('admin.players', ['filter' => 'new'])"><x-number :value="$overview['total']" /></x-admin.kpi>
+        <x-admin.kpi label="Online agora" icon="wifi" hint="Contas com personagem no jogo" :href="route('admin.players', ['filter' => 'online'])"><x-number :value="$overview['online']" /></x-admin.kpi>
+        <x-admin.kpi label="Com VIP" icon="crown" :href="route('admin.players', ['filter' => 'vip'])"><x-number :value="$overview['vip']" /></x-admin.kpi>
+        <x-admin.kpi label="Banidas" icon="gavel" hint="Banimentos em vigor" :href="route('admin.players', ['filter' => 'banned'])"><x-number :value="$overview['banned']" /></x-admin.kpi>
     </div>
 
     <x-admin.card title="Contas criadas por dia" icon="chart-column">
@@ -81,7 +79,7 @@
                             <td>
                                 @if ($a->main_character)
                                     {{ $a->main_character }}
-                                    <span class="block text-[10px] text-muted">Level {{ $a->main_level }} · {{ $vocations[$a->main_vocation] ?? '—' }}</span>
+                                    <x-character.summary :vocation="(int) $a->main_vocation" :level="$a->main_level" class="block text-[10px] text-muted" />
                                 @else
                                     <span class="text-muted">—</span>
                                 @endif
@@ -96,7 +94,7 @@
                                     <span class="text-muted">Nunca</span>
                                 @endif
                             </td>
-                            <td class="whitespace-nowrap text-right"><x-coin :size="14" />{{ $n($a->total_coins) }}</td>
+                            <td class="whitespace-nowrap text-right"><x-coin :size="14" /><x-number :value="$a->total_coins" /></td>
                             <td class="whitespace-nowrap">{{ $a->creation ? Illuminate\Support\Carbon::createFromTimestamp((int) $a->creation)->setTimezone(config('app.timezone'))->format('d/m/Y') : '—' }}</td>
                             <td class="whitespace-nowrap">
                                 @if ($a->banned)<x-badge variant="danger" soft>Banida</x-badge>@endif

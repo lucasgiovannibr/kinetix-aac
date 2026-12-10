@@ -63,11 +63,11 @@
             <x-table>
                 <thead><tr><th>Comando</th><th>Descrição</th></tr></thead>
                 <tbody>
-                    <tr><td class="font-mono">aleta sio</td><td>Abre a lista de convidados da casa</td></tr>
-                    <tr><td class="font-mono">aleta som</td><td>Abre a lista de sub-donos da casa</td></tr>
-                    <tr><td class="font-mono">aleta grav</td><td>Abre a lista de quem pode abrir a porta em frente</td></tr>
-                    <tr><td class="font-mono">alana sio "nome"</td><td>Expulsa um jogador da casa</td></tr>
-                    <tr><td class="font-mono">alana sio</td><td>Sai da casa</td></tr>
+                    <tr><td class="font-mono"><x-copy value='aleta sio' label="Copiar comando" /></td><td>Abre a lista de convidados da casa</td></tr>
+                    <tr><td class="font-mono"><x-copy value='aleta som' label="Copiar comando" /></td><td>Abre a lista de sub-donos da casa</td></tr>
+                    <tr><td class="font-mono"><x-copy value='aleta grav' label="Copiar comando" /></td><td>Abre a lista de quem pode abrir a porta em frente</td></tr>
+                    <tr><td class="font-mono"><x-copy value='alana sio "nome"' label="Copiar comando" /></td><td>Expulsa um jogador da casa</td></tr>
+                    <tr><td class="font-mono"><x-copy value='alana sio' label="Copiar comando" /></td><td>Sai da casa</td></tr>
                 </tbody>
             </x-table>
         </x-panel>
@@ -111,7 +111,7 @@
                 <x-table>
                     <thead><tr><th>Categoria</th><th class="text-right">Duração</th></tr></thead>
                     <tbody>
-                        @if ($frags['fragHours'])<tr><td>Frag</td><td class="text-right">{{ rtrim(rtrim(number_format($frags['fragHours'], 1, ',', ''), '0'), ',') }} horas</td></tr>@endif
+                        @if ($frags['fragHours'])<tr><td>Frag</td><td class="text-right">{{ rtrim(rtrim(App\Support\DisplayNumber::format($frags['fragHours'], 1), '0'), ',') }} horas</td></tr>@endif
                         @if ($frags['red'])<tr><td>Red Skull</td><td class="text-right">{{ $frags['red'] }} dias</td></tr>@endif
                         @if ($frags['black'])<tr><td>Black Skull</td><td class="text-right">{{ $frags['black'] }} dias</td></tr>@endif
                     </tbody>

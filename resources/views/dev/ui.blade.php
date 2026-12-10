@@ -138,6 +138,18 @@
         <p class="mt-2 text-[11px] text-muted"><code>&lt;x-alert error="campo" /&gt;</code> só aparece quando o campo tem erro de validação.</p>
     </x-panel>
 
+    <x-panel title="Números, gold, online, resumo e copiar" icon="hash">
+        <x-table variant="info">
+            <tbody>
+                <tr><th>x-number</th><td><x-number :value="1234567" /> · <x-number :value="12.345" :decimals="1" /> · <x-number :value="1234567" compact /> · <x-number :value="2500000000" compact /></td></tr>
+                <tr><th>x-gold</th><td><x-gold :value="150000" /> · <x-gold :value="12500000" compact /> · <x-gold :value="null" /></td></tr>
+                <tr><th>x-online-dot</th><td class="space-x-3"><x-character.link name="Bubble" /> <x-online-dot online /> <x-online-dot online label /> <x-online-dot :online="false" label /> <x-online-dot :online="false" label offline-tone="danger" /> <x-online-dot :online="false" show-offline /> <x-online-dot online pulse /></td></tr>
+                <tr><th>x-character.summary</th><td><x-character.summary vocation="Elder Druid" :level="241" world="OTServBR-Global" /><br><x-character.summary :vocation="1" :level="8" class="text-[10px] text-muted" /></td></tr>
+                <tr><th>x-copy</th><td><x-copy value="BEMVINDO2026" class="font-mono" /> · <x-copy value='alana sio "nome"' label="Copiar comando" class="font-mono" /> · <x-button size="sm" variant="secondary" icon="copy" data-copy-text="texto do botão">Botão que copia</x-button></td></tr>
+            </tbody>
+        </x-table>
+    </x-panel>
+
     <x-panel title="Cards (x-card, x-stat)" icon="book-open">
         <div class="grid gap-2 sm:grid-cols-3">
             <x-card title="Título do card">Conteúdo de um card comum.</x-card>

@@ -66,9 +66,9 @@
                                 @endif
                             </td>
                             <td class="max-w-xs whitespace-normal text-[11px]">
-                                <span class="block font-semibold">{{ number_format($poll->voters_count, 0, ',', '.') }} {{ $poll->voters_count === 1 ? 'voto' : 'votos' }}</span>
+                                <span class="block font-semibold"><x-number :value="$poll->voters_count" /> {{ $poll->voters_count === 1 ? 'voto' : 'votos' }}</span>
                                 @if ($leader)
-                                    <span class="block text-muted">{{ $poll->type === 'ranked' ? 'Mais 1ª escolhas' : ($poll->status() === 'closed' ? 'Venceu' : 'Na frente') }}: <span class="text-ink">{{ $leader['text'] }}</span> ({{ number_format($leader['pct'], 1, ',', '') }}%)</span>
+                                    <span class="block text-muted">{{ $poll->type === 'ranked' ? 'Mais 1ª escolhas' : ($poll->status() === 'closed' ? 'Venceu' : 'Na frente') }}: <span class="text-ink">{{ $leader['text'] }}</span> (<x-number :value="$leader['pct']" :decimals="1" />%)</span>
                                 @endif
                             </td>
                             <td class="whitespace-nowrap text-right">

@@ -4,14 +4,13 @@
 
 @php
     $cell = fn ($v) => $v === true ? '<span class="vp-yes">✓</span>' : ($v === false ? '<span class="vp-no">✗</span>' : e($v));
-    $n = fn ($v) => number_format((int) $v, 0, ',', '.');
     $titles = config('ot.loyalty.titles');
     $bonusFor = function (int $points) use ($rules) {
         $pct = 0;
         foreach (config('ot.loyalty.bonus') as [$min, $p]) { if ($points >= $min) { $pct = $p; } }
         return $pct * $rules['multiplier'];
     };
-    $fmtPct = fn ($v) => $v > 0 ? '+'.rtrim(rtrim(number_format($v, 1, ',', ''), '0'), ',').'%' : '0';
+    $fmtPct = fn ($v) => $v > 0 ? '+'.rtrim(rtrim(App\Support\DisplayNumber::format($v, 1), '0'), ',').'%' : '0';
 @endphp
 
 @section('content')
@@ -66,10 +65,10 @@
 
             @if ($mine)
                 <x-card class="mb-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-[11px]">
-                    <div><p class="text-muted">Seus pontos</p><p class="text-sm font-bold">{{ $n($mine['points']) }}</p></div>
+                    <div><p class="text-muted">Seus pontos</p><p class="text-sm font-bold"><x-number :value="$mine['points']" /></p></div>
                     <div><p class="text-muted">Título</p><p class="font-semibold">{{ $mine['title'] ?? 'Nenhum' }}</p></div>
                     <div><p class="text-muted">Bônus nas skills</p><p class="font-semibold">{{ $fmtPct($mine['bonus']) }}</p></div>
-                    <div><p class="text-muted">Próximo título</p><p class="font-semibold">{!! $mine['next'] ? e($mine['next']['name']).'<br><span class="font-normal text-muted">faltam '.e($n($mine['next']['points'] - $mine['points'])).' pontos</span>' : '—' !!}</p></div>
+                    <div><p class="text-muted">Próximo título</p><p class="font-semibold">{!! $mine['next'] ? e($mine['next']['name']).'<br><span class="font-normal text-muted">faltam '.e(App\Support\DisplayNumber::format($mine['next']['points'] - $mine['points'])).' pontos</span>' : '—' !!}</p></div>
                 </x-card>
             @endif
 
@@ -79,7 +78,7 @@
                         @foreach ($titles as [$title, $points])
                             <tr @class(['vp-current' => $mine && $mine['title'] === $title])>
                                 <td>{{ $title }}</td>
-                                <td class="text-center">{{ $n($points) }}</td>
+                                <td class="text-center"><x-number :value="$points" /></td>
                                 <td class="text-center">{{ $fmtPct($bonusFor($points)) }}</td>
                             </tr>
                         @endforeach
@@ -91,7 +90,7 @@
                     <thead><tr><th>Pontos Mínimos</th><th class="text-center">Bônus nas Skills</th></tr></thead>
                     <tbody>
                         @foreach (config('ot.loyalty.bonus') as [$min, $pct])
-                            <tr><td>{{ $n($min) }}</td><td class="text-center">{{ $fmtPct($pct * $rules['multiplier']) }}</td></tr>
+                            <tr><td><x-number :value="$min" /></td><td class="text-center">{{ $fmtPct($pct * $rules['multiplier']) }}</td></tr>
                         @endforeach
                     </tbody>
                 </x-table>

@@ -28,7 +28,7 @@
                     @if ($option->image_path)<img src="{{ $option->imageUrl() }}" alt="" class="h-7 w-7 shrink-0 rounded object-cover" loading="lazy">@endif
                     <span>{{ $option->text }}@if (in_array($option->id, $mine, true)) <span class="text-[10px] text-success">(seu voto)</span>@endif @if ($correct !== null && (int) $correct === $option->id) <x-badge variant="success" soft icon="check">resposta certa</x-badge>@endif</span>
                 </span>
-                <span class="whitespace-nowrap text-muted">{{ $votes }} ({{ number_format($pct, 1, ',', '') }}%)</span>
+                <span class="whitespace-nowrap text-muted">{{ $votes }} (<x-number :value="$pct" :decimals="1" />%)</span>
             </div>
             <x-progress :value="$pct" size="md" :label="$option->text" class="mt-0.5" />
         </div>

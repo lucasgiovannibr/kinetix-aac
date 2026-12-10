@@ -2,7 +2,6 @@
 
 @section('title', 'Saúde dos mundos')
 
-@php($n = fn ($v) => number_format($v, 0, ',', '.'))
 @php($duration = fn (int $minutes) => $minutes < 60 ? $minutes.' min' : intdiv($minutes, 60).' h '.($minutes % 60).' min')
 
 @section('header')
@@ -36,12 +35,12 @@
     <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <x-admin.kpi label="Agora" icon="users"
             :hint="$summary['latest'] ? 'Retrato de '.$summary['latest']->taken_at->format('H:i') : 'Sem retratos'"
-            :alert="(bool) $summary['downSince']">{{ $summary['latest'] ? ($summary['latest']->up ? $n($summary['latest']->online) : 'Fora do ar') : '—' }}</x-admin.kpi>
+            :alert="(bool) $summary['downSince']">{{ $summary['latest'] ? ($summary['latest']->up ? App\Support\DisplayNumber::format($summary['latest']->online) : 'Fora do ar') : '—' }}</x-admin.kpi>
         <x-admin.kpi label="Pico da semana" icon="trending-up"
-            :hint="$summary['peak'] ? $summary['peak']->taken_at->translatedFormat('D, d/m \à\s H:i') : 'Sem retratos'">{{ $summary['peak'] ? $n($summary['peak']->online) : '—' }}</x-admin.kpi>
-        <x-admin.kpi label="Média da semana" icon="chart-line" hint="Média de todos os retratos">{{ $summary['average'] === null ? '—' : $n($summary['average']) }}</x-admin.kpi>
+            :hint="$summary['peak'] ? $summary['peak']->taken_at->translatedFormat('D, d/m \à\s H:i') : 'Sem retratos'">{{ $summary['peak'] ? App\Support\DisplayNumber::format($summary['peak']->online) : '—' }}</x-admin.kpi>
+        <x-admin.kpi label="Média da semana" icon="chart-line" hint="Média de todos os retratos">{{ $summary['average'] === null ? '—' : App\Support\DisplayNumber::format($summary['average']) }}</x-admin.kpi>
         <x-admin.kpi label="Tempo no ar (7 dias)" icon="activity" :alert="$summary['uptime'] !== null && $summary['uptime'] < 99"
-            :hint="$outages->count().' queda(s) em 30 dias'">{{ $summary['uptime'] === null ? '—' : number_format($summary['uptime'], 2, ',', '.').'%' }}</x-admin.kpi>
+            :hint="$outages->count().' queda(s) em 30 dias'">{{ $summary['uptime'] === null ? '—' : App\Support\DisplayNumber::format($summary['uptime'], 2).'%' }}</x-admin.kpi>
     </div>
 
     <x-admin.card title="Online por hora (24 h)" icon="clock">

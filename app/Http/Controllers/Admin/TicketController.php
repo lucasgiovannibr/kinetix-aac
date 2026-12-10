@@ -92,7 +92,6 @@ class TicketController extends Controller
             'characters' => DB::connection('canary')->table('players')->where('account_id', $ticket->account_id)->where('deletion', 0)
                 ->orderByDesc('level')->limit(5)->get(['name', 'level', 'vocation']),
             'ticketCount' => $ticket->account_id ? Ticket::of($ticket->account_id)->count() : 1,
-            'vocations' => config('ot.vocations'),
             'replies' => TicketReplies::for($account?->name ?? 'jogador', $ticket->id),
             'canViewAccount' => Gate::allows(StaffPermission::PlayersView->value, Worlds::default()),
             'otherTickets' => $ticket->account_id ? Ticket::of($ticket->account_id)->visibleTo($request->user())->whereKeyNot($ticket->id)->latest('id')->limit(5)->get() : collect(),

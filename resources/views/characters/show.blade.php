@@ -91,7 +91,7 @@
                 <x-table variant="info">
                     <tbody>
                         @if ($loyaltyTitle)<tr><th>Título de Lealdade:</th><td>{{ $loyaltyTitle }}</td></tr>@endif
-                        <tr><th>Pontos de Conquista:</th><td>{{ number_format($achievementPoints, 0, ',', '.') }}</td></tr>
+                        <tr><th>Pontos de Conquista:</th><td><x-number :value="$achievementPoints" /></td></tr>
                         <tr><th>Criado em:</th><td>{{ $account->creation ? $date($account->creation) : '—' }}</td></tr>
                     </tbody>
                 </x-table>
@@ -114,7 +114,7 @@
                                     @else
                                         <x-character.link :name="$p->name" />
                                     @endif
-                                    @if (in_array($p->id, $online, true))<span class="ml-1 inline-block size-1.5 rounded-full bg-success align-middle" title="Online"></span>@endif
+                                    <x-online-dot :online="in_array($p->id, $online, true)" class="ml-1" />
                                 </td>
                                 <td>{{ $p->vocation === 0 ? 'None' : $p->vocation_name }}</td>
                                 <td class="text-center">{{ $p->level }}</td>

@@ -17,11 +17,11 @@
 <div {{ $attributes }}>
     <div class="rt-admin-daybars h-24" role="img" aria-label="{{ $label }}">
         @foreach ($bars as $bar)
-            <span title="{{ $bar['label'] }}: {{ $bar['value'] === null ? 'sem dados' : number_format($bar['value'], 0, ',', '.').($unit ? ' '.$unit : '') }}"
+            <span title="{{ $bar['label'] }}: {{ $bar['value'] === null ? 'sem dados' : App\Support\DisplayNumber::format($bar['value']).($unit ? ' '.$unit : '') }}"
                 style="height: {{ $bar['value'] ? max(4, round($bar['value'] / $max * 100)) : 4 }}%" @class(['is-empty' => ! $bar['value']])></span>
         @endforeach
     </div>
     @if ($from || $to)
-        <p class="mt-1 flex justify-between text-[10px] text-muted"><span>{{ $from }}</span><span>Máximo: {{ number_format($peak, 0, ',', '.') }}</span><span>{{ $to }}</span></p>
+        <p class="mt-1 flex justify-between text-[10px] text-muted"><span>{{ $from }}</span><span>Máximo: <x-number :value="$peak" /></span><span>{{ $to }}</span></p>
     @endif
 </div>

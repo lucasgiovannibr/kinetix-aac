@@ -28,8 +28,8 @@
         <x-slot:meta>
             <x-admin.meta icon="hash">Conta {{ $account['id'] }}</x-admin.meta>
             <x-admin.meta icon="users"><strong>{{ $counts['characters'] }}</strong> personagens</x-admin.meta>
-            <x-admin.meta><x-coin :size="14" /><strong>{{ number_format($account['coins_transferable'], 0, ',', '.') }}</strong></x-admin.meta>
-            <x-admin.meta><x-coin :size="14" :transferable="false" /><strong>{{ number_format($account['coins'], 0, ',', '.') }}</strong></x-admin.meta>
+            <x-admin.meta><x-coin :size="14" /><strong><x-number :value="$account['coins_transferable']" /></strong></x-admin.meta>
+            <x-admin.meta><x-coin :size="14" :transferable="false" /><strong><x-number :value="$account['coins']" /></strong></x-admin.meta>
             <x-admin.meta icon="receipt">{{ $paid }} pagos</x-admin.meta>
             <x-admin.meta icon="calendar">Criada em <x-date :value="$account['created']" format="date" empty="—" /></x-admin.meta>
         </x-slot:meta>
@@ -228,7 +228,7 @@
                                             <span class="text-muted">—</span>
                                         @endif
                                     </td>
-                                    <td class="text-right">{{ number_format($c->balance, 0, ',', '.') }}</td>
+                                    <td class="text-right"><x-number :value="$c->balance" /></td>
                                     <td class="whitespace-nowrap">
                                         @if ($c->deletion)<x-badge variant="danger" soft>Excluído</x-badge>
                                         @elseif ($c->online)<x-badge variant="success" soft>Online</x-badge>
@@ -299,7 +299,7 @@
                                     <td class="text-muted">{{ $auction->id }}</td>
                                     <td><a href="{{ route('admin.bazaar.show', $auction->id) }}" class="rt-link font-semibold">{{ $auction->name }}</a></td>
                                     <td><x-bazaar.status :status="$auction->status" /></td>
-                                    <td class="whitespace-nowrap text-right"><x-coin :size="14" />{{ number_format($auction->bid_value, 0, ',', '.') }}</td>
+                                    <td class="whitespace-nowrap text-right"><x-coin :size="14" /><x-number :value="$auction->bid_value" /></td>
                                     <td class="whitespace-nowrap"><x-date :value="$auction->end_at" /></td>
                                 </tr>
                             @endforeach
@@ -323,8 +323,8 @@
                                         @if ($bid->bidder_account_id == $account['id'])<x-badge variant="success" soft class="ml-1">Maior lance</x-badge>@endif
                                     </td>
                                     <td><x-bazaar.status :status="$bid->status" /></td>
-                                    <td class="whitespace-nowrap text-right">{{ number_format($bid->bid_limit, 0, ',', '.') }}</td>
-                                    <td class="whitespace-nowrap text-right">{{ number_format($bid->reserved, 0, ',', '.') }}</td>
+                                    <td class="whitespace-nowrap text-right"><x-number :value="$bid->bid_limit" /></td>
+                                    <td class="whitespace-nowrap text-right"><x-number :value="$bid->reserved" /></td>
                                     <td class="whitespace-nowrap"><x-date :value="$bid->created_at" /></td>
                                 </tr>
                             @endforeach

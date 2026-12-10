@@ -2,9 +2,6 @@
 
 @section('title', 'Leilão #'.$auction->id)
 
-@php
-    $n = fn ($v) => number_format($v, 0, ',', '.');
-@endphp
 
 @section('header')
     <x-admin.page-header :title="$auction->name" :crumbs="['Mercado' => null, 'Char Bazaar' => route('admin.bazaar')]">
@@ -14,8 +11,8 @@
         </x-slot:actions>
         <x-slot:meta>
             <x-admin.meta icon="hash">Leilão {{ $auction->id }}</x-admin.meta>
-            <x-admin.meta icon="user">Level {{ $auction->level }} · {{ $vocation }}</x-admin.meta>
-            <x-admin.meta><x-coin :size="14" />Lance atual: <strong>{{ $n($auction->bid_value) }}</strong></x-admin.meta>
+            <x-admin.meta icon="user"><x-character.summary :vocation="$vocation" :level="$auction->level" /></x-admin.meta>
+            <x-admin.meta><x-coin :size="14" />Lance atual: <strong><x-number :value="$auction->bid_value" /></strong></x-admin.meta>
             <x-admin.meta icon="gavel"><strong>{{ $bids->count() }}</strong> contas deram lance</x-admin.meta>
         </x-slot:meta>
     </x-admin.page-header>
@@ -40,12 +37,12 @@
                         <th>Maior lance</th>
                         <td>@if ($auction->bidder_name)<a href="{{ route('admin.players.show', ['account' => $auction->bidder_account_id, 'tab' => 'bazaar']) }}" class="rt-link">{{ $auction->bidder_name }}</a>@else Ninguém @endif</td>
                     </tr>
-                    <tr><th>Lance inicial</th><td>{{ $n($auction->start_bid) }}</td></tr>
-                    <tr><th>Lance atual</th><td>{{ $n($auction->current_bid) }}</td></tr>
-                    <tr><th>Taxa de anúncio</th><td>{{ $n($auction->fee) }}</td></tr>
-                    <tr><th>Comissão</th><td>{{ $auction->commission_percent }}% @if ($auction->current_bid)<span class="text-muted">({{ $n($commission) }} coins)</span>@endif</td></tr>
+                    <tr><th>Lance inicial</th><td><x-number :value="$auction->start_bid" /></td></tr>
+                    <tr><th>Lance atual</th><td><x-number :value="$auction->current_bid" /></td></tr>
+                    <tr><th>Taxa de anúncio</th><td><x-number :value="$auction->fee" /></td></tr>
+                    <tr><th>Comissão</th><td>{{ $auction->commission_percent }}% @if ($auction->current_bid)<span class="text-muted">(<x-number :value="$commission" /> coins)</span>@endif</td></tr>
                     @if ($auction->current_bid)
-                        <tr><th>Vendedor recebe</th><td class="font-semibold">{{ $n($auction->current_bid - $commission) }} coins {{ (int) $auction->status === 3 ? '' : 'se terminar assim' }}</td></tr>
+                        <tr><th>Vendedor recebe</th><td class="font-semibold"><x-number :value="$auction->current_bid - $commission" /> coins {{ (int) $auction->status === 3 ? '' : 'se terminar assim' }}</td></tr>
                     @endif
                 </tbody>
             </x-table>
@@ -68,9 +65,9 @@
                 <tbody>
                     @foreach ($sellerOther as $other)
                         <tr data-href="{{ route('admin.bazaar.show', $other->id) }}" class="cursor-pointer">
-                            <td><a href="{{ route('admin.bazaar.show', $other->id) }}" class="rt-link font-semibold">{{ $other->name }}</a> <span class="text-[10px] text-muted">Level {{ $other->level }}</span></td>
+                            <td><a href="{{ route('admin.bazaar.show', $other->id) }}" class="rt-link font-semibold">{{ $other->name }}</a> <x-character.summary :level="$other->level" class="text-[10px] text-muted" /></td>
                             <td class="whitespace-nowrap text-muted"><x-date :value="$other->end_at" format="date" /></td>
-                            <td class="whitespace-nowrap text-right"><x-coin :size="14" />{{ $n($other->bid_value) }}</td>
+                            <td class="whitespace-nowrap text-right"><x-coin :size="14" /><x-number :value="$other->bid_value" /></td>
                             <td><x-bazaar.status :status="$other->status" /></td>
                         </tr>
                     @endforeach
@@ -92,8 +89,8 @@
                                 <a href="{{ route('admin.players.show', ['account' => $bid->account_id, 'tab' => 'bazaar']) }}" class="rt-link">{{ $bid->account_name ?? '#'.$bid->account_id }}</a>
                                 @if ($bid->account_id == $auction->bidder_account_id)<x-badge variant="success" soft class="ml-1">Maior lance</x-badge>@endif
                             </td>
-                            <td class="whitespace-nowrap text-right">{{ $n($bid->bid_limit) }}</td>
-                            <td class="whitespace-nowrap text-right">{{ $n($bid->reserved) }}</td>
+                            <td class="whitespace-nowrap text-right"><x-number :value="$bid->bid_limit" /></td>
+                            <td class="whitespace-nowrap text-right"><x-number :value="$bid->reserved" /></td>
                             <td class="whitespace-nowrap"><x-date :value="$bid->created_at" /></td>
                         </tr>
                     @endforeach

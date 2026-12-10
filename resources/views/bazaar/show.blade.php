@@ -3,7 +3,6 @@
 @section('title', $a->name.' - Char Bazaar')
 
 @php
-    $n = fn ($v) => number_format((int) $v, 0, ',', '.');
     $date = fn ($d) => $d->translatedFormat('d \d\e M. \d\e Y, H:i');
     $statusVariant = match (true) {
         $a->open => 'success',
@@ -57,20 +56,20 @@
                 </div>
                 <div class="bz-price">
                     <span class="block text-[11px] text-muted">{{ $a->current_bid > 0 ? ($a->open ? 'Lance Atual:' : 'Lance Vencedor:') : 'Lance Mínimo:' }}</span>
-                    <span class="inline-flex items-center gap-1.5 text-[23px] font-semibold text-link">{{ $n($a->bid_value) }}<x-coin :size="18" /></span>
+                    <span class="inline-flex items-center gap-1.5 text-[23px] font-semibold text-link"><x-number :value="$a->bid_value" /><x-coin :size="18" /></span>
                 </div>
             </div>
 
             @if ($a->open && ! $isOwner)
                 <div class="bz-hero-row flex flex-wrap items-center justify-end gap-2">
                     @if ($myLimit > 0)
-                        <span class="mr-auto text-[11px]">Meu limite: <strong>{{ $n($myLimit) }}</strong>
+                        <span class="mr-auto text-[11px]">Meu limite: <strong><x-number :value="$myLimit" /></strong>
                             @if ((int) $a->bidder_account_id === auth()->id())<x-badge variant="success" soft>Vencendo</x-badge>@else<x-badge variant="danger" soft>Superado</x-badge>@endif
                         </span>
                     @endif
                     @auth
                         <form method="GET" action="{{ route('bazaar.bid', $a->id) }}" class="flex gap-1.5">
-                            <x-input name="amount" type="number" min="{{ $a->min_bid }}" placeholder="{{ $n($a->min_bid) }}" aria-label="Valor do lance" class="w-32 text-center" />
+                            <x-input name="amount" type="number" min="{{ $a->min_bid }}" placeholder="{{ App\Support\DisplayNumber::format($a->min_bid) }}" aria-label="Valor do lance" class="w-32 text-center" />
                             <x-button size="sm" icon="gavel">Dar Lance</x-button>
                         </form>
                     @else
@@ -172,7 +171,7 @@
                                     @foreach ($showAll ? $details['charms'] : array_slice($details['charms'], 0, 10) as $c)
                                         <tr>
                                             <td class="whitespace-nowrap">
-                                                {{ $n($c['cost']) }}
+                                                <x-number :value="$c['cost']" />
                                                 @if ($c['category'] === 'Major')
                                                     <x-icon name="sparkle" class="inline w-3.5 h-3.5 text-danger" aria-label="Charm Points" title="Charm Points" />
                                                 @else
@@ -234,7 +233,7 @@
                     <div class="bz-stats p-3">
                         <form method="GET" action="{{ $url }}" class="mb-2 flex flex-wrap items-center justify-between gap-2">
                             <input type="hidden" name="tab" value="bestiary">
-                            <span class="text-xs text-muted">Completo: <strong class="text-ink">{{ $n($details['bestiary']['completed']) }} / {{ $n($details['bestiary']['total']) }}</strong></span>
+                            <span class="text-xs text-muted">Completo: <strong class="text-ink"><x-number :value="$details['bestiary']['completed']" /> / <x-number :value="$details['bestiary']['total']" /></strong></span>
                             <x-input name="q" :value="request('q')" placeholder="Buscar monstro..." aria-label="Buscar monstro" class="w-40" />
                         </form>
                         @if ($list->total() > 0)
@@ -247,7 +246,7 @@
                                                 {{ $monster['name'] }}
                                                 @if ($monster['completed'])<x-icon name="circle-check" class="ml-1 inline w-3.5 h-3.5 text-success" aria-label="Completo" />@endif
                                             </td>
-                                            <td class="text-right">{{ $n($monster['kills']) }}</td>
+                                            <td class="text-right"><x-number :value="$monster['kills']" /></td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -263,7 +262,7 @@
                     <div class="bz-stats p-3">
                         <form method="GET" action="{{ $url }}" class="mb-2 flex flex-wrap items-center justify-between gap-2">
                             <input type="hidden" name="tab" value="mastery">
-                            <span class="text-xs text-muted">Mastery: <strong class="text-ink">{{ $n(count($details['mastery'])) }}</strong></span>
+                            <span class="text-xs text-muted">Mastery: <strong class="text-ink"><x-number :value="count($details['mastery'])" /></strong></span>
                             <x-input name="q" :value="request('q')" placeholder="Buscar monstro..." aria-label="Buscar monstro" class="w-40" />
                         </form>
                         @if ($details['mastery'])
@@ -282,7 +281,7 @@
                     <div class="bz-stats p-3">
                         <form method="GET" action="{{ $url }}" class="mb-2 flex flex-wrap items-center justify-between gap-2">
                             <input type="hidden" name="tab" value="bosstiary">
-                            <span class="text-xs text-muted">Total de bosses: <strong class="text-ink">{{ $n(count($details['bosstiary'])) }}</strong></span>
+                            <span class="text-xs text-muted">Total de bosses: <strong class="text-ink"><x-number :value="count($details['bosstiary'])" /></strong></span>
                             <x-input name="q" :value="request('q')" placeholder="Buscar boss..." aria-label="Buscar boss" class="w-40" />
                         </form>
                         @if ($list->total() > 0)
@@ -303,7 +302,7 @@
                                     @foreach ($list as $boss)
                                         <tr>
                                             <td>{{ $boss['stage'] }}</td>
-                                            <td>{{ $n($boss['kills']) }} x</td>
+                                            <td><x-number :value="$boss['kills']" /> x</td>
                                             <td title="{{ ucfirst($boss['rarity']) }}">{{ $boss['name'] }}</td>
                                         </tr>
                                     @endforeach
@@ -370,7 +369,7 @@
                                         <tr>
                                             <td class="capitalize">{{ $w['name'] }}</td>
                                             <td class="text-right">{{ $w['level'] }}</td>
-                                            <td class="text-right">{{ $n($w['experience']) }}</td>
+                                            <td class="text-right"><x-number :value="$w['experience']" /></td>
                                             <td class="text-right">@if ($w['mastered'])<x-badge variant="gold" soft>sim</x-badge>@else não @endif</td>
                                             <td class="text-right">{{ $w['perks'] }}</td>
                                         </tr>
@@ -429,7 +428,7 @@
                     <div class="bz-stats p-3">
                         <form method="GET" action="{{ $url }}" class="mb-2 flex flex-wrap items-center justify-between gap-2">
                             <input type="hidden" name="tab" value="achievements">
-                            <span class="text-xs text-muted">Total de conquistas: <strong class="text-ink">{{ $n(count($details['achievements'])) }}</strong></span>
+                            <span class="text-xs text-muted">Total de conquistas: <strong class="text-ink"><x-number :value="count($details['achievements'])" /></strong></span>
                             <x-input name="q" :value="request('q')" placeholder="Buscar..." aria-label="Buscar conquista" class="w-40" />
                         </form>
                         @if ($list->total() > 0)
@@ -455,15 +454,15 @@
                 @case('bounty')
                     <div class="bz-stats p-3">
                         <p class="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-                            <span>Pontos de Bounty: <strong class="text-ink">{{ $n($details['bounty']['points']) }}</strong></span>
-                            <span>Total de Pontos de Bounty: <strong class="text-ink">{{ $n($details['bounty']['earned']) }}</strong></span>
-                            <span>Tokens de Reroll: <strong class="text-ink">{{ $n($details['bounty']['rerolls']) }}</strong></span>
+                            <span>Pontos de Bounty: <strong class="text-ink"><x-number :value="$details['bounty']['points']" /></strong></span>
+                            <span>Total de Pontos de Bounty: <strong class="text-ink"><x-number :value="$details['bounty']['earned']" /></strong></span>
+                            <span>Tokens de Reroll: <strong class="text-ink"><x-number :value="$details['bounty']['rerolls']" /></strong></span>
                         </p>
                         <x-table>
                             <thead><tr><th>Efeito</th><th class="w-16 text-right">Nível</th><th class="w-20 text-right">Valor</th></tr></thead>
                             <tbody>
                                 @foreach ($details['bounty']['effects'] as $effect)
-                                    <tr><td>{{ $effect['name'] }}</td><td class="text-right">{{ $effect['level'] }}</td><td class="text-right">{{ number_format($effect['value'], 2, ',', '.') }}%</td></tr>
+                                    <tr><td>{{ $effect['name'] }}</td><td class="text-right">{{ $effect['level'] }}</td><td class="text-right"><x-number :value="$effect['value']" :decimals="2" />%</td></tr>
                                 @endforeach
                             </tbody>
                         </x-table>

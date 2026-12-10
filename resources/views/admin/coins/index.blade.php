@@ -3,7 +3,6 @@
 @section('title', 'Coins')
 
 @php
-    $n = fn ($v) => number_format($v, 0, ',', '.');
     $keep = array_filter(['direction' => $direction, 'source' => $source, 'coin_type' => $coin_type, 'search' => $search, 'from' => $from, 'to' => $to, 'large' => $large ? 1 : null]);
     $maxDay = max(1, ...array_map(fn ($d) => max($d['in'], $d['out']), $daily));
 @endphp
@@ -18,18 +17,18 @@
 
 @section('content')
     <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <x-admin.kpi label="Em circulação" icon="coins" :hint="$n($totals['holders']).($totals['holders'] === 1 ? ' conta com saldo' : ' contas com saldo')">{{ $n($totals['transferable'] + $totals['coins']) }}</x-admin.kpi>
-        <x-admin.kpi label="Transferíveis" icon="repeat" :hint="$n($totals['reserved']).' reservadas em lances do Bazaar'">{{ $n($totals['transferable']) }}</x-admin.kpi>
-        <x-admin.kpi label="Saldo do mês" icon="arrow-down-up" :hint="'+'.$n($totals['month_in']).' entraram · −'.$n($totals['month_out']).' saíram'">{{ ($totals['month_in'] >= $totals['month_out'] ? '+' : '−').$n(abs($totals['month_in'] - $totals['month_out'])) }}</x-admin.kpi>
+        <x-admin.kpi label="Em circulação" icon="coins" :hint="App\Support\DisplayNumber::format($totals['holders']).($totals['holders'] === 1 ? ' conta com saldo' : ' contas com saldo')"><x-number :value="$totals['transferable'] + $totals['coins']" /></x-admin.kpi>
+        <x-admin.kpi label="Transferíveis" icon="repeat" :hint="App\Support\DisplayNumber::format($totals['reserved']).' reservadas em lances do Bazaar'"><x-number :value="$totals['transferable']" /></x-admin.kpi>
+        <x-admin.kpi label="Saldo do mês" icon="arrow-down-up" :hint="'+'.App\Support\DisplayNumber::format($totals['month_in']).' entraram · −'.App\Support\DisplayNumber::format($totals['month_out']).' saíram'">{{ ($totals['month_in'] >= $totals['month_out'] ? '+' : '−').App\Support\DisplayNumber::format(abs($totals['month_in'] - $totals['month_out'])) }}</x-admin.kpi>
         <x-admin.kpi label="Ajustes da equipe no mês" icon="shield-check" :href="route('admin.coins', ['source' => 'staff'])"
-            :hint="'+'.$n($totals['staff_given']).' dadas · −'.$n($totals['staff_taken']).' tiradas'">{{ $n($totals['staff_count']) }}</x-admin.kpi>
+            :hint="'+'.App\Support\DisplayNumber::format($totals['staff_given']).' dadas · −'.App\Support\DisplayNumber::format($totals['staff_taken']).' tiradas'"><x-number :value="$totals['staff_count']" /></x-admin.kpi>
     </div>
 
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr]">
         <x-admin.card title="Entradas e saídas por dia" icon="chart-column">
             <div class="rt-admin-flowbars" role="img" aria-label="Coins que entraram e saíram por dia nos últimos 30 dias">
                 @foreach ($daily as $day)
-                    <span title="{{ $day['date']->format('d/m') }}: +{{ $n($day['in']) }} / −{{ $n($day['out']) }}">
+                    <span title="{{ $day['date']->format('d/m') }}: +{{ App\Support\DisplayNumber::format($day['in']) }} / −{{ App\Support\DisplayNumber::format($day['out']) }}">
                         <i class="is-in" style="height: {{ round($day['in'] / $maxDay * 100) }}%"></i>
                         <i class="is-out" style="height: {{ round($day['out'] / $maxDay * 100) }}%"></i>
                     </span>
@@ -55,8 +54,8 @@
                         @foreach ($flow as $row)
                             <tr data-href="{{ route('admin.coins', ['source' => $row['source'], 'from' => now()->startOfMonth()->format('Y-m-d')]) }}" class="cursor-pointer">
                                 <td><a href="{{ route('admin.coins', ['source' => $row['source'], 'from' => now()->startOfMonth()->format('Y-m-d')]) }}" class="rt-link">{{ $row['label'] }}</a></td>
-                                <td class="whitespace-nowrap text-right text-success">+{{ $n($row['in']) }}</td>
-                                <td class="whitespace-nowrap text-right text-danger">−{{ $n($row['out']) }}</td>
+                                <td class="whitespace-nowrap text-right text-success">+<x-number :value="$row['in']" /></td>
+                                <td class="whitespace-nowrap text-right text-danger">−<x-number :value="$row['out']" /></td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -73,7 +72,7 @@
                     @foreach (App\Support\CoinLedger::DIRECTIONS as $key => $label)
                         <x-admin.chip :href="route('admin.coins', array_merge($keep, ['direction' => $key]))" :active="$direction === $key">{{ $label }}</x-admin.chip>
                     @endforeach
-                    <x-admin.chip :href="route('admin.coins', array_merge($keep, ['large' => $large ? null : 1]))" :active="$large" alert>{{ $n(App\Support\CoinLedger::LARGE) }}+</x-admin.chip>
+                    <x-admin.chip :href="route('admin.coins', array_merge($keep, ['large' => $large ? null : 1]))" :active="$large" alert><x-number :value="App\Support\CoinLedger::LARGE" />+</x-admin.chip>
                 </div>
                 <form method="GET" action="{{ route('admin.coins') }}" role="search" class="flex flex-wrap items-center gap-1.5">
                     @if ($direction !== '')<input type="hidden" name="direction" value="{{ $direction }}">@endif
@@ -109,7 +108,7 @@
                             <li class="px-3 py-2">
                                 <div class="flex justify-between gap-2">
                                     <a href="{{ route('admin.players.show', ['account' => $log->target_id, 'tab' => 'coins']) }}" class="rt-link truncate font-semibold">{{ $log->target_label }}</a>
-                                    <span @class(['shrink-0 font-semibold', 'text-success' => $amount > 0, 'text-danger' => $amount < 0])>{{ $amount > 0 ? '+' : '−' }}{{ $n(abs($amount)) }} <span class="font-normal text-muted">{{ mb_strtolower($log->data['coin_type'] ?? '') }}</span></span>
+                                    <span @class(['shrink-0 font-semibold', 'text-success' => $amount > 0, 'text-danger' => $amount < 0])>{{ $amount > 0 ? '+' : '−' }}<x-number :value="abs($amount)" /> <span class="font-normal text-muted">{{ mb_strtolower($log->data['coin_type'] ?? '') }}</span></span>
                                 </div>
                                 <p class="truncate text-[11px] text-muted" title="{{ $log->reason }}">{{ $log->actor?->name ?? 'Equipe' }} · <x-date :value="$log->created_at" format="relative" /> · {{ $log->reason }}</p>
                             </li>
@@ -128,9 +127,9 @@
                             <tr>
                                 <td class="text-muted">{{ $loop->iteration }}</td>
                                 <td><a href="{{ route('admin.players.show', ['account' => $row->id, 'tab' => 'coins']) }}" class="rt-link">{{ $row->name }}</a></td>
-                                <td class="whitespace-nowrap text-right" title="{{ $n($row->coins_transferable) }} transferíveis · {{ $n($row->coins) }} não transferíveis">
-                                    <span class="font-semibold"><x-coin :size="14" />{{ $n($row->total) }}</span>
-                                    <span class="block text-[10px] text-muted">{{ $n($row->coins_transferable) }} transf.</span>
+                                <td class="whitespace-nowrap text-right" title="{{ App\Support\DisplayNumber::format($row->coins_transferable) }} transferíveis · {{ App\Support\DisplayNumber::format($row->coins) }} não transferíveis">
+                                    <span class="font-semibold"><x-coin :size="14" /><x-number :value="$row->total" /></span>
+                                    <span class="block text-[10px] text-muted"><x-number :value="$row->coins_transferable" /> transf.</span>
                                 </td>
                             </tr>
                         @endforeach

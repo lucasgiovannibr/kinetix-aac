@@ -31,14 +31,14 @@
                 </tr>
                 <tr><th><x-icon name="coins" class="w-3 h-3" />Coins</th>
                     <td class="inline-flex flex-wrap items-center gap-1">
-                        <strong class="text-coin">{{ number_format($account->totalCoins(), 0, ',', '.') }}</strong><x-coin :transferable="false" />
-                        <span class="text-[10px] text-muted">(Incluindo: <strong class="text-purple">{{ number_format($account->coins_transferable, 0, ',', '.') }}</strong> <x-coin /> transferíveis)</span>
+                        <strong class="text-coin"><x-number :value="$account->totalCoins()" /></strong><x-coin :transferable="false" />
+                        <span class="text-[10px] text-muted">(Incluindo: <strong class="text-purple"><x-number :value="$account->coins_transferable" /></strong> <x-coin /> transferíveis)</span>
                     </td>
                 </tr>
-                <tr><th><x-icon name="star" class="w-3 h-3" />Pontos de Lealdade</th><td><strong class="text-coin">{{ number_format($loyalty, 0, ',', '.') }}</strong></td></tr>
+                <tr><th><x-icon name="star" class="w-3 h-3" />Pontos de Lealdade</th><td><strong class="text-coin"><x-number :value="$loyalty" /></strong></td></tr>
                 <tr><th><x-coin cosmetic class="mr-1.5" />Cosmetic Tokens</th>
                     <td>
-                        <span class="inline-flex items-center gap-1"><strong class="text-purple">{{ number_format($cosmeticTokens, 0, ',', '.') }}</strong><x-coin cosmetic /></span>
+                        <span class="inline-flex items-center gap-1"><strong class="text-purple"><x-number :value="$cosmeticTokens" /></strong><x-coin cosmetic /></span>
                         <span class="block text-[10px] text-muted">Os tokens pertencem a cada personagem e são obtidos no Reward Calendar.</span>
                     </td>
                 </tr>

@@ -4,7 +4,6 @@
 
 @php
     use App\Support\Highscores;
-    $num = fn ($n) => number_format($n, 0, ',', '.');
     $page = fn ($p) => $players->url($p);
 @endphp
 
@@ -47,7 +46,7 @@
             </div>
 
             <div class="flex items-center justify-between mt-3 pt-3 border-t border-line">
-                <p class="text-[10px] text-muted">Total: {{ $num($players->total()) }} personagens</p>
+                <p class="text-[10px] text-muted">Total: <x-number :value="$players->total()" /> personagens</p>
                 <p class="text-[10px] text-muted">Última atualização: <x-date :value="$updatedAt" format="d/m/Y, H:i:s" /></p>
             </div>
         </form>
@@ -86,14 +85,14 @@
                                 <td class="text-muted">{{ $p->vocation }}</td>
                                 <td class="text-muted">{{ $gameWorld->name }}</td>
                                 <td class="text-right">{{ $p->level }}</td>
-                                <td class="text-right font-semibold tabular-nums">{{ $num($p->value) }}</td>
+                                <td class="text-right font-semibold tabular-nums"><x-number :value="$p->value" /></td>
                             </tr>
                         @endforeach
                     </tbody>
                 </x-table>
 
             <div class="py-3 flex flex-col items-center gap-2">
-                <div class="text-[10px] text-muted">Mostrando {{ $num($players->firstItem()) }}-{{ $num($players->lastItem()) }} de {{ $num($players->total()) }} characters</div>
+                <div class="text-[10px] text-muted">Mostrando <x-number :value="$players->firstItem()" />-<x-number :value="$players->lastItem()" /> de <x-number :value="$players->total()" /> characters</div>
                 @if ($players->hasPages())
                     @php
                         $cur = $players->currentPage(); $last = $players->lastPage();

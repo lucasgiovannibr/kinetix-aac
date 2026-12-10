@@ -31,7 +31,7 @@
                 <div class="flex flex-wrap items-start justify-between gap-2">
                     <div>
                         <p class="text-sm font-bold">{{ $plan['name'] ?? $subscription->product_id }}</p>
-                        <p class="text-[11px] text-muted">{{ $plan ? $plan['days'].' dias de VIP por mês'.($plan['coins'] ? ' + '.number_format($plan['coins'], 0, ',', '.').' '.config('ot.shop.coins_name') : '') : '' }}</p>
+                        <p class="text-[11px] text-muted">{{ $plan ? $plan['days'].' dias de VIP por mês'.($plan['coins'] ? ' + '.App\Support\DisplayNumber::format($plan['coins']).' '.config('ot.shop.coins_name') : '') : '' }}</p>
                     </div>
                     @if ($plan)<span class="sh-price sh-price-inline">{{ \App\Support\Shop::money($plan['price']) }} / mês</span>@endif
                 </div>

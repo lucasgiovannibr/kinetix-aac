@@ -38,7 +38,7 @@
                 <div class="sh-card sh-card-static">
                     <x-icon name="crown" class="w-7 h-7 mx-auto text-coin" />
                     <span class="mt-1 block text-sm font-bold">{{ $p['name'] }}</span>
-                    <span class="block text-[10px] text-muted">{{ $p['days'] }} dias de VIP por mês{{ ! empty($p['coins']) ? ' + '.number_format($p['coins'], 0, ',', '.').' '.config('ot.shop.coins_name') : '' }}</span>
+                    <span class="block text-[10px] text-muted">{{ $p['days'] }} dias de VIP por mês{{ ! empty($p['coins']) ? ' + '.App\Support\DisplayNumber::format($p['coins']).' '.config('ot.shop.coins_name') : '' }}</span>
                     <span class="sh-price">{{ \App\Support\Shop::money($p['price']) }} / mês</span>
                     @if ($active)
                         <span class="mt-2 block text-[10px] text-muted">Você já tem uma assinatura ativa.</span>

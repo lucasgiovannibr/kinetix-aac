@@ -82,7 +82,7 @@
                         </p>
                         <p class="mt-1 text-xs">Sem tempo VIP ativo. Assine para ganhar os benefícios abaixo, ou resgate um game code se tiver um.</p>
                     @endif
-                    <p class="mt-1 flex items-center gap-1 text-[11px] text-muted"><x-coin />Coins: <strong>{{ number_format($account->totalCoins(), 0, ',', '.') }}</strong></p>
+                    <p class="mt-1 flex items-center gap-1 text-[11px] text-muted"><x-coin />Coins: <strong><x-number :value="$account->totalCoins()" /></strong></p>
                 </div>
             </div>
             <div class="flex flex-col gap-1.5 md:w-[158px] shrink-0">
@@ -136,14 +136,14 @@
             <x-card class="mb-3">
                 <div class="mb-2 flex items-center justify-between">
                     <p class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider" style="font-family:var(--font-medieval)"><x-icon name="award" class="w-3.5 h-3.5" />Ranking de Loyalty</p>
-                    <p class="text-sm font-bold" style="font-family:var(--font-medieval)">{{ number_format($loyalty, 0, ',', '.') }} <span class="text-[9px] uppercase text-muted">pts</span></p>
+                    <p class="text-sm font-bold" style="font-family:var(--font-medieval)"><x-number :value="$loyalty" /> <span class="text-[9px] uppercase text-muted">pts</span></p>
                 </div>
                 <form method="POST" data-main-select data-url="{{ route('account.characters.main', '__ID__') }}" class="acc-main-select">
                     @csrf
                     <span class="min-w-0 flex-1">
                         @if ($mainPlayer)
                             <span class="flex items-center gap-1 text-xs font-semibold text-link">{{ $mainPlayer->name }} <x-icon name="lock" class="w-3 h-3 text-goldenrod" /></span>
-                            <span class="block text-[10px] text-muted">{{ $mainPlayer->vocation_name }} - Level {{ $mainPlayer->level }} - on {{ $world }}</span>
+                            <x-character.summary :vocation="$mainPlayer->vocation_name" :level="$mainPlayer->level" :world="$world" class="block text-[10px] text-muted" />
                         @else
                             <span class="text-xs text-muted">Escolha o personagem que aparece no ranking</span>
                         @endif
@@ -167,11 +167,9 @@
                                 @if ($option?->main)<span class="ml-1 text-[10px] font-normal text-success">(principal)</span>@endif
                                 @if ($option?->hidden)<span class="ml-1 text-[10px] font-normal text-muted">(oculto)</span>@endif
                                 @if ($del = $deletions[$player->id] ?? null)<a href="{{ route('account.characters.delete', $player->id) }}" class="ml-1 text-[10px] font-semibold text-danger hover:underline">(exclusão em <x-date :value="$del->delete_at" format="date" />)</a>@endif
-                                @if (in_array($player->id, $online))
-                                    <span class="ml-1 inline-block size-1.5 rounded-full bg-green-500 align-middle" title="Online"></span>
-                                @endif
+                                <x-online-dot :online="in_array($player->id, $online)" class="ml-1" />
                             </p>
-                            <p class="text-[10px] text-muted">{{ $player->vocation_name }} - Level {{ $player->level }} - on {{ $world }}</p>
+                            <x-character.summary :vocation="$player->vocation_name" :level="$player->level" :world="$world" class="block text-[10px] text-muted" />
                         </div>
                         <div class="flex items-center gap-1 text-muted">
                             @if ($option?->main)

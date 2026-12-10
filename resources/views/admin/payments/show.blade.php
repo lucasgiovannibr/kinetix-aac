@@ -36,7 +36,7 @@
                 $order->paid_at, match ($order->status) { 'failed' => 'x', 'expired' => 'clock', default => 'credit-card' }, $order->status === 'paid'],
         ];
         if ($order->coins) {
-            $steps[] = [number_format($order->coins, 0, ',', '.').' coins creditadas', $order->coins_credited_at, 'coins', (bool) $order->coins_credited_at];
+            $steps[] = [App\Support\DisplayNumber::format($order->coins).' coins creditadas', $order->coins_credited_at, 'coins', (bool) $order->coins_credited_at];
         }
         if ($order->vip_days) {
             $steps[] = [$order->vip_days.' dias de VIP creditados', $order->vip_credited_at, 'crown', (bool) $order->vip_credited_at];
@@ -84,7 +84,7 @@
                 <tbody>
                     @if ($order->coins)
                         <tr>
-                            <th><x-coin :size="14" />{{ number_format($order->coins, 0, ',', '.') }} coins</th>
+                            <th><x-coin :size="14" /><x-number :value="$order->coins" /> coins</th>
                             <td>
                                 @if ($order->coins_credited_at)<x-badge variant="success" soft>Creditadas em {{ $fmt($order->coins_credited_at) }}</x-badge>
                                 @elseif ($order->status === 'paid')<x-badge variant="danger" soft>Falta creditar</x-badge>
@@ -119,7 +119,7 @@
                             <th>{{ $label }}</th>
                             <td class="break-all font-mono text-[11px]">
                                 @if ($id)
-                                    {{ $id }}
+                                    <x-copy :value="$id" label="Copiar ID" />
                                     @if ($path !== 'checkout/sessions')
                                         <a href="{{ $stripeUrl }}/{{ $path }}/{{ $id }}" target="_blank" rel="noopener" class="rt-link ml-1 whitespace-nowrap font-sans">Abrir no Stripe <x-icon name="external-link" class="inline h-3 w-3" /></a>
                                     @endif

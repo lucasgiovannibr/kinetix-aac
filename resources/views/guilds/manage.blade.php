@@ -20,10 +20,10 @@
                         <div class="min-w-0">
                             <p class="text-xs font-semibold">
                                 <x-character.link :name="$m->name" />
-                                @if ($m->online)<span class="ml-1 inline-block size-1.5 rounded-full bg-green-500 align-middle" title="Online"></span>@endif
+                                <x-online-dot :online="$m->online" class="ml-1" />
                                 @unless ($m->editable)<span class="ml-1 font-normal text-muted">· {{ $m->rank }}@if ($m->nick && ! $m->own) ({{ $m->nick }})@endif</span>@endunless
                             </p>
-                            <p class="text-[10px] text-muted">{{ $m->vocation_name }} · level {{ $m->level }}</p>
+                            <x-character.summary :vocation="$m->vocation_name" :level="$m->level" class="block text-[10px] text-muted" />
                         </div>
                         @if ($m->editable)
                             <form method="POST" action="{{ route('guilds.members.destroy', [$guild->name, $m->id]) }}" data-confirm="Expulsar {{ $m->name }} da guilda?">
@@ -146,7 +146,7 @@
                     @method('DELETE')
                     <x-alert type="warning">
                         A guilda é apagada de vez: todos os membros saem e os ranks e convites somem.
-                        @if ($balance > 0)O saldo do banco da guilda ({{ number_format($balance, 0, ',', '.') }} gold) é perdido.@endif
+                        @if ($balance > 0)O saldo do banco da guilda (<x-gold :value="$balance" />) é perdido.@endif
                         Não dá para dissolver com guerra ativa ou convite de guerra pendente, nem com membros online.
                     </x-alert>
                     <x-field name="password" id="dissolve-password" type="password" label="Senha da conta" icon="lock" autocomplete="current-password" required />

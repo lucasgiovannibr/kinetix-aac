@@ -12,7 +12,7 @@
     <x-bazaar.cosmetics title="Montarias" icon="footprints" :items="['Widow Queen', 'Racing Bird']" empty="Nenhuma." />
 --}}
 <section {{ $attributes->class('bz-stats') }}>
-    <h3 class="bz-cosmetics-title">{{ $title }}: {{ number_format(count($items), 0, ',', '.') }}</h3>
+    <h3 class="bz-cosmetics-title">{{ $title }}: <x-number :value="count($items)" /></h3>
     @if ($items)
         <ul class="bz-cosmetics">
             @foreach ($items as $item)

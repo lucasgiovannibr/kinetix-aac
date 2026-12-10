@@ -21,7 +21,7 @@
                 <button type="button" data-cookie-prefs class="text-white/60 hover:text-white underline-offset-2 hover:underline">Preferências de cookies</button>
             </span>
             <span class="inline-flex items-center gap-1.5">
-                <span class="relative flex h-1.5 w-1.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span><span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-green-500"></span></span>
+                <x-online-dot online pulse />
                 <span>{{ ($server['online'] ?? null) !== null ? $server['online'] : '—' }} online</span>
             </span>
         </div>

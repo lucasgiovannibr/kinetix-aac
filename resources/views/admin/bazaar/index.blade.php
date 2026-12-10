@@ -3,7 +3,6 @@
 @section('title', 'Char Bazaar')
 
 @php
-    $n = fn ($v) => number_format($v, 0, ',', '.');
     $keep = array_filter(['status' => $filter, 'search' => $search, 'vocation' => $vocation, 'ending' => $ending ? 1 : null, 'sort' => $sort === 'end' ? null : $sort], fn ($v) => $v !== null && $v !== '');
     $maxDay = max(1, ...array_column($daily, 'volume'));
     $change = $stats['sold_change'];
@@ -16,7 +15,7 @@
             <x-button variant="secondary" size="sm" :href="route('bazaar')" icon="external-link" target="_blank">Ver no site</x-button>
         </x-slot:actions>
         <x-slot:meta>
-            <x-admin.meta icon="lock">Coins reservadas em lances: <strong>{{ $n($stats['reserved']) }}</strong></x-admin.meta>
+            <x-admin.meta icon="lock">Coins reservadas em lances: <strong><x-number :value="$stats['reserved']" /></strong></x-admin.meta>
         </x-slot:meta>
     </x-admin.page-header>
 @endsection
@@ -24,18 +23,18 @@
 @section('content')
     <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <x-admin.kpi label="Em andamento" icon="gavel" :href="route('admin.bazaar', ['status' => 'active', 'ending' => 1])"
-            :hint="$n($stats['ending_soon']).' terminam em 24 h'">{{ $n($stats['active']) }}</x-admin.kpi>
+            :hint="App\Support\DisplayNumber::format($stats['ending_soon']).' terminam em 24 h'"><x-number :value="$stats['active']" /></x-admin.kpi>
         <x-admin.kpi label="Vendidos no mês" icon="badge-check" :href="route('admin.bazaar', ['status' => 'finished'])"
-            :hint="$change === null ? 'Sem base no mês passado' : ($change >= 0 ? '+' : '').$change.'% sobre o mesmo período do mês passado'">{{ $n($stats['sold_month']) }}</x-admin.kpi>
-        <x-admin.kpi label="Volume do mês" icon="trending-up" :hint="'Preço médio de '.$n($stats['average_month']).' coins'"><x-coin :size="20" />{{ $n($stats['volume_month']) }}</x-admin.kpi>
-        <x-admin.kpi label="Coins retiradas no mês" icon="flame" hint="Taxas de anúncio + comissão das vendas"><x-coin :size="20" />{{ $n($stats['sink_month']) }}</x-admin.kpi>
+            :hint="$change === null ? 'Sem base no mês passado' : ($change >= 0 ? '+' : '').$change.'% sobre o mesmo período do mês passado'"><x-number :value="$stats['sold_month']" /></x-admin.kpi>
+        <x-admin.kpi label="Volume do mês" icon="trending-up" :hint="'Preço médio de '.App\Support\DisplayNumber::format($stats['average_month']).' coins'"><x-coin :size="20" /><x-number :value="$stats['volume_month']" /></x-admin.kpi>
+        <x-admin.kpi label="Coins retiradas no mês" icon="flame" hint="Taxas de anúncio + comissão das vendas"><x-coin :size="20" /><x-number :value="$stats['sink_month']" /></x-admin.kpi>
     </div>
 
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr]">
         <x-admin.card title="Vendas por dia" icon="chart-column">
             <div class="rt-admin-daybars h-28" role="img" aria-label="Volume vendido por dia nos últimos 30 dias">
                 @foreach ($daily as $day)
-                    <span title="{{ $day['date']->format('d/m') }}: {{ $day['sold'] }} {{ $day['sold'] === 1 ? 'venda' : 'vendas' }}, {{ $n($day['volume']) }} coins" style="height: {{ max(4, round($day['volume'] / $maxDay * 100)) }}%" @class(['is-empty' => $day['sold'] === 0])></span>
+                    <span title="{{ $day['date']->format('d/m') }}: {{ $day['sold'] }} {{ $day['sold'] === 1 ? 'venda' : 'vendas' }}, {{ App\Support\DisplayNumber::format($day['volume']) }} coins" style="height: {{ max(4, round($day['volume'] / $maxDay * 100)) }}%" @class(['is-empty' => $day['sold'] === 0])></span>
                 @endforeach
             </div>
             <p class="mt-1 flex justify-between gap-2 text-[10px] text-muted">
@@ -55,8 +54,8 @@
                         @foreach ($byVocation as $row)
                             <tr>
                                 <td class="font-semibold">{{ $row['label'] }}</td>
-                                <td class="text-right">{{ $n($row['sold']) }}</td>
-                                <td class="whitespace-nowrap text-right"><x-coin :size="14" />{{ $n($row['average']) }}</td>
+                                <td class="text-right"><x-number :value="$row['sold']" /></td>
+                                <td class="whitespace-nowrap text-right"><x-coin :size="14" /><x-number :value="$row['average']" /></td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -75,7 +74,7 @@
                             <td><a href="{{ route('admin.players.show', ['account' => $pair->seller_account_id, 'tab' => 'bazaar']) }}" class="rt-link">{{ $pair->seller_name ?? '#'.$pair->seller_account_id }}</a></td>
                             <td><a href="{{ route('admin.players.show', ['account' => $pair->bidder_account_id, 'tab' => 'bazaar']) }}" class="rt-link">{{ $pair->bidder_name ?? '#'.$pair->bidder_account_id }}</a></td>
                             <td class="text-right font-semibold">{{ $pair->total }}</td>
-                            <td class="whitespace-nowrap text-right"><x-coin :size="14" />{{ $n($pair->volume) }}</td>
+                            <td class="whitespace-nowrap text-right"><x-coin :size="14" /><x-number :value="$pair->volume" /></td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -133,11 +132,11 @@
                             <td class="text-muted">{{ $a->id }}</td>
                             <td>
                                 <a href="{{ route('admin.bazaar.show', $a->id) }}" class="rt-link font-semibold">{{ $a->name }}</a>
-                                <span class="block text-[10px] text-muted">Level {{ $a->level }} · {{ config('ot.vocations')[$a->vocation] ?? '' }}</span>
+                                <x-character.summary :vocation="(int) $a->vocation" :level="$a->level" class="block text-[10px] text-muted" />
                             </td>
                             <td>{{ $a->seller_name ?? '—' }}</td>
                             <td>{{ $a->bidder_name ?? '—' }}</td>
-                            <td class="whitespace-nowrap text-right font-semibold"><x-coin :size="14" />{{ $n($a->bid_value) }}</td>
+                            <td class="whitespace-nowrap text-right font-semibold"><x-coin :size="14" /><x-number :value="$a->bid_value" /></td>
                             <td class="text-right">{{ $a->bids }}</td>
                             @php($left = (int) $a->end_at - time())
                             <td @class(['whitespace-nowrap', 'font-semibold text-danger' => (int) $a->status === 1 && $left > 0 && $left < 3600])>

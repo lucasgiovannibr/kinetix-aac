@@ -24,17 +24,17 @@
                     <div class="rt-input flex items-center gap-2 bg-parchment">
                         <x-icon name="shield-check" class="w-3.5 h-3.5 text-success" />
                         <span class="font-semibold">{{ $world['name'] }}</span>
-                        <span class="text-[10px] text-muted">({{ number_format($world['online'], 0, ',', '.') }} online)</span>
+                        <span class="text-[10px] text-muted">(<x-number :value="$world['online']" /> online)</span>
                     </div>
                 </div>
 
                 <x-card class="text-[11px]">
                     <p class="mb-1.5 flex items-center gap-1 font-semibold"><x-icon name="book-open" class="w-3 h-3" />{{ $world['name'] }}</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
-                        <p class="flex justify-between gap-2"><span class="text-muted">Jogadores Online:</span><span class="flex items-center gap-1"><x-icon name="users" class="w-3 h-3" />{{ number_format($world['online'], 0, ',', '.') }}</span></p>
+                        <p class="flex justify-between gap-2"><span class="text-muted">Jogadores Online:</span><span class="flex items-center gap-1"><x-icon name="users" class="w-3 h-3" /><x-number :value="$world['online']" /></span></p>
                         <p class="flex justify-between gap-2"><span class="text-muted">Tipo de PvP:</span><x-world.pvp-badge :type="$world['pvp']" /></p>
                         <p class="flex justify-between gap-2"><span class="text-muted">Localização:</span><span>{{ $world['location'] }}</span></p>
-                        <p class="flex justify-between gap-2"><span class="text-muted">Status:</span>{!! $world['up'] ? '<span class="font-semibold text-success">Online</span>' : '<span class="font-semibold text-danger">Offline</span>' !!}</p>
+                        <p class="flex justify-between gap-2"><span class="text-muted">Status:</span><x-online-dot :online="$world['up']" label offline-tone="danger" /></p>
                         @if ($world['created'])<p class="flex justify-between gap-2"><span class="text-muted">Data de Criação:</span><span class="flex items-center gap-1"><x-icon name="calendar" class="w-3 h-3" /><x-date :value="$world['created']" format="M. \d\e Y" /></span></p>@endif
                     </div>
                 </x-card>

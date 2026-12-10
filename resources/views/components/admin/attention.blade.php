@@ -15,7 +15,7 @@
                 <x-icon :name="$item['icon']" class="h-4 w-4 shrink-0" />
                 <span class="flex-1">{{ $item['label'] }}</span>
                 @if ($item['count'] > 0)
-                    <x-badge :variant="$item['variant']">{{ number_format($item['count'], 0, ',', '.') }}</x-badge>
+                    <x-badge :variant="$item['variant']"><x-number :value="$item['count']" /></x-badge>
                 @else
                     <x-icon name="check" class="h-4 w-4 text-success" aria-label="Nada pendente" />
                 @endif

@@ -2,9 +2,6 @@
 
 @section('title', 'Estatísticas de Kills')
 
-@php
-    $n = fn ($v) => number_format((int) $v, 0, ',', '.');
-@endphp
 
 @section('content')
     <x-panel title="Estatísticas de Kills" icon="skull">
@@ -31,21 +28,21 @@
                         @if ($players)
                             <tr class="border-b border-line bg-surface/30 font-semibold">
                                 <td>Jogadores</td>
-                                <td class="text-center border-l border-line">{{ $n($players->day) }}</td>
-                                <td class="text-center border-l border-line">{{ $n($players->week) }}</td>
+                                <td class="text-center border-l border-line"><x-number :value="$players->day" /></td>
+                                <td class="text-center border-l border-line"><x-number :value="$players->week" /></td>
                             </tr>
                         @endif
                         @foreach ($creatures as $i => $c)
                             <tr @class(['border-b border-line hover:bg-hover', 'bg-surface/30' => $i % 2 === 1])>
                                 <td>{{ $c->race }}</td>
-                                <td class="text-center border-l border-line">{{ $n($c->day) }}</td>
-                                <td class="text-center border-l border-line">{{ $n($c->week) }}</td>
+                                <td class="text-center border-l border-line"><x-number :value="$c->day" /></td>
+                                <td class="text-center border-l border-line"><x-number :value="$c->week" /></td>
                             </tr>
                         @endforeach
                         <tr class="bg-surface font-bold">
                             <td>Total</td>
-                            <td class="text-center border-l border-line">{{ $n($totalDay) }}</td>
-                            <td class="text-center border-l border-line">{{ $n($totalWeek) }}</td>
+                            <td class="text-center border-l border-line"><x-number :value="$totalDay" /></td>
+                            <td class="text-center border-l border-line"><x-number :value="$totalWeek" /></td>
                         </tr>
                     </tbody>
                 </x-table>

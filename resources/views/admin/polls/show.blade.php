@@ -23,12 +23,12 @@
             <x-button size="sm" :href="route('admin.polls.edit', $poll)" icon="pencil">Editar</x-button>
         </x-slot:actions>
         <x-slot:meta>
-            <x-admin.meta icon="vote"><strong>{{ number_format($total, 0, ',', '.') }}</strong> votos</x-admin.meta>
+            <x-admin.meta icon="vote"><strong><x-number :value="$total" /></strong> votos</x-admin.meta>
             <x-admin.meta icon="list"><strong>{{ $poll->options->count() }}</strong> opções</x-admin.meta>
             <x-admin.meta icon="list-checks">{{ $poll->typeLabel() }}@if ($poll->type === 'multiple' && $poll->max_choices) (até {{ $poll->max_choices }})@endif</x-admin.meta>
             <x-admin.meta icon="shield">{{ $poll->rules() ? ucfirst(implode(', ', $poll->rules())) : 'Qualquer conta vota' }}</x-admin.meta>
             @if ($poll->featured)<x-admin.meta icon="star">Em destaque no site e no client</x-admin.meta>@endif
-            @if ($poll->rewardLabel())<x-admin.meta icon="gift">{{ ucfirst($poll->rewardLabel()) }} · {{ number_format($rewardsPaid, 0, ',', '.') }} coins pagas até agora</x-admin.meta>@endif
+            @if ($poll->rewardLabel())<x-admin.meta icon="gift">{{ ucfirst($poll->rewardLabel()) }} · <x-number :value="$rewardsPaid" /> coins pagas até agora</x-admin.meta>@endif
             <x-admin.meta icon="eye">Resultado: {{ mb_strtolower($poll::RESULTS[$poll->results_visibility] ?? '') }}{{ $poll->allow_vote_change ? ' · pode trocar o voto' : '' }}</x-admin.meta>
             <x-admin.meta icon="calendar"><x-date :value="$poll->starts_at" /> até <x-date :value="$poll->ends_at" /></x-admin.meta>
         </x-slot:meta>
@@ -55,9 +55,9 @@
             @else
                 <x-poll.results :options="$poll->options" :counts="$counts" :total="$voters" :correct="$poll->correctOption()?->id" />
                 @if ($poll->type === 'quiz' && $poll->correctOption())
-                    <p class="mt-2 text-[11px] text-muted"><strong class="text-success">{{ number_format($voters ? ($counts[$poll->correctOption()->id] ?? 0) / $voters * 100 : 0, 1, ',', '') }}%</strong> acertaram.</p>
+                    <p class="mt-2 text-[11px] text-muted"><strong class="text-success"><x-number :value="$voters ? ($counts[$poll->correctOption()->id] ?? 0) / $voters * 100 : 0" :decimals="1" />%</strong> acertaram.</p>
                 @endif
-                @if ($poll->type === 'multiple')<p class="mt-2 text-[11px] text-muted">{{ number_format($counts->sum(), 0, ',', '.') }} escolhas de {{ number_format($voters, 0, ',', '.') }} contas; as porcentagens são sobre as contas.</p>@endif
+                @if ($poll->type === 'multiple')<p class="mt-2 text-[11px] text-muted"><x-number :value="$counts->sum()" /> escolhas de <x-number :value="$voters" /> contas; as porcentagens são sobre as contas.</p>@endif
             @endif
             @if ($poll->status() === 'open' && $poll->results_visibility !== 'always')
                 <p class="mt-3 text-[11px] text-muted">No site, o resultado só aparece {{ $poll->results_visibility === 'after_close' ? 'quando a enquete terminar' : 'para quem já votou ou depois que a enquete terminar' }}.</p>
@@ -79,8 +79,8 @@
                 </div>
 
                 <div class="grid grid-cols-2 gap-2">
-                    <x-stat label="Votos">{{ number_format($total, 0, ',', '.') }}</x-stat>
-                    <x-stat label="Últimas 24 h">{{ number_format($lastDay, 0, ',', '.') }}</x-stat>
+                    <x-stat label="Votos"><x-number :value="$total" /></x-stat>
+                    <x-stat label="Últimas 24 h"><x-number :value="$lastDay" /></x-stat>
                 </div>
 
                 @if ($daily)
@@ -129,11 +129,11 @@
                         @php($top = max($row['counts'] ?: [0]))
                         <tr>
                             <td class="font-semibold">{{ $row['label'] }}</td>
-                            <td class="text-right">{{ number_format($row['voters'], 0, ',', '.') }}</td>
+                            <td class="text-right"><x-number :value="$row['voters']" /></td>
                             @foreach ($poll->options as $option)
                                 @php($n = $row['counts'][$option->id] ?? 0)
                                 <td @class(['text-right', 'font-semibold text-link' => $n > 0 && $n === $top])>
-                                    {{ number_format($row['voters'] ? $n / $row['voters'] * 100 : 0, 0) }}%
+                                    <x-number :value="$row['voters'] ? $n / $row['voters'] * 100 : 0" />%
                                     <span class="text-[10px] text-muted">({{ $n }})</span>
                                 </td>
                             @endforeach

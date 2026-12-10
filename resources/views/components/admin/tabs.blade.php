@@ -13,7 +13,7 @@
     @foreach ($tabs as $key => $tab)
         <a href="{{ $tab['href'] }}" class="rt-admin-tab" @if ($key === $current) aria-current="page" @endif>
             {{ $tab['label'] }}
-            @if (isset($tab['count']))<span class="rt-admin-tab-count">{{ number_format($tab['count'], 0, ',', '.') }}</span>@endif
+            @if (isset($tab['count']))<span class="rt-admin-tab-count"><x-number :value="$tab['count']" /></span>@endif
         </a>
     @endforeach
 </nav>

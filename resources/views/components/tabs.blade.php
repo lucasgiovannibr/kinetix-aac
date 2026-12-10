@@ -15,7 +15,7 @@
         <a href="{{ $item['href'] }}" class="rt-tab" @if ((string) $key === (string) $current) aria-current="page" @endif @isset($item['hint']) data-tooltip="{{ $item['hint'] }}" @endisset>
             @isset($item['icon'])<x-icon :name="$item['icon']" class="w-3.5 h-3.5" />@endisset
             {{ $item['label'] }}
-            @isset($item['count'])<span class="rt-tab-count">{{ number_format($item['count'], 0, ',', '.') }}</span>@endisset
+            @isset($item['count'])<span class="rt-tab-count"><x-number :value="$item['count']" /></span>@endisset
         </a>
     @endforeach
 </nav>

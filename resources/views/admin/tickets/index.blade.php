@@ -12,7 +12,7 @@
         <x-admin.kpi label="Fora do prazo" icon="alarm-clock" :href="route('admin.tickets', ['late' => 1])" hint="Prazo da prioridade estourado" :alert="$stats['late'] > 0">{{ $stats['late'] }}</x-admin.kpi>
         <x-admin.kpi label="Respondidos hoje" icon="message-square-reply" hint="Tickets com resposta da equipe">{{ $stats['answeredToday'] }}</x-admin.kpi>
         <x-admin.kpi label="1ª resposta" icon="timer" hint="Média dos últimos 30 dias">{{ $stats['firstResponse'] ?? '—' }}</x-admin.kpi>
-        <x-admin.kpi label="Satisfação" icon="star" :hint="$stats['ratings'] ? $stats['ratings'].' '.($stats['ratings'] === 1 ? 'avaliação' : 'avaliações').' em 30 dias' : 'Sem avaliações em 30 dias'">{{ $stats['rating'] !== null ? number_format($stats['rating'], 1, ',', '.').' / 5' : '—' }}</x-admin.kpi>
+        <x-admin.kpi label="Satisfação" icon="star" :hint="$stats['ratings'] ? $stats['ratings'].' '.($stats['ratings'] === 1 ? 'avaliação' : 'avaliações').' em 30 dias' : 'Sem avaliações em 30 dias'">{{ $stats['rating'] !== null ? App\Support\DisplayNumber::format($stats['rating'], 1).' / 5' : '—' }}</x-admin.kpi>
     </div>
 
     <x-admin.card flush>

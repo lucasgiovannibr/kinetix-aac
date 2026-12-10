@@ -8,7 +8,6 @@
         'target' => $target ? implode(':', $target) : null, 'views' => $views ? null : '0',
     ], fn ($v) => $v !== null && $v !== '');
     $maxDay = max(1, ...array_column($daily, 'total'));
-    $n = fn ($v) => number_format((int) $v, 0, ',', '.');
 @endphp
 
 @section('header')
@@ -18,17 +17,17 @@
             <x-button variant="secondary" size="sm" icon="download" :href="route('admin.audit.export', $keep)">Exportar CSV</x-button>
         </x-slot:actions>
         <x-slot:meta>
-            <x-admin.meta icon="list"><strong>{{ $n($logs->total()) }}</strong> {{ $logs->total() === 1 ? 'registro' : 'registros' }}{{ $filtered ? ' com estes filtros' : '' }}</x-admin.meta>
+            <x-admin.meta icon="list"><strong><x-number :value="$logs->total()" /></strong> {{ $logs->total() === 1 ? 'registro' : 'registros' }}{{ $filtered ? ' com estes filtros' : '' }}</x-admin.meta>
         </x-slot:meta>
     </x-admin.page-header>
 @endsection
 
 @section('content')
     <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <x-admin.kpi label="Ações hoje" icon="calendar-check" :href="route('admin.audit', ['from' => now()->setTimezone(config('app.timezone'))->format('Y-m-d')])">{{ $n($stats['today']) }}</x-admin.kpi>
-        <x-admin.kpi label="Ações em 7 dias" icon="activity" hint="Inclui fichas de conta abertas">{{ $n($stats['week']) }}</x-admin.kpi>
+        <x-admin.kpi label="Ações hoje" icon="calendar-check" :href="route('admin.audit', ['from' => now()->setTimezone(config('app.timezone'))->format('Y-m-d')])"><x-number :value="$stats['today']" /></x-admin.kpi>
+        <x-admin.kpi label="Ações em 7 dias" icon="activity" hint="Inclui fichas de conta abertas"><x-number :value="$stats['week']" /></x-admin.kpi>
         <x-admin.kpi label="Membros ativos" icon="users" hint="Fizeram algo nos últimos 7 dias">{{ $stats['activeMembers'] }}</x-admin.kpi>
-        <x-admin.kpi label="Ações sensíveis em 7 dias" icon="shield-alert" hint="Coins, créditos, cargos e banimentos">{{ $n($stats['sensitiveWeek']) }}</x-admin.kpi>
+        <x-admin.kpi label="Ações sensíveis em 7 dias" icon="shield-alert" hint="Coins, créditos, cargos e banimentos"><x-number :value="$stats['sensitiveWeek']" /></x-admin.kpi>
     </div>
 
     <x-admin.card title="Ações por dia" icon="chart-column">

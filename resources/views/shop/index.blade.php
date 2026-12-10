@@ -4,7 +4,6 @@
 
 @php
     $coinsName = config('ot.shop.coins_name');
-    $n = fn ($v) => number_format((int) $v, 0, ',', '.');
 @endphp
 
 @section('content')
@@ -18,7 +17,7 @@
         <x-shop.steps :step="1" />
 
         <div class="mb-3 grid grid-cols-2 gap-2">
-            <x-stat label="Seu saldo" class="text-center"><span class="inline-flex items-center gap-1"><x-coin />{{ $n($balance['coins']) }} {{ $coinsName }}</span></x-stat>
+            <x-stat label="Seu saldo" class="text-center"><span class="inline-flex items-center gap-1"><x-coin /><x-number :value="$balance['coins']" /> {{ $coinsName }}</span></x-stat>
             <x-stat label="VIP restante" class="text-center">{{ $balance['vip_days'] }} {{ $balance['vip_days'] === 1 ? 'dia' : 'dias' }}</x-stat>
         </div>
 
@@ -27,9 +26,9 @@
             @foreach (config('ot.shop.packages') as $p)
                 <a href="{{ route('shop.review', $p['id']) }}" class="sh-card">
                     <x-coin :size="24" class="mx-auto block" />
-                    <span class="mt-1 block text-sm font-bold">{{ $n($p['coins']) }}</span>
+                    <span class="mt-1 block text-sm font-bold"><x-number :value="$p['coins']" /></span>
                     <span class="block text-[10px] text-muted">{{ $coinsName }}</span>
-                    @if (! empty($p['bonus']))<x-badge variant="success" class="absolute top-1.5 right-1.5">+{{ $n($p['bonus']) }} bônus</x-badge>@endif
+                    @if (! empty($p['bonus']))<x-badge variant="success" class="absolute top-1.5 right-1.5">+<x-number :value="$p['bonus']" /> bônus</x-badge>@endif
                     <span class="sh-price">{{ \App\Support\Shop::money($p['price']) }}</span>
                 </a>
             @endforeach

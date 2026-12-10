@@ -195,6 +195,28 @@
     .rt-dropdown-item-danger { color: var(--color-danger); }
     .rt-dropdown-item-danger:hover, .rt-dropdown-item-danger:focus-visible { color: var(--color-on-dark); background: var(--color-danger); }
 
+    /* ---------- <x-online-dot> ---------- */
+    .rt-online { display: inline-flex; align-items: center; gap: .35rem; vertical-align: middle; color: var(--color-muted); }
+    .rt-online.is-online { color: var(--color-success); font-weight: 600; }
+    .rt-online-danger:not(.is-online) { color: var(--color-danger); font-weight: 600; }
+    .rt-online-dot { position: relative; flex-shrink: 0; width: 7px; height: 7px; border-radius: 999px; background: color-mix(in srgb, var(--color-muted) 45%, transparent); }
+    .rt-online.is-online .rt-online-dot { background: var(--color-success); box-shadow: 0 0 4px var(--color-success); }
+    .rt-online-danger:not(.is-online) .rt-online-dot { background: var(--color-danger); }
+    .rt-online-pulse.is-online .rt-online-dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: rt-online-ping 1.6s cubic-bezier(0, 0, .2, 1) infinite; }
+    @keyframes rt-online-ping { 75%, 100% { transform: scale(2.4); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .rt-online-pulse .rt-online-dot::after { animation: none; } }
+
+    /* ---------- <x-copy> ---------- */
+    .rt-copy { display: inline-flex; align-items: center; gap: .25rem; max-width: 100%; }
+    .rt-copy-value { min-width: 0; overflow-wrap: anywhere; }
+    .rt-copy-button { display: grid; flex-shrink: 0; place-items: center; width: 20px; height: 20px; font-family: var(--font-sans, inherit); color: var(--color-muted); border-radius: 3px; transition: background-color .15s, color .15s; }
+    .rt-copy-button:hover { color: var(--color-ink); background: var(--color-hover); }
+    .rt-copy-button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+    .rt-copy-button.is-copied { color: var(--color-success); }
+
+    /* ---------- <x-gold> ---------- */
+    .rt-gold { white-space: nowrap; }
+
     /* ---------- <x-coin> ---------- */
     .rt-coin { display: inline-block; flex-shrink: 0; vertical-align: -2px; image-rendering: pixelated; }
 

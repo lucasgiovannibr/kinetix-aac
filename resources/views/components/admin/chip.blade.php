@@ -11,5 +11,5 @@
     <x-admin.chip :href="route('admin.payments', ['status' => 'paid'])" :active="$status === 'paid'" :count="182">Pagos</x-admin.chip>
 --}}
 <a href="{{ $href }}" @if ($active) aria-current="page" @endif {{ $attributes->class(['rt-admin-chip', 'is-alert' => $alert && $count]) }}>
-    {{ $slot }}@if ($count !== null)<span class="rt-admin-chip-count">{{ number_format($count, 0, ',', '.') }}</span>@endif
+    {{ $slot }}@if ($count !== null)<span class="rt-admin-chip-count"><x-number :value="$count" /></span>@endif
 </a>

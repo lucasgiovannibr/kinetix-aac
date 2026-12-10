@@ -3,7 +3,6 @@
 @section('title', $poll->title)
 
 @php
-    $tz = config('app.timezone');
     $open = $poll->isOpen();
     $voted = $ballot !== [];
     $cards = $poll->hasImages();
@@ -83,7 +82,7 @@
         @endif
 
         @if ($reward > 0)
-            <x-alert type="success" class="mb-3">Você recebeu <x-coin :transferable="false" /> {{ number_format($reward, 0, ',', '.') }} coins por participar desta enquete.</x-alert>
+            <x-alert type="success" class="mb-3">Você recebeu <x-coin :transferable="false" /> <x-number :value="$reward" /> coins por participar desta enquete.</x-alert>
         @endif
 
         @if ($revealAnswer)

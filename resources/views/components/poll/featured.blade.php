@@ -14,7 +14,7 @@
             <a href="{{ route('polls.show', $poll) }}" class="text-sm font-bold text-link">{{ $poll->title }}</a>
             <p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted">
                 <span>{{ $poll->timeLabel() }}</span>
-                <span>• {{ number_format($poll->voters_count ?? $poll->voterCount(), 0, ',', '.') }} votos</span>
+                <span>• <x-number :value="$poll->voters_count ?? $poll->voterCount()" /> votos</span>
                 @if ($poll->type !== 'single')<x-badge variant="info" soft>{{ $poll->typeLabel() }}</x-badge>@endif
                 @if ($poll->rewardLabel())<x-badge variant="gold" soft icon="gift">{{ $poll->rewardLabel() }}</x-badge>@endif
             </p>

@@ -2,14 +2,11 @@
 
 @section('title', 'Mundos')
 
-@php
-    $n = fn ($v) => number_format((int) $v, 0, ',', '.');
-@endphp
 
 @section('content')
     <x-panel title="Visão Geral dos Mundos" icon="users">
         @if ($world['record'] > 0)
-            <p class="mb-3 text-xs">Recorde Geral: <strong>{{ $n($world['record']) }} {{ $world['record'] === 1 ? 'jogador' : 'jogadores' }}</strong> online ao mesmo tempo.</p>
+            <p class="mb-3 text-xs">Recorde Geral: <strong><x-number :value="$world['record']" /> {{ $world['record'] === 1 ? 'jogador' : 'jogadores' }}</strong> online ao mesmo tempo.</p>
         @endif
 
         <x-table scroll>
@@ -24,7 +21,7 @@
                 <tbody>
                     <tr>
                         <td><a href="{{ route('worlds.show', $world['name']) }}" class="rt-link font-semibold">{{ $world['name'] }}</a></td>
-                        <td class="text-center">{!! $world['up'] ? e($n($world['online'])) : '<span class="font-semibold text-danger">Offline</span>' !!}</td>
+                        <td class="text-center">@if ($world['up'])<x-number :value="$world['online']" />@else<x-online-dot :online="false" label offline-tone="danger" />@endif</td>
                         <td>{{ $world['location'] }}</td>
                         <td><x-world.pvp-badge :type="$world['pvp']" /></td>
                     </tr>

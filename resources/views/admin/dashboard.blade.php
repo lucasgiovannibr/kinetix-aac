@@ -3,7 +3,6 @@
 @section('title', 'Painel')
 
 @php
-    $vocations = config('ot.vocations');
     $chart = fn (array $days, string $key) => max(1, ...array_column($days, $key));
 @endphp
 
@@ -112,7 +111,7 @@
                                 <tr>
                                     <td>
                                         <x-character.link :name="$player->name" class="font-semibold" external />
-                                        <span class="block text-[10px] text-muted">Level {{ $player->level }} · {{ $vocations[$player->vocation] ?? '—' }}</span>
+                                        <x-character.summary :vocation="(int) $player->vocation" :level="$player->level" class="block text-[10px] text-muted" />
                                     </td>
                                     <td class="text-right">
                                         @can('players.view')

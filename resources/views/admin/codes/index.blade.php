@@ -4,7 +4,6 @@
 
 @php
     $tz = config('app.timezone');
-    $n = fn ($v) => number_format($v, 0, ',', '.');
     $format = old('format', 'random');
 @endphp
 
@@ -18,11 +17,11 @@
 
 @section('content')
     <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <x-admin.kpi label="Códigos ativos" icon="ticket" :href="route('admin.codes', ['status' => 'active'])" hint="Ainda podem ser usados">{{ $n($stats['active']) }}</x-admin.kpi>
-        <x-admin.kpi label="Vencem em 7 dias" icon="calendar-clock" hint="Ativos com validade perto do fim" :alert="$stats['expiringSoon'] > 0">{{ $n($stats['expiringSoon']) }}</x-admin.kpi>
-        <x-admin.kpi label="Resgates no mês" icon="check-check" :hint="$n($stats['redemptions']).' desde o início'">{{ $n($stats['monthRedemptions']) }}</x-admin.kpi>
-        <x-admin.kpi label="Prêmios dados no mês" icon="gift" :hint="$n($stats['monthVipDays']).' dias de VIP'">
-            <x-coin :size="20" />{{ $n($stats['monthCoins']) }}
+        <x-admin.kpi label="Códigos ativos" icon="ticket" :href="route('admin.codes', ['status' => 'active'])" hint="Ainda podem ser usados"><x-number :value="$stats['active']" /></x-admin.kpi>
+        <x-admin.kpi label="Vencem em 7 dias" icon="calendar-clock" hint="Ativos com validade perto do fim" :alert="$stats['expiringSoon'] > 0"><x-number :value="$stats['expiringSoon']" /></x-admin.kpi>
+        <x-admin.kpi label="Resgates no mês" icon="check-check" :hint="App\Support\DisplayNumber::format($stats['redemptions']).' desde o início'"><x-number :value="$stats['monthRedemptions']" /></x-admin.kpi>
+        <x-admin.kpi label="Prêmios dados no mês" icon="gift" :hint="App\Support\DisplayNumber::format($stats['monthVipDays']).' dias de VIP'">
+            <x-coin :size="20" /><x-number :value="$stats['monthCoins']" />
         </x-admin.kpi>
     </div>
 
@@ -68,7 +67,7 @@
                             @php($daysLeft = $code->expires_at && $code->expires_at->isFuture() ? (int) ceil(now()->diffInDays($code->expires_at)) : null)
                             <tr data-href="{{ route('admin.codes.show', $code) }}" class="cursor-pointer">
                                 <td>
-                                    <a href="{{ route('admin.codes.show', $code) }}" class="rt-link font-mono font-semibold">{{ $code->code }}</a>
+                                    <x-copy :value="$code->code" label="Copiar código"><a href="{{ route('admin.codes.show', $code) }}" class="rt-link font-mono font-semibold">{{ $code->code }}</a></x-copy>
                                     <span class="block text-[10px] text-muted">
                                         @if ($code->note){{ $code->note }} · @endif
                                         {{ $code->creator?->name ?? 'Comando' }}, <x-date :value="$code->created_at" format="date" />
@@ -79,7 +78,7 @@
                                 </td>
                                 <td>{{ $code->describe() }}</td>
                                 <td class="min-w-28">
-                                    <span class="text-xs">{{ $n($code->uses) }} / {{ $n($code->max_uses) }}</span>
+                                    <span class="text-xs"><x-number :value="$code->uses" /> / <x-number :value="$code->max_uses" /></span>
                                     <x-progress :value="$code->uses" :max="max(1, $code->max_uses)" class="mt-0.5" />
                                 </td>
                                 <td @class(['whitespace-nowrap', 'font-semibold text-danger' => $daysLeft !== null && $daysLeft <= 7 && $code->status() === 'active'])>

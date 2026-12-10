@@ -29,7 +29,7 @@ class SupportPagesTest extends TestCase
 
         $this->get('/team')->assertOk()
             ->assertSeeInOrder(['Administradores', 'Admin Guy', 'Gamemasters', 'Gm Guy', 'Tutors', 'Tutor Guy'])
-            ->assertDontSee('Normal Guy')->assertSee('tm-dot is-online', false);
+            ->assertDontSee('Normal Guy')->assertSee('rt-online is-online', false);
     }
 
     public function test_legal_pages(): void

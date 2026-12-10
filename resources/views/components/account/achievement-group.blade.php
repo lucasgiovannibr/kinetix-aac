@@ -18,7 +18,7 @@
             Grau {{ $grade }}
             <span class="flex">@for ($i = 0; $i < $grade; $i++)<x-icon name="star" class="w-3.5 h-3.5 fill-current text-coin" />@endfor</span>
         </span>
-        <span class="text-[10px] font-normal opacity-80">({{ number_format($total, 0, ',', '.') }} conquistas)</span>
+        <span class="text-[10px] font-normal opacity-80">(<x-number :value="$total" /> conquistas)</span>
     </header>
     <ul>
         @foreach ($items as $index => $item)
@@ -33,7 +33,7 @@
     </ul>
     @if ($pages > 1)
         <footer class="rt-achievement-group-foot">
-            <p class="text-[10px] text-muted" data-paginate-info data-total="{{ $total }}">Mostrando 1-{{ min($perPage, $total) }} de {{ number_format($total, 0, ',', '.') }} conquistas</p>
+            <p class="text-[10px] text-muted" data-paginate-info data-total="{{ $total }}">Mostrando 1-{{ min($perPage, $total) }} de <x-number :value="$total" /> conquistas</p>
             <nav class="flex flex-wrap items-center justify-center gap-1" aria-label="Páginas">
                 <button type="button" class="hs-page is-disabled" data-paginate-go="first" title="Primeira Página"><x-icon name="chevrons-left" class="w-3 h-3" /></button>
                 <button type="button" class="hs-page is-disabled" data-paginate-go="prev" title="Página Anterior"><x-icon name="chevron-left" class="w-3 h-3" /></button>

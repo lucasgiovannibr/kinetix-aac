@@ -35,7 +35,7 @@
                     <tbody>
                         @foreach ($history as $h)
                             <tr>
-                                <td class="font-mono">{{ $h->code }}</td>
+                                <td class="font-mono"><x-copy :value="$h->code" label="Copiar código" /></td>
                                 <td>{{ (new \App\Models\GameCode(['coins' => $h->coins, 'vip_days' => $h->vip_days]))->describe() }}</td>
                                 <td><x-date :value="$h->created_at" /></td>
                             </tr>
