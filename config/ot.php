@@ -239,7 +239,7 @@ return [
         10 => 'Exalted Monk',
     ],
 
-    // Menu lateral. 'href' interno vira rota; 'new'/'hot' mostram selo. A seção da página atual abre sozinha
+    // Menu lateral. 'href' interno vira rota; 'new'/'hot' mostram selo; 'auth' só aparece logado e 'guest' só deslogado. A seção da página atual abre sozinha
     // (também nas subpáginas do link); 'match' acrescenta outros caminhos que contam como aquele link.
     'menu' => [
         'Notícias' => [
@@ -248,8 +248,10 @@ return [
             ['label' => 'Calendário de Eventos', 'href' => '/events'],
         ],
         'Conta' => [
-            ['label' => 'Criar Conta', 'href' => '/register'],
-            ['label' => 'Perdeu a Conta?', 'href' => '/recover'],
+            ['label' => 'Criar Conta', 'href' => '/register', 'guest' => true],
+            ['label' => 'Perdeu a Conta?', 'href' => '/recover', 'guest' => true],
+            ['label' => 'Minha Conta', 'href' => '/account', 'auth' => true],
+            ['label' => 'Criar Personagem', 'href' => '/account/characters/create', 'auth' => true],
         ],
         'Biblioteca' => [
             ['label' => 'Info do Servidor', 'href' => '/serverinfo'],

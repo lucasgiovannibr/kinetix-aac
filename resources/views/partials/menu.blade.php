@@ -3,10 +3,12 @@
     $activeHref = \App\Support\MenuState::activeHref(request()->path());
 @endphp
 @foreach (config('ot.menu') as $section => $items)
-    @continue(auth()->check() && $section === 'Conta')
     @php
-        $sectionOpen = $activeHref !== null && collect($items)->contains(fn ($i) => $i['href'] === $activeHref && ! (($i['auth'] ?? false) && ! auth()->check()));
+        // 'auth': só para quem está logado; 'guest': só para visitantes (Criar Conta, Perdeu a Conta?).
+        $items = array_filter($items, fn ($i) => auth()->check() ? ! ($i['guest'] ?? false) : ! ($i['auth'] ?? false));
+        $sectionOpen = $activeHref !== null && collect($items)->contains(fn ($i) => $i['href'] === $activeHref);
     @endphp
+    @continue($items === [])
     <div class="menu-box">
         <button type="button" class="menu-header" data-accordion aria-expanded="{{ $sectionOpen ? 'true' : 'false' }}">
             <h3 class="menu-headerTitle">{{ $section }}</h3>
@@ -19,7 +21,6 @@
                     <div class="menu-bodyMiddle">
                         <nav class="menu-content">
                             @foreach ($items as $item)
-                                @continue(($item['auth'] ?? false) && ! auth()->check())
                                 @php $active = $item['href'] === $activeHref; @endphp
                                 <a href="{{ $item['href'] }}" class="menu-menuLink {{ $active ? 'menu-menuLinkActive' : '' }}" @if ($active) aria-current="page" @endif
                                    @if ($item['external'] ?? false) target="_blank" rel="noopener noreferrer" @endif>

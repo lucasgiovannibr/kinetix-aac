@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class AccountAuthTest extends TestCase
@@ -104,6 +105,16 @@ class AccountAuthTest extends TestCase
             ->assertSee('Knight')
             ->assertSee('Online')
             ->assertDontSee('Apagado');
+    }
+
+    public function test_menu_account_section_shows_account_links_when_logged_in(): void
+    {
+        $html = $this->actingAs($this->makeAccount())->get('/account')->assertOk()->getContent();
+        $section = Str::between($html, 'menu-headerTitle">Conta</h3>', 'menu-headerTitle">');
+
+        $this->assertStringContainsString('Minha Conta', $section);
+        $this->assertStringContainsString('Criar Personagem', $section);
+        $this->assertStringNotContainsString('Perdeu a Conta?', $section);
     }
 
     public function test_change_password_requires_current_password(): void
