@@ -44,5 +44,6 @@
     </div>
 </div>
 @include('partials.cookie-banner')
+<x-modal.dialogs />
 </body>
 </html>

@@ -13,6 +13,7 @@ Site do servidor (Laravel 13 + Blade + Tailwind v4 + JS puro, sem React). Leia `
 - Formulários (rótulo + campo + erro): `<x-field>` (input), `<x-textarea>`, `<x-form-select>` (`options` ou `<option>` no slot), `<x-checkbox>` (texto no slot, `hint`, `unchecked`), `<x-radio>` (par do checkbox: `name`, `value`, `checked`, `hint`); todos aceitam `label`, `icon`, `hint` (prop ou `<x-slot:hint>`), `mark="required|optional"`. Sem `label`, só o campo (rótulo numa célula de tabela). Código 2FA/Recovery Key: `<x-code-input>`. Grupo de rádios: `<x-form.label>` + vários `<x-radio>` + `<x-form.error name>`; opção em cartão: `<x-form.choice>`. Nunca `<input type="checkbox|radio">` solto nas views. Proibido `@error(...)<p class="...">` montado à mão.
 - Filtros de lista: `<x-input>` e `<x-select>` (compactos, sem rótulo). Paginação numerada: `<x-pagination :paginator="$x" label="..." />`.
 - Painel de página: `<x-panel title icon>`.
+- Janela modal: `<x-modal id title icon>` (`size sm|md|lg`, `tone info|question|success|warning|danger`, `:dismissible="false"`, `open`, slot `footer`); abre com `data-modal-open="#id"`, fecha com `data-modal-close`. Proibido `<dialog>` ou overlay montado à mão.
 - Valor em Coins: `<x-coin />` antes do número (padrão = transferível; `:transferable="false"` para coins não transferíveis; `:size="24"` em destaque). Não use `<x-icon name="coins">` para saldo/preço.
 - Ícones: só `<x-icon name="...">` com nomes do Lucide (https://lucide.dev/icons). Nunca cole `<svg>` nas views. Logo de marca que o Lucide não tem: salve o .svg em `resources/svg/brands/` e adicione o nome na lista `$brands` de `components/icon.blade.php`.
 - Se um mesmo trecho de markup aparece 2+ vezes, vire componente (anônimo em `components/`, ou em subpasta, ex.: `components/account/…` → `<x-account.…>`). Nada de partial `_algo.blade.php` com `@include`: componentes de domínio ficam em `components/<área>/` (`<x-news.article>`, `<x-shop.steps>`, `<x-guild-war.card>`…).
@@ -26,7 +27,8 @@ Site do servidor (Laravel 13 + Blade + Tailwind v4 + JS puro, sem React). Leia `
 
 ## 3. Blade / PHP
 - Views sem lógica de negócio: consultas e cálculos ficam no controller ou em `app/Support`. Nada de `\App\Http\Controllers\...` dentro de view; passe os dados prontos.
-- Sem `onclick`/`onsubmit` inline: use `data-*` + `resources/js/app.js`. Já existem: `data-confirm="Pergunta?"` (em `<form>` ou botão), `data-copy="#alvo"`, `data-href` (linha clicável), `data-toggle-target`.
+- Nunca `window.confirm`/`alert`/`prompt` (janela nativa do navegador). Para confirmar uma ação: `data-confirm="Pergunta?"` no `<form>`, botão ou link (opcionais `data-confirm-title`, `data-confirm-button`, `data-confirm-variant`), que abre o modal global `<x-modal.dialogs>`; no JS, `await confirmDialog({ message })` / `alertDialog({ message })`.
+- Sem `onclick`/`onsubmit` inline: use `data-*` + `resources/js/app.js`. Já existem: `data-confirm="Pergunta?"` (em `<form>`, botão ou link), `data-copy="#alvo"`, `data-href` (linha clicável), `data-toggle-target`.
 - Rotas: nomes em todas (`->name()`), `route('nome')` nas views (nunca URL fixa como `/shop`), controllers importados com `use`.
 - Validação em Form Request quando passar de 3 regras; autorização em Policy/Gate.
 - Textos fixos em português do Brasil. Mensagens de validação vêm de `lang/pt_BR/validation.php`; nome de campo novo em formulário → adicione em `attributes` lá (ex.: `'subject' => 'título'`).

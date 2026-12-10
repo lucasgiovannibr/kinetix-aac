@@ -52,5 +52,6 @@
         </div>
     </div>
 </div>
+<x-modal.dialogs />
 </body>
 </html>

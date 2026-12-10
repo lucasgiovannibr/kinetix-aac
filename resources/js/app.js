@@ -174,7 +174,7 @@ document.querySelectorAll('[data-attach-box]').forEach((box) => {
     file.addEventListener('change', () => {
         const dt = new DataTransfer();
         [...file.files].filter((f) => f.type.startsWith('image/') && f.size <= 2 * 1024 * 1024).slice(0, max).forEach((f) => dt.items.add(f));
-        if (dt.files.length < file.files.length) alert(`Só são aceitas até ${max} imagens de no máximo 2MB cada.`);
+        if (dt.files.length < file.files.length) alertDialog({ title: 'Anexos', message: `Só são aceitas até ${max} imagens de no máximo 2MB cada.` });
         file.files = dt.files;
         count.textContent = `${file.files.length}/${max} arquivos`;
         preview.replaceChildren(...[...file.files].map((f) => {
@@ -421,15 +421,109 @@ document.addEventListener('click', (e) => {
     to.dispatchEvent(new Event('change', { bubbles: true }));
 });
 
-// Pedir confirmação antes de enviar: <form data-confirm="Tem certeza?"> ou <button data-confirm="...">
-document.addEventListener('submit', (e) => {
-    const form = e.target.closest('form[data-confirm]');
-    if (form && !window.confirm(form.dataset.confirm)) e.preventDefault();
-});
+// Modais (<x-modal>): data-modal-open="#id" abre; data-modal-close fecha; clicar fora ou Esc fecha,
+// a não ser que o modal tenha data-modal-static (dismissible=false).
 document.addEventListener('click', (e) => {
-    const confirmable = e.target.closest('button[data-confirm], a[data-confirm]');
-    if (confirmable && !window.confirm(confirmable.dataset.confirm)) {
+    const opener = e.target.closest('[data-modal-open]');
+    if (opener) {
         e.preventDefault();
+        document.querySelector(opener.dataset.modalOpen)?.showModal();
+        return;
+    }
+    const closer = e.target.closest('[data-modal-close]');
+    if (closer) {
+        closer.closest('dialog')?.close('cancel');
+        return;
+    }
+    if (e.target.matches('dialog.rt-modal:not([data-modal-static])')) e.target.close('cancel');
+});
+$$('dialog.rt-modal[data-modal-static]').forEach((d) => {
+    d.addEventListener('cancel', (e) => e.preventDefault());
+    // O Chrome fecha no 2º Esc mesmo com o cancel bloqueado; segurar a tecla impede isso.
+    d.addEventListener('keydown', (e) => e.key === 'Escape' && e.preventDefault());
+});
+$$('dialog.rt-modal[data-modal-autoopen]').forEach((d) => d.showModal());
+
+// Confirmação e aviso do site (<x-modal.dialogs>, já nos layouts). NUNCA use window.confirm/alert:
+// await confirmDialog({ message }) devolve true/false; await alertDialog({ message }) só avisa.
+const dialog = document.querySelector('[data-dialog]');
+
+function openDialog({ message, title, confirmText = 'Confirmar', cancelText = 'Cancelar', variant = 'primary', tone = 'question', cancelable = true }) {
+    if (!dialog) {
+        console.error('<x-modal.dialogs /> não está no layout desta página.');
+        return Promise.resolve(!cancelable);
+    }
+    if (dialog.open) dialog.close('cancel');
+    dialog.querySelector('.rt-modal-title').textContent = title ?? (cancelable ? 'Confirmar ação' : 'Aviso');
+    dialog.querySelector('[data-dialog-message]').textContent = message;
+    const toneBox = dialog.querySelector('[data-modal-tone]');
+    toneBox.className = `rt-modal-tone rt-modal-tone-${tone}`;
+    toneBox.replaceChildren(dialog.querySelector(`[data-dialog-tone="${tone}"]`).content.cloneNode(true));
+    const ok = dialog.querySelector('[data-dialog-confirm]');
+    ok.textContent = confirmText;
+    ok.classList.remove('rt-btn-success', 'rt-btn-danger');
+    if (variant !== 'primary') ok.classList.add(`rt-btn-${variant}`);
+    const cancel = dialog.querySelector('[data-dialog-cancel]');
+    cancel.textContent = cancelText;
+    cancel.hidden = !cancelable;
+    dialog.returnValue = '';
+    dialog.showModal();
+    ok.focus();
+    return new Promise((resolve) => {
+        dialog.addEventListener('close', () => resolve(dialog.returnValue === 'confirm'), { once: true });
+    });
+}
+dialog?.querySelector('[data-dialog-confirm]').addEventListener('click', () => dialog.close('confirm'));
+
+function confirmDialog(options) {
+    return openDialog({ ...options, cancelable: true });
+}
+
+function alertDialog({ tone = 'warning', confirmText = 'Entendi', ...options }) {
+    return openDialog({ ...options, tone, confirmText, cancelable: false });
+}
+
+// Opções do modal a partir de data-confirm, data-confirm-title, data-confirm-button e data-confirm-variant.
+// Sem elas, o botão do modal copia o texto e a cor do botão que disparou a ação.
+function confirmOptions(source, button) {
+    const label = button?.textContent.trim().replace(/\s+/g, ' ');
+    const variant = source.dataset.confirmVariant
+        ?? ['danger', 'success'].find((v) => button?.classList.contains(`rt-btn-${v}`))
+        ?? 'primary';
+    return {
+        message: source.dataset.confirm,
+        title: source.dataset.confirmTitle,
+        confirmText: source.dataset.confirmButton ?? (label && label.length <= 30 ? label : 'Confirmar'),
+        variant,
+        tone: variant === 'danger' ? 'danger' : 'question',
+    };
+}
+
+// Pedir confirmação antes de enviar: <form data-confirm="Tem certeza?">, <button data-confirm="..."> ou <a data-confirm="...">
+const confirmedForms = new WeakSet();
+document.addEventListener('submit', async (e) => {
+    const form = e.target;
+    const submitter = e.submitter;
+    const source = submitter?.matches('[data-confirm]') ? submitter : form.closest('form[data-confirm]');
+    if (!source) return;
+    if (confirmedForms.has(form)) {
+        confirmedForms.delete(form);
+        return;
+    }
+    e.preventDefault();
+    const button = submitter ?? form.querySelector('button:not([type]), [type="submit"]');
+    if (await confirmDialog(confirmOptions(source, button))) {
+        confirmedForms.add(form);
+        form.requestSubmit(submitter ?? undefined);
+    }
+});
+document.addEventListener('click', async (e) => {
+    const link = e.target.closest('a[data-confirm]');
+    if (link) {
+        e.preventDefault();
+        if (await confirmDialog(confirmOptions(link, link))) {
+            link.target === '_blank' ? window.open(link.href, '_blank', 'noopener') : window.location.assign(link.href);
+        }
         return;
     }
 
@@ -438,7 +532,7 @@ document.addEventListener('click', (e) => {
     const fill = e.target.closest('[data-fill-target]');
     if (fill) {
         const field = document.querySelector(fill.dataset.fillTarget);
-        if (field && (field.value.trim() === '' || window.confirm('Substituir o texto que já está escrito?'))) {
+        if (field && (field.value.trim() === '' || await confirmDialog({ message: 'Substituir o texto que já está escrito?', confirmText: 'Substituir' }))) {
             field.value = fill.dataset.fillText;
             field.focus();
             field.setSelectionRange(field.value.length, field.value.length);

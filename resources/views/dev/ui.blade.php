@@ -35,6 +35,35 @@
         </div>
     </x-panel>
 
+    <x-panel title="Modais (x-modal, data-confirm)" icon="app-window">
+        <p class="mb-3 text-xs">Confirmação de ação: só <code>data-confirm</code> no formulário, botão ou link. O modal copia o texto e a cor do botão.</p>
+        <div class="flex flex-wrap gap-2">
+            <form method="GET" action="{{ route('dev.ui') }}" data-confirm="Salvar as alterações do personagem?">
+                <x-button icon="check">Salvar</x-button>
+            </form>
+            <form method="GET" action="{{ route('dev.ui') }}" data-confirm="Excluir a notícia? Não dá para desfazer.">
+                <x-button variant="danger" icon="trash-2">Excluir</x-button>
+            </form>
+            <x-button variant="secondary" :href="route('dev.ui')" data-confirm="Sair desta página?" data-confirm-title="Sair sem salvar" data-confirm-button="Sair">Link com confirmação</x-button>
+            <x-button variant="secondary" type="button" data-modal-open="#ui-modal-regras" icon="scroll-text">Modal com conteúdo</x-button>
+            <x-button variant="secondary" type="button" data-modal-open="#ui-modal-aviso" icon="triangle-alert">Modal de aviso</x-button>
+        </div>
+
+        <x-modal id="ui-modal-regras" title="Regras do Servidor" icon="scroll-text">
+            <p class="mb-2">Conteúdo livre: texto, <x-badge variant="gold">selos</x-badge>, tabelas e formulários.</p>
+            <x-field name="ui_modal_nome" label="Nome do personagem" icon="user" />
+            <x-slot:footer>
+                <x-button type="button" variant="secondary" data-modal-close>Fechar</x-button>
+                <x-button type="button" data-modal-close icon="check">Entendi</x-button>
+            </x-slot:footer>
+        </x-modal>
+
+        <x-modal id="ui-modal-aviso" size="sm" tone="warning" title="Atenção" :dismissible="false">
+            Este modal só fecha pelo botão (sem Esc, X ou clique fora).
+            <x-slot:footer><x-button type="button" data-modal-close>Entendi</x-button></x-slot:footer>
+        </x-modal>
+    </x-panel>
+
     <x-panel title="Cards (x-card, x-stat)" icon="book-open">
         <div class="grid gap-2 sm:grid-cols-3">
             <x-card title="Título do card">Conteúdo de um card comum.</x-card>
