@@ -30,6 +30,7 @@ use App\Http\Controllers\Admin\ReportQueueController as AdminReportQueueControll
 use App\Http\Controllers\Admin\SearchController as AdminSearchController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\SupportActionController as AdminSupportActionController;
+use App\Http\Controllers\Admin\SupportPerformanceController as AdminSupportPerformanceController;
 use App\Http\Controllers\Admin\TicketController as AdminTicketController;
 use App\Http\Controllers\Admin\TutorController as AdminTutorController;
 use App\Http\Controllers\Admin\WorldHealthController as AdminWorldHealthController;
@@ -414,6 +415,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
         Route::delete('/known-issues/{issue}', 'destroy')->whereNumber('issue')->name('known-issues.destroy');
     });
     Route::get('/audit', [AuditLogController::class, 'index'])->middleware('can:audit.view')->name('audit');
+    Route::get('/support/performance', [AdminSupportPerformanceController::class, 'index'])->middleware('can:audit.view')->name('support.performance');
     Route::get('/audit/export', [AuditLogController::class, 'export'])->middleware('can:audit.view')->name('audit.export');
 });
 

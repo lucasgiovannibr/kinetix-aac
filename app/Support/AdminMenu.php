@@ -53,6 +53,7 @@ class AdminMenu
             ['Tickets', 'life-buoy', 'admin.tickets', StaffPermission::TicketsReply, 'tickets'],
             ['Fila de denúncias', 'flag', 'admin.reports', StaffPermission::TicketsReply, 'reports'],
             ['Problemas conhecidos', 'triangle-alert', 'admin.known-issues', StaffPermission::TicketsReply, 'issues'],
+            ['Desempenho do suporte', 'timer', 'admin.support.performance', StaffPermission::AuditView, null],
             ['Tutores', 'graduation-cap', 'admin.tutors', StaffPermission::PartnersManage, 'tutors'],
             ['Parceiros Twitch', 'twitch', 'admin.partners', StaffPermission::PartnersManage, 'partners'],
         ],

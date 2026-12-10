@@ -13,6 +13,7 @@ use App\Models\TicketAttachment;
 use App\Models\TicketMessage;
 use App\Support\AccountHistory;
 use App\Support\AccountLookup;
+use App\Support\DisplayDuration;
 use App\Support\Punishments;
 use App\Support\RecoveryClaim;
 use App\Support\ReportQueue;
@@ -309,20 +310,10 @@ class TicketController extends Controller
             'late' => $visible()->where('status', 'open')->late()->count(),
             'answeredToday' => TicketMessage::where('from_staff', true)->where('internal', false)->where('created_at', '>=', today())
                 ->whereIn('ticket_id', $visible()->select('id'))->distinct()->count('ticket_id'),
-            'firstResponse' => $minutes->isEmpty() ? null : $this->duration((int) round($minutes->avg())),
+            'firstResponse' => $minutes->isEmpty() ? null : DisplayDuration::minutes((int) round($minutes->avg())),
             'rating' => $ratings->isEmpty() ? null : round($ratings->avg(), 1),
             'ratings' => $ratings->count(),
         ];
-    }
-
-    /** 95 → "1 h 35 min"; 2000 → "1 d 9 h". */
-    private function duration(int $minutes): string
-    {
-        return match (true) {
-            $minutes < 60 => "{$minutes} min",
-            $minutes < 1440 => intdiv($minutes, 60).' h'.($minutes % 60 ? ' '.($minutes % 60).' min' : ''),
-            default => intdiv($minutes, 1440).' d'.(intdiv($minutes % 1440, 60) ? ' '.intdiv($minutes % 1440, 60).' h' : ''),
-        };
     }
 
     /** Busca por número (#123), título, personagem citado ou nome da conta. */
