@@ -191,6 +191,16 @@
         <x-ticket.rating class="mt-3" action="#" :ticket="(new \App\Models\Ticket)->forceFill(['status' => 'closed', 'rating' => 5])" />
     </x-panel>
 
+    <x-panel title="Nota interna e contexto da conta (x-admin.note, x-admin.account-context)" icon="notebook-pen">
+        @php
+            $demoNote = (new \App\Models\AccountNote)->forceFill(['body' => 'Avisado no ticket #120 sobre linguagem. Próxima vez, banimento.', 'pinned' => true, 'created_at' => now()]);
+        @endphp
+        <div class="grid max-w-2xl gap-3 md:grid-cols-2">
+            <x-admin.note :note="$demoNote"><x-button variant="secondary" size="sm" icon="pin-off">Desafixar</x-button></x-admin.note>
+            <x-admin.account-context :context="['notes' => collect([$demoNote]), 'notesTotal' => 3, 'warnings' => 1, 'bans' => 2, 'freezes' => 0]" href="#" />
+        </div>
+    </x-panel>
+
     <x-panel title="Ação de suporte da ficha (x-admin.support-action)" icon="life-buoy">
         <div class="grid max-w-2xl gap-3 md:grid-cols-2">
             <x-admin.support-action action="#" title="Encerrar sessões" description="Derruba o login no site e no jogo." button="Encerrar" icon="log-out" />

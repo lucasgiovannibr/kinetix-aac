@@ -7,6 +7,7 @@ use App\Http\Controllers\AccountRequirementController;
 use App\Http\Controllers\AccountSecurityController;
 use App\Http\Controllers\AccountServicesController;
 use App\Http\Controllers\Admin\AccountFreezeController as AdminAccountFreezeController;
+use App\Http\Controllers\Admin\AccountNoteController as AdminAccountNoteController;
 use App\Http\Controllers\Admin\AccountRequirementController as AdminAccountRequirementController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\BazaarController as AdminBazaarController;
@@ -294,6 +295,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
         Route::post('/characters/{player}/temple', 'temple')->name('temple');
         Route::post('/characters/{player}/deletion', 'cancelCharacterDeletion')->name('deletion');
     });
+    Route::post('/players/{account}/notes', [AdminAccountNoteController::class, 'store'])->whereNumber('account')->name('players.notes.store');
+    Route::post('/notes/{note}/pin', [AdminAccountNoteController::class, 'pin'])->whereNumber('note')->name('notes.pin');
+    Route::delete('/notes/{note}', [AdminAccountNoteController::class, 'destroy'])->whereNumber('note')->name('notes.destroy');
     Route::get('/reports', [AdminReportQueueController::class, 'index'])->name('reports');
     Route::get('/reports/case', [AdminReportQueueController::class, 'show'])->name('reports.show');
     Route::post('/reports/resolve', [AdminReportQueueController::class, 'resolve'])->name('reports.resolve');

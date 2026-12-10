@@ -126,6 +126,12 @@
                 @endif
             </x-admin.card>
 
+            @if ($accountContext)
+                <x-admin.card title="Contexto da conta" icon="notebook-pen">
+                    <x-admin.account-context :context="$accountContext" :href="route('admin.players.show', $ticket->account_id)" />
+                </x-admin.card>
+            @endif
+
             @if ($recovery)
                 <x-admin.card title="Provas de propriedade" icon="shield-question">
                     <p class="mb-2 text-xs">{{ $recovery['passed'] }} de {{ count($recovery['checks']) }} conferem com a conta. Confirme por resposta antes de mexer no acesso.</p>

@@ -82,8 +82,78 @@
         </x-alert>
     @endif
 
+    @if ($pinnedNotes->isNotEmpty())
+        <x-alert type="info" icon="pin" title="Notas fixadas da equipe">
+            <div class="mt-1 space-y-1.5">
+                @foreach ($pinnedNotes as $note)
+                    <x-admin.note :note="$note" />
+                @endforeach
+            </div>
+        </x-alert>
+    @endif
+
     @switch($tab)
         @case('overview')
+            <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+                <x-admin.card title="Notas da equipe" icon="notebook-pen" class="self-start">
+                    <x-slot:toolbar><span class="text-[11px] text-muted">Só a equipe vê. Fixadas aparecem no topo da ficha e nos tickets da conta.</span></x-slot:toolbar>
+                    <form method="POST" action="{{ route('admin.players.notes.store', $account['id']) }}" class="mb-3 space-y-2">
+                        @csrf
+                        <x-textarea name="body" rows="2" maxlength="2000" required placeholder="Ex.: Jogador avisado no ticket #120 sobre linguagem. Próxima vez, banimento." aria-label="Nova nota" />
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <x-checkbox name="pinned">Fixar no topo</x-checkbox>
+                            <x-button size="sm" icon="notebook-pen">Salvar nota</x-button>
+                        </div>
+                    </form>
+                    @if ($notes->isEmpty())
+                        <x-admin.empty icon="notebook-pen">Nenhuma nota sobre esta conta.</x-admin.empty>
+                    @else
+                        <div class="space-y-2">
+                            @foreach ($notes as $note)
+                                <x-admin.note :note="$note">
+                                    <form method="POST" action="{{ route('admin.notes.pin', $note) }}">
+                                        @csrf
+                                        <x-button variant="secondary" size="sm" :icon="$note->pinned ? 'pin-off' : 'pin'">{{ $note->pinned ? 'Desafixar' : 'Fixar' }}</x-button>
+                                    </form>
+                                    @if ($note->canBeDeletedBy(auth()->user()))
+                                        <form method="POST" action="{{ route('admin.notes.destroy', $note) }}" data-confirm="Apagar esta nota?">
+                                            @csrf
+                                            @method('DELETE')
+                                            <x-button variant="secondary" size="sm" icon="trash-2" aria-label="Apagar nota" />
+                                        </form>
+                                    @endif
+                                </x-admin.note>
+                            @endforeach
+                        </div>
+                    @endif
+                </x-admin.card>
+
+                <x-admin.card title="Histórico disciplinar" icon="scale" flush class="self-start">
+                    @if ($canModerate)
+                        <x-slot:actions>
+                            <x-button variant="secondary" size="sm" icon="triangle-alert"
+                                :href="route('admin.players.show', ['account' => $account['id'], 'tab' => 'requirements', 'type' => 'acknowledge_warning'])">Advertir</x-button>
+                        </x-slot:actions>
+                    @endif
+                    @if ($timeline->isEmpty())
+                        <x-admin.empty icon="scale">Nenhuma advertência ou punição. Conta limpa.</x-admin.empty>
+                    @else
+                        <ul class="divide-y divide-line">
+                            @foreach ($timeline as $item)
+                                <li class="flex gap-2 p-3 text-[12px]">
+                                    <x-badge :variant="$item->variant" soft :icon="$item->icon" class="h-fit" />
+                                    <div class="min-w-0">
+                                        <p class="font-semibold">{{ $item->title }}</p>
+                                        @if ($item->detail)<p class="whitespace-pre-line">{{ str($item->detail)->limit(300) }}</p>@endif
+                                        <p class="text-[10px] text-muted">{{ $item->date?->format('d/m/Y H:i') ?? '—' }}@if ($item->by) · {{ $item->by }}@endif</p>
+                                    </div>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </x-admin.card>
+            </div>
+
             <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
                 <x-admin.card title="Conta" icon="user-round" flush>
                     <x-table variant="info">

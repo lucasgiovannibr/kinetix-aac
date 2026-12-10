@@ -25,6 +25,8 @@ class StaffAuditLog extends Model
         'account.view' => 'Ficha da conta aberta',
         'account.freeze' => 'Conta congelada para análise',
         'account.unfreeze' => 'Conta liberada da análise',
+        'note.create' => 'Nota interna escrita na conta',
+        'note.delete' => 'Nota interna apagada',
         'account.sessions_end' => 'Sessões da conta encerradas',
         'account.password_reset' => 'Link de troca de senha enviado pela equipe',
         'account.2fa_disable' => 'Verificação em duas etapas desligada pela equipe',
@@ -125,7 +127,7 @@ class StaffAuditLog extends Model
     public const GROUPS = [
         'staff' => 'Equipe', 'account' => 'Contas', 'players' => 'Jogadores', 'coins' => 'Coins', 'order' => 'Pagamentos', 'audit' => 'Auditoria',
         'code' => 'Códigos', 'ticket' => 'Tickets', 'news' => 'Notícias', 'changelog' => 'Changelog', 'poll' => 'Enquetes',
-        'partner' => 'Parceiros', 'requirement' => 'Pendências', 'fraud' => 'Antifraude', 'report' => 'Denúncias',
+        'partner' => 'Parceiros', 'requirement' => 'Pendências', 'fraud' => 'Antifraude', 'report' => 'Denúncias', 'note' => 'Notas internas',
     ];
 
     /** Ações que mexem em dinheiro, acesso ou punição: aparecem destacadas no log. */

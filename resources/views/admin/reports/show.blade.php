@@ -56,9 +56,10 @@
                         </td></tr>
                         <tr><th>Nível</th><td>{{ $player->level }}</td></tr>
                         <tr><th>Outros personagens</th><td class="whitespace-normal">{{ $characters->where('id', '!=', $player->id)->pluck('name')->implode(', ') ?: '—' }}</td></tr>
-                        <tr><th>Banimentos anteriores</th><td>{{ $punishments['history']->count() }}</td></tr>
                         <tr><th>Denúncias encerradas</th><td>{{ $closed->count() }}</td></tr>
                     </x-table>
+                    <x-admin.account-context :context="$context" class="p-3"
+                        :href="auth()->user()->can('players.view') ? route('admin.players.show', $player->account_id) : null" />
                     @if ($punishments['history']->isNotEmpty())
                         <x-table>
                             <thead><tr><th>Banimento anterior</th><th>Em</th></tr></thead>

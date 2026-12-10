@@ -11,6 +11,7 @@ use App\Models\StaffMember;
 use App\Models\Ticket;
 use App\Models\TicketAttachment;
 use App\Models\TicketMessage;
+use App\Support\AccountHistory;
 use App\Support\AccountLookup;
 use App\Support\Punishments;
 use App\Support\RecoveryClaim;
@@ -96,6 +97,7 @@ class TicketController extends Controller
             'canViewAccount' => Gate::allows(StaffPermission::PlayersView->value, Worlds::default()),
             'otherTickets' => $ticket->account_id ? Ticket::of($ticket->account_id)->visibleTo($request->user())->whereKeyNot($ticket->id)->latest('id')->limit(5)->get() : collect(),
             'punishments' => $punishments,
+            'accountContext' => $ticket->account_id && Gate::allows(StaffPermission::PlayersView->value, Worlds::default()) ? AccountHistory::context($ticket->account_id) : null,
             'canViewPayments' => Gate::allows(StaffPermission::PaymentsView->value),
             'staff' => $this->ticketStaff($ticket)->except($request->user()->id),
             'recovery' => $ticket->isGuest() ? RecoveryClaim::check($ticket) : null,

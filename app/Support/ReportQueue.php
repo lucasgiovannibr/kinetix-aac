@@ -90,6 +90,7 @@ class ReportQueue
             'reporters' => Account::whereIn('id', $tickets->pluck('account_id')->unique())->pluck('name', 'id'),
             'player' => $player,
             'punishments' => $player ? AccountLookup::punishments($player->account_id) : null,
+            'context' => $player ? AccountHistory::context($player->account_id) : null,
             'namelocked' => $player && DB::connection('canary')->table('player_namelocks')->where('player_id', $player->id)->exists(),
             'characters' => $player ? DB::connection('canary')->table('players')->where('account_id', $player->account_id)
                 ->where('deletion', 0)->orderByDesc('level')->get(['id', 'name', 'level']) : collect(),

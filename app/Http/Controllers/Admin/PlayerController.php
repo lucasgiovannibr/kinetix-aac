@@ -6,12 +6,14 @@ use App\Enums\StaffPermission;
 use App\Http\Controllers\Controller;
 use App\Models\AccountDeletion;
 use App\Models\AccountFreeze;
+use App\Models\AccountNote;
 use App\Models\AccountRequirement;
 use App\Models\Canary\Account;
 use App\Models\CharacterDeletion;
 use App\Models\ShopOrder;
 use App\Models\StaffAuditLog;
 use App\Models\Ticket;
+use App\Support\AccountHistory;
 use App\Support\AccountLookup;
 use App\Support\Bazaar;
 use App\Support\CoinLedger;
@@ -74,8 +76,10 @@ class PlayerController extends Controller
             'tickets' => ['allTickets' => Ticket::where('account_id', $account->id)->latest('id')->paginate(20)->withQueryString()],
             'requirements' => $this->requirements($request, $account),
             'support' => $this->support($account, $details),
-            'overview' => ['staffActions' => StaffAuditLog::with('actor')->where('target_type', 'account')->where('target_id', $account->id)
-                ->where('action', '!=', 'account.view')->latest('id')->limit(8)->get()],
+            'overview' => ['notes' => AccountNote::with('author')->forAccount($account->id)->limit(30)->get(),
+                'timeline' => AccountHistory::timeline($account->id),
+                'staffActions' => StaffAuditLog::with('actor')->where('target_type', 'account')->where('target_id', $account->id)
+                    ->where('action', '!=', 'account.view')->latest('id')->limit(8)->get()],
             default => [],
         };
 
@@ -99,6 +103,7 @@ class PlayerController extends Controller
             'paid' => Shop::total(ShopOrder::where('account_id', $account->id)->where('status', 'paid')),
             'canAdjustCoins' => $request->user()->can(StaffPermission::CoinsManage->value),
             'canSeePayments' => $request->user()->can(StaffPermission::PaymentsView->value),
+            'pinnedNotes' => $tab === 'overview' ? collect() : AccountNote::with('author')->where('account_id', $account->id)->where('pinned', true)->latest('id')->get(),
             'canSupport' => $request->user()->can(StaffPermission::PlayersSupport->value, Worlds::default()) && ! $details['account']['staff'],
             'canModerate' => $request->user()->can(StaffPermission::PlayersBan->value, Worlds::default()),
             'freeze' => AccountFreeze::with('frozenBy')->active()->where('account_id', $account->id)->latest('id')->first(),
