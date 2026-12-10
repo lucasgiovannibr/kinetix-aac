@@ -38,9 +38,9 @@
             @endforeach
         </div>
         <p class="mt-1 flex justify-between gap-2 text-[10px] text-muted">
-            <span>{{ $daily[0]['date']->format('d/m') }}</span>
+            <span><x-date :value="$daily[0]['date']" format="day" /></span>
             <span class="text-center">Últimos 30 dias, com os filtros de quem, ação e alvo.</span>
-            <span>{{ end($daily)['date']->format('d/m') }}</span>
+            <span><x-date :value="end($daily)['date']" format="day" /></span>
         </p>
     </x-admin.card>
 

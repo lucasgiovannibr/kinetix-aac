@@ -31,9 +31,9 @@
                 @endphp
                 <div class="mng-row mb-2">
                     <div class="flex-1 min-w-0">
-                        <p class="text-xs font-semibold">@if ($p)<a href="{{ route('characters', ['name' => $p->name]) }}" class="rt-link">{{ $p->name }}</a> <span class="font-normal text-muted">· {{ config('ot.vocations')[$p->vocation] ?? '' }} · level {{ $p->level }}</span>@else Personagem removido @endif</p>
+                        <p class="text-xs font-semibold">@if ($p)<x-character.link :name="$p->name" /> <span class="font-normal text-muted">· {{ config('ot.vocations')[$p->vocation] ?? '' }} · level {{ $p->level }}</span>@else Personagem removido @endif</p>
                         @if ($app->message)<p class="mt-0.5 text-[11px] break-words">"{{ $app->message }}"</p>@endif
-                        <p class="text-[10px] text-muted">{{ $app->created_at->locale('pt_BR')->diffForHumans() }}</p>
+                        <p class="text-[10px] text-muted"><x-date :value="$app->created_at" format="relative" /></p>
                     </div>
                     <form method="POST" action="{{ route('guilds.applications.decide', [$guild->name, $app->id]) }}" class="flex gap-1.5">
                         @csrf
@@ -42,7 +42,7 @@
                     </form>
                 </div>
             @empty
-                <p class="py-3 text-center text-xs text-muted">Nenhuma candidatura pendente.</p>
+                <x-empty compact>Nenhuma candidatura pendente.</x-empty>
             @endforelse
             <p class="mt-2 text-[10px] text-muted">Só dá para aceitar personagens que estão fora do jogo.</p>
         @else
@@ -80,7 +80,7 @@
                     @foreach ($mine as $app)
                         <tr>
                             <td>{{ $players[$app->player_id]->name ?? '—' }}</td>
-                            <td>{{ $app->created_at->format('d/m/Y H:i') }}</td>
+                            <td><x-date :value="$app->created_at" /></td>
                             <td>{{ $statusLabel[$app->status] ?? $app->status }}@if ($app->decided_by) <span class="text-muted">por {{ $app->decided_by }}</span>@endif</td>
                             <td class="text-right">
                                 @if ($app->status === 'pending')

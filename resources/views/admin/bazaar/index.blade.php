@@ -4,7 +4,6 @@
 
 @php
     $n = fn ($v) => number_format($v, 0, ',', '.');
-    $tz = config('app.timezone');
     $keep = array_filter(['status' => $filter, 'search' => $search, 'vocation' => $vocation, 'ending' => $ending ? 1 : null, 'sort' => $sort === 'end' ? null : $sort], fn ($v) => $v !== null && $v !== '');
     $maxDay = max(1, ...array_column($daily, 'volume'));
     $change = $stats['sold_change'];
@@ -40,9 +39,9 @@
                 @endforeach
             </div>
             <p class="mt-1 flex justify-between gap-2 text-[10px] text-muted">
-                <span>{{ $daily[0]['date']->format('d/m') }}</span>
+                <span><x-date :value="$daily[0]['date']" format="day" /></span>
                 <span class="text-center">Coins movimentadas em vendas finalizadas. Passe o mouse numa barra para ver o dia.</span>
-                <span>{{ end($daily)['date']->format('d/m') }}</span>
+                <span><x-date :value="end($daily)['date']" format="day" /></span>
             </p>
         </x-admin.card>
 
@@ -142,9 +141,9 @@
                             <td class="text-right">{{ $a->bids }}</td>
                             @php($left = (int) $a->end_at - time())
                             <td @class(['whitespace-nowrap', 'font-semibold text-danger' => (int) $a->status === 1 && $left > 0 && $left < 3600])>
-                                {{ Illuminate\Support\Carbon::createFromTimestamp($a->end_at)->setTimezone($tz)->format('d/m/Y H:i') }}
+                                <x-date :value="$a->end_at" />
                                 @if ((int) $a->status === 1 && $left > 0)
-                                    <span class="block text-[10px] font-normal text-muted">termina {{ Illuminate\Support\Carbon::createFromTimestamp($a->end_at)->locale('pt_BR')->diffForHumans() }}</span>
+                                    <span class="block text-[10px] font-normal text-muted">termina <x-date :value="$a->end_at" format="relative" /></span>
                                 @endif
                             </td>
                             <td><x-bazaar.status :status="$a->status" /></td>

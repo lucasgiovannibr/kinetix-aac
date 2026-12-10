@@ -48,14 +48,14 @@
 
             <div class="flex items-center justify-between mt-3 pt-3 border-t border-line">
                 <p class="text-[10px] text-muted">Total: {{ $num($players->total()) }} personagens</p>
-                <p class="text-[10px] text-muted">Última atualização: {{ $updatedAt->format('d/m/Y, H:i:s') }}</p>
+                <p class="text-[10px] text-muted">Última atualização: <x-date :value="$updatedAt" format="d/m/Y, H:i:s" /></p>
             </div>
         </form>
     </x-panel>
 
     <div class="pb-body"><div class="pb-content">
         @if ($players->isEmpty())
-            <p class="py-6 text-center text-xs text-muted">Nenhum personagem encontrado com estes filtros.</p>
+            <x-empty>Nenhum personagem encontrado com estes filtros.</x-empty>
         @else
             <x-table scroll class="min-w-max">
                     <thead>
@@ -82,7 +82,7 @@
                                         'text-muted' => $rank > 3,
                                     ])>{{ $rank }}.</span>
                                 </td>
-                                <td><a class="text-link hover:text-link-hover hover:underline" href="{{ route('characters', ['name' => $p->name]) }}">{{ $p->name }}</a></td>
+                                <td><x-character.link :name="$p->name" /></td>
                                 <td class="text-muted">{{ $p->vocation }}</td>
                                 <td class="text-muted">{{ $gameWorld->name }}</td>
                                 <td class="text-right">{{ $p->level }}</td>

@@ -38,18 +38,18 @@
                             <td><x-badge :variant="$freeze->blocksGame() ? 'danger' : 'warning'" soft icon="snowflake">{{ $freeze->levelLabel() }}</x-badge></td>
                             <td class="max-w-xs whitespace-normal text-[11px]">{{ $freeze->reason }}</td>
                             <td class="whitespace-nowrap text-[11px]">
-                                {{ $freeze->created_at->format('d/m/Y H:i') }}
+                                <x-date :value="$freeze->created_at" />
                                 <span class="block text-muted">por {{ $freeze->frozenBy?->name ?? '—' }}</span>
                             </td>
                             <td class="whitespace-nowrap text-[11px]">
                                 @if ($freeze->isActive())
                                     @if ($freeze->isDueForReview())
-                                        <x-badge variant="danger" soft icon="clock">{{ $freeze->review_at->format('d/m/Y') }}</x-badge>
+                                        <x-badge variant="danger" soft icon="clock"><x-date :value="$freeze->review_at" format="date" /></x-badge>
                                     @else
-                                        {{ $freeze->review_at->format('d/m/Y') }}
+                                        <x-date :value="$freeze->review_at" format="date" />
                                     @endif
                                 @else
-                                    {{ $freeze->lifted_at->format('d/m/Y H:i') }}
+                                    <x-date :value="$freeze->lifted_at" />
                                     <span class="block text-muted">por {{ $freeze->liftedBy?->name ?? '—' }}</span>
                                     @if ($freeze->lift_reason)<span class="block max-w-xs whitespace-normal text-muted">“{{ $freeze->lift_reason }}”</span>@endif
                                 @endif

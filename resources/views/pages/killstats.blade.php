@@ -17,7 +17,7 @@
 
     <div class="pb-body"><div class="pb-content">
         @if ($totalWeek === 0)
-            <p class="py-6 text-center text-xs text-muted">Nenhuma morte nos últimos 7 dias.</p>
+            <x-empty>Nenhuma morte nos últimos 7 dias.</x-empty>
         @else
             <x-table scroll>
                     <thead>

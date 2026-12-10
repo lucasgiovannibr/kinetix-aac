@@ -46,9 +46,9 @@
                                 <td class="whitespace-nowrap text-muted">{{ $date($d->time) }}</td>
                                 <td>
                                     Morto no level <strong>{{ $d->level }}</strong> por
-                                    @if ($d->is_player)<a href="{{ route('characters', ['name' => $d->killed_by]) }}" class="rt-link">{{ $d->killed_by }}</a>@else{{ $d->killed_by }}@endif
+                                    @if ($d->is_player)<x-character.link :name="$d->killed_by" />@else{{ $d->killed_by }}@endif
                                     @if ($d->mostdamage_by && $d->mostdamage_by !== $d->killed_by)
-                                        (maior dano por @if ($d->mostdamage_is_player)<a href="{{ route('characters', ['name' => $d->mostdamage_by]) }}" class="rt-link">{{ $d->mostdamage_by }}</a>@else{{ $d->mostdamage_by }}@endif)
+                                        (maior dano por @if ($d->mostdamage_is_player)<x-character.link :name="$d->mostdamage_by" />@else{{ $d->mostdamage_by }}@endif)
                                     @endif
                                 </td>
                             </tr>
@@ -112,7 +112,7 @@
                                     @if ($current)
                                         <span class="font-bold">{{ $p->name }}</span>
                                     @else
-                                        <a href="{{ route('characters', ['name' => $p->name]) }}" class="rt-link">{{ $p->name }}</a>
+                                        <x-character.link :name="$p->name" />
                                     @endif
                                     @if (in_array($p->id, $online, true))<span class="ml-1 inline-block size-1.5 rounded-full bg-success align-middle" title="Online"></span>@endif
                                 </td>

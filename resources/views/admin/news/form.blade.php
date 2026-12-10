@@ -117,7 +117,7 @@
             <x-button variant="success" icon="save">{{ $news->exists ? 'Salvar alterações' : 'Criar publicação' }}</x-button>
             <x-button variant="secondary" :href="route('admin.news', ['type' => $news->type])">Cancelar</x-button>
             @if ($news->exists)
-                <span class="text-[11px] text-on-dark/60">Última alteração {{ $news->updated_at?->locale('pt_BR')->diffForHumans() }}</span>
+                <span class="text-[11px] text-on-dark/60">Última alteração <x-date :value="$news->updated_at" format="relative" /></span>
                 <x-button variant="danger" size="sm" icon="trash-2" form="delete-news" class="ml-auto">Excluir</x-button>
             @endif
         </div>

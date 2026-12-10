@@ -76,7 +76,7 @@
                             <td>{{ $issue->title }}</td>
                             <td>{{ $issue->categoryLabel() }}</td>
                             <td>{{ $issue->tickets_count }}</td>
-                            <td class="whitespace-nowrap">{{ $issue->resolved_at->format('d/m/Y H:i') }}</td>
+                            <td class="whitespace-nowrap"><x-date :value="$issue->resolved_at" /></td>
                         </tr>
                     @endforeach
                 </tbody>

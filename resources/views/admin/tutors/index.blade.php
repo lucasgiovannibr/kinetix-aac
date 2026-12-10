@@ -35,7 +35,7 @@
                                     @endcan
                                     · {{ $app->hours_per_week }} h/semana · {{ $app->languages }}
                                 </span>
-                                <span class="block text-[10px] text-muted">Enviada em {{ $app->created_at->format('d/m/Y H:i') }}</span>
+                                <span class="block text-[10px] text-muted">Enviada em <x-date :value="$app->created_at" /></span>
                             </td>
                             <td class="max-w-md align-top whitespace-normal text-[11px]">
                                 <p><strong>Experiência:</strong> {{ $app->experience }}</p>
@@ -44,7 +44,7 @@
                             <td class="align-top">
                                 @if ($status !== 'pending')
                                     <x-badge :variant="$app->statusVariant()" soft>{{ $statuses[$app->status] }}</x-badge>
-                                    <span class="block text-[10px] text-muted">{{ $app->decided_at?->format('d/m/Y') }} por {{ $app->decider?->name ?? '—' }}</span>
+                                    <span class="block text-[10px] text-muted"><x-date :value="$app->decided_at" format="date" /> por {{ $app->decider?->name ?? '—' }}</span>
                                     @if ($app->note)<span class="block max-w-xs whitespace-normal text-[11px]">“{{ $app->note }}”</span>@endif
                                 @endif
                                 <form method="POST" action="{{ route('admin.tutors.decide', $app) }}" class="mt-1 flex flex-wrap items-center gap-1.5">

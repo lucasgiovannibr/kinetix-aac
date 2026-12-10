@@ -30,7 +30,7 @@
         <tbody>
             @foreach ($logs as $log)
                 <tr @class(['rt-admin-row-alert' => $log->isSensitive()])>
-                    <td class="whitespace-nowrap" title="{{ $log->created_at->locale('pt_BR')->diffForHumans() }}">{{ $log->created_at->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}</td>
+                    <td class="whitespace-nowrap"><x-date :value="$log->created_at" /></td>
                     <td>
                         @if ($log->account_id && $canAudit)
                             <a href="{{ route('admin.audit', ['actor' => $log->account_id]) }}" class="rt-link" title="Ver tudo o que {{ $log->actor?->name }} fez">{{ $log->actor?->name ?? '#'.$log->account_id }}</a>

@@ -24,7 +24,7 @@
             <x-admin.meta icon="gift">{{ $code->describe() }}</x-admin.meta>
             <x-admin.meta icon="users"><strong>{{ $code->uses }}</strong> de {{ $code->max_uses }} usos</x-admin.meta>
             <x-admin.meta icon="calendar">{{ $code->expires_at ? 'Válido até '.$code->expires_at->setTimezone(config('app.timezone'))->format('d/m/Y H:i') : 'Não expira' }}</x-admin.meta>
-            <x-admin.meta icon="clock">Criado em {{ $code->created_at->setTimezone($tz)->format('d/m/Y') }} por {{ $code->creator?->name ?? 'comando do servidor' }}</x-admin.meta>
+            <x-admin.meta icon="clock">Criado em <x-date :value="$code->created_at" format="date" /> por {{ $code->creator?->name ?? 'comando do servidor' }}</x-admin.meta>
             @if ($code->batch)
                 <x-admin.meta icon="layers"><a href="{{ route('admin.codes', ['batch' => $code->batch]) }}" class="rt-link">Lote de {{ $batchSize }} códigos</a></x-admin.meta>
             @endif
@@ -62,7 +62,7 @@
                     @foreach ($redemptions as $r)
                         <tr>
                             <td><a href="{{ route('admin.players.show', $r->account_id) }}" class="rt-link">{{ $accounts[$r->account_id] ?? '#'.$r->account_id }}</a></td>
-                            <td class="whitespace-nowrap">{{ Illuminate\Support\Carbon::parse($r->created_at)->setTimezone($tz)->format('d/m/Y H:i') }}</td>
+                            <td class="whitespace-nowrap"><x-date :value="$r->created_at" /></td>
                             <td>
                                 @if ($r->shop_order_id)
                                     @can('payments.view')<a href="{{ route('admin.payments.show', $r->shop_order_id) }}" class="rt-link">#{{ $r->shop_order_id }}</a>@else#{{ $r->shop_order_id }}@endcan

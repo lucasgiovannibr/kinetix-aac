@@ -71,7 +71,7 @@
                                     <a href="{{ route('admin.codes.show', $code) }}" class="rt-link font-mono font-semibold">{{ $code->code }}</a>
                                     <span class="block text-[10px] text-muted">
                                         @if ($code->note){{ $code->note }} · @endif
-                                        {{ $code->creator?->name ?? 'Comando' }}, {{ $code->created_at->setTimezone($tz)->format('d/m/Y') }}
+                                        {{ $code->creator?->name ?? 'Comando' }}, <x-date :value="$code->created_at" format="date" />
                                         @if ($code->batch && ! $batch)
                                             · <a href="{{ route('admin.codes', ['batch' => $code->batch]) }}" class="rt-link">lote de {{ $batchSizes[$code->batch] ?? '?' }}</a>
                                         @endif

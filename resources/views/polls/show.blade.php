@@ -29,7 +29,7 @@
                 </div>
             </div>
             <p class="mt-1 text-[10px] text-muted">
-                {{ $poll->starts_at->setTimezone($tz)->locale('pt_BR')->translatedFormat('j M Y, H:i') }} - {{ $poll->ends_at->setTimezone($tz)->locale('pt_BR')->translatedFormat('j M Y, H:i') }}
+                <x-date :value="$poll->starts_at" format="j M Y, H:i" /> - <x-date :value="$poll->ends_at" format="j M Y, H:i" />
                 • {{ $voters }} {{ $voters === 1 ? 'voto' : 'votos' }}
                 @if ($poll->rules()) • Para votar: {{ implode(', ', $poll->rules()) }}@endif
             </p>

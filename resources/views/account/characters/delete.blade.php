@@ -8,7 +8,7 @@
 
         @if ($scheduled)
             <x-card class="mb-3 text-xs">
-                <p><strong>{{ $character->name }}</strong> já está agendado para exclusão em <strong>{{ $scheduled->delete_at->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}</strong>.</p>
+                <p><strong>{{ $character->name }}</strong> já está agendado para exclusão em <strong><x-date :value="$scheduled->delete_at" /></strong>.</p>
                 <form method="POST" action="{{ route('account.characters.delete.cancel', $character->id) }}" class="mt-2">
                     @csrf
                     <x-button size="sm">Cancelar exclusão</x-button>

@@ -17,7 +17,7 @@
                 @if ($world['record'] > 0)<tr><th>Recorde Online:</th><td>{{ $n($world['record']) }} {{ $world['record'] === 1 ? 'jogador' : 'jogadores' }}</td></tr>@endif
                 <tr><th>Localização:</th><td>{{ $world['location'] }}</td></tr>
                 <tr><th>Tipo de PvP:</th><td>{{ $world['pvp'] }}</td></tr>
-                @if ($world['created'])<tr><th>Data de Criação:</th><td>{{ $world['created']->translatedFormat('j \d\e M. \d\e Y') }}</td></tr>@endif
+                @if ($world['created'])<tr><th>Data de Criação:</th><td><x-date :value="$world['created']" format="j \d\e M. \d\e Y" /></td></tr>@endif
             </tbody>
         </x-table>
     </x-panel>
@@ -31,7 +31,7 @@
         </nav>
 
         @if ($players->isEmpty())
-            <p class="py-4 text-center text-xs text-muted">Nenhum jogador online{{ $letter ? " com a letra {$letter}" : '' }}.</p>
+            <x-empty compact>Nenhum jogador online{{ $letter ? " com a letra {$letter}" : '' }}.</x-empty>
         @else
             <x-table scroll class="min-w-max">
                     <thead>
@@ -44,7 +44,7 @@
                     <tbody>
                         @foreach ($players as $p)
                             <tr>
-                                <td><a href="{{ route('characters', ['name' => $p->name]) }}" class="rt-link">{{ $p->name }}</a></td>
+                                <td><x-character.link :name="$p->name" /></td>
                                 <td class="text-center">{{ $p->level }}</td>
                                 <td>{{ config('ot.vocations')[$p->vocation] ?? '—' }}</td>
                             </tr>

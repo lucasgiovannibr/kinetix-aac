@@ -31,8 +31,8 @@
                                 @if ($r->player_name)<span class="block text-[10px] text-muted">{{ $r->player_name }}</span>@endif
                             </td>
                             <td><x-badge :variant="$r->statusVariant()" soft>{{ $r->statusLabel() }}</x-badge></td>
-                            <td class="whitespace-nowrap">{{ $r->due_at->format('d/m/Y H:i') }}</td>
-                            <td class="whitespace-nowrap">{{ $r->creator?->name ?? '—' }}<span class="block text-[10px] text-muted">{{ $r->created_at->format('d/m/Y') }}</span></td>
+                            <td class="whitespace-nowrap"><x-date :value="$r->due_at" /></td>
+                            <td class="whitespace-nowrap">{{ $r->creator?->name ?? '—' }}<span class="block text-[10px] text-muted"><x-date :value="$r->created_at" format="date" /></span></td>
                             <td class="max-w-xs whitespace-normal text-[11px]">{{ $r->resolution ?? ($r->expired_at && $r->type === 'rename_character' ? 'Personagem bloqueado por nome.' : '—') }}</td>
                         </tr>
                     @endforeach

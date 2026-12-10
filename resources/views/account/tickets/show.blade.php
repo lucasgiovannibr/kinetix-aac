@@ -20,7 +20,7 @@
                 {{ $ticket->categoryLabel() }}
                 @if ($ticket->character_name) · Personagem: <strong>{{ $ticket->character_name }}</strong>@endif
                 @if ($ticket->reported_name) · Denunciado: <strong>{{ $ticket->reported_name }}</strong>@endif
-                · Aberto em {{ $ticket->created_at->locale('pt_BR')->translatedFormat('d \d\e M. \d\e Y, H:i') }}
+                · Aberto em <x-date :value="$ticket->created_at" format="long-time" />
             </p>
             @if ($ticket->detailRows() || $ticket->shopOrder)
                 <x-table variant="info" class="mt-2">
@@ -48,7 +48,7 @@
             <x-ticket.rating :ticket="$ticket" :action="$links['rate']" class="mt-3" />
         @else
             @if ($closesAt = $ticket->autoClosesAt())
-                <x-alert type="info" class="mt-4">A equipe respondeu. Se ainda precisar de ajuda, responda até {{ $closesAt->locale('pt_BR')->translatedFormat('d \d\e M. \d\e Y, H:i') }}: depois disso o ticket fecha sozinho.</x-alert>
+                <x-alert type="info" class="mt-4">A equipe respondeu. Se ainda precisar de ajuda, responda até <x-date :value="$closesAt" format="long-time" />: depois disso o ticket fecha sozinho.</x-alert>
             @endif
             <form method="POST" action="{{ $links['reply'] }}" enctype="multipart/form-data" class="mt-4 space-y-3 border-t border-line pt-4">
                 @csrf

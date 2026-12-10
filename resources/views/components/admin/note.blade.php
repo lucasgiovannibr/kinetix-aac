@@ -14,7 +14,7 @@
     <p class="whitespace-pre-line">{{ $note->body }}</p>
     <div class="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-muted">
         @if ($note->pinned)<x-icon name="pin" class="size-3" />@endif
-        <span>{{ $note->author?->name ?? 'Equipe' }} · {{ $note->created_at->format('d/m/Y H:i') }}</span>
+        <span>{{ $note->author?->name ?? 'Equipe' }} · <x-date :value="$note->created_at" /></span>
         @if ($slot->isNotEmpty())<span class="ml-auto flex gap-1">{{ $slot }}</span>@endif
     </div>
 </div>

@@ -85,12 +85,12 @@
                             </td>
                             <td class="whitespace-nowrap align-top">
                                 @if ($status === 'pending')
-                                    {{ $app->created_at->setTimezone($tz)->format('d/m/Y H:i') }}
-                                    <span class="block text-[10px] text-muted">{{ $app->created_at->locale('pt_BR')->diffForHumans() }}</span>
+                                    <x-date :value="$app->created_at" />
+                                    <span class="block text-[10px] text-muted"><x-date :value="$app->created_at" format="relative" /></span>
                                 @else
                                     <x-badge :variant="$app->statusVariant()" soft>{{ $statuses[$app->status] }}</x-badge>
                                     <span class="block text-[10px] text-muted">
-                                        {{ $app->decided_at?->setTimezone($tz)->format('d/m/Y') ?? $app->updated_at->setTimezone($tz)->format('d/m/Y') }}
+                                        <x-date :value="$app->decided_at ?? $app->updated_at" format="date" />
                                         por {{ $app->decider?->name ?? 'comando' }}
                                     </span>
                                     @if ($app->note)<span class="block max-w-xs whitespace-normal text-[11px]">“{{ $app->note }}”</span>@endif

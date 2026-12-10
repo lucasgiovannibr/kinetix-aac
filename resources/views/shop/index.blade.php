@@ -59,7 +59,7 @@
                                 <td>{{ $o->id }}</td>
                                 <td><a href="{{ route('shop.done', $o) }}" class="rt-link">{{ $o->product_name }}</a></td>
                                 <td>{{ \App\Support\Shop::money($o->amount, $o->currency) }}</td>
-                                <td class="whitespace-nowrap">{{ $o->created_at->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}</td>
+                                <td class="whitespace-nowrap"><x-date :value="$o->created_at" /></td>
                                 <td class="text-right">{{ $o->awaitingCredit() ? 'Pago (aguardando crédito)' : (\App\Models\ShopOrder::STATUSES[$o->status] ?? $o->status) }}</td>
                             </tr>
                         @endforeach

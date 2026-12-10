@@ -67,9 +67,9 @@
                         </div>
                     @endif
                     <p class="flex justify-between text-[10px] text-muted">
-                        <span>{{ now()->setTimezone(config('app.timezone'))->subDays(29)->format('d/m') }}</span>
+                        <span><x-date :value="now()->setTimezone(config('app.timezone'))->subDays(29)" format="day" /></span>
                         <span>Passe o mouse numa barra para ver o dia</span>
-                        <span>{{ now()->setTimezone(config('app.timezone'))->format('d/m') }}</span>
+                        <span><x-date :value="now()" format="day" /></span>
                     </p>
                 </div>
             </x-admin.card>
@@ -111,7 +111,7 @@
                             @foreach ($onlinePlayers as $player)
                                 <tr>
                                     <td>
-                                        <a href="{{ route('characters', ['name' => $player->name]) }}" class="rt-link font-semibold" target="_blank">{{ $player->name }}</a>
+                                        <x-character.link :name="$player->name" class="font-semibold" external />
                                         <span class="block text-[10px] text-muted">Level {{ $player->level }} · {{ $vocations[$player->vocation] ?? '—' }}</span>
                                     </td>
                                     <td class="text-right">
@@ -140,7 +140,7 @@
                                     <tr data-href="{{ route('admin.payments.show', $order) }}" class="cursor-pointer">
                                         <td>
                                             <a href="{{ route('admin.payments.show', $order) }}" class="rt-link">{{ $order->product_name }}</a>
-                                            <span class="block text-[10px] text-muted">{{ $orderAccounts[$order->account_id] ?? '#'.$order->account_id }} · {{ $order->paid_at?->locale('pt_BR')->diffForHumans() }}</span>
+                                            <span class="block text-[10px] text-muted">{{ $orderAccounts[$order->account_id] ?? '#'.$order->account_id }} · <x-date :value="$order->paid_at" format="relative" /></span>
                                         </td>
                                         <td class="whitespace-nowrap text-right font-semibold">{{ App\Support\Shop::money((int) $order->amount, $order->currency) }}</td>
                                     </tr>

@@ -29,7 +29,7 @@
                 </div>
                 <div class="border-t border-line px-4 py-4 text-xs">
                     <p class="text-[10px] uppercase tracking-[.12em] text-muted">Personagem</p>
-                    <a href="{{ route('characters', ['name' => $a->name]) }}" class="text-sm font-semibold rt-link">{{ $a->name }}</a>
+                    <x-character.link :name="$a->name" class="text-sm font-semibold" />
                     <dl class="mt-4 grid grid-cols-3 gap-3">
                         @foreach (['Nível' => $a->level, 'Vocação' => $a->vocation_name, 'Mundo' => $world] as $label => $value)
                             <div>

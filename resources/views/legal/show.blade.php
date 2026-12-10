@@ -14,7 +14,7 @@
             <a href="{{ route('legal') }}" class="lg-back"><x-icon name="arrow-right" class="w-3 h-3 rotate-180" />Voltar</a>
         </x-slot:actions>
         <div class="lg-text">
-            @if ($updated)<p class="text-[11px] text-muted">Última atualização: {{ \Illuminate\Support\Carbon::parse($updated)->locale('pt_BR')->translatedFormat('F \d\e Y') }}</p>@endif
+            @if ($updated)<p class="text-[11px] text-muted">Última atualização: <x-date :value="$updated" format="month" /></p>@endif
             <p>{!! $doc['intro'] ?? e($doc['description']).'.' !!}</p>
         </div>
         @if (! empty($doc['cards']))

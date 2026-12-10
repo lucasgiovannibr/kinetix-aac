@@ -21,8 +21,8 @@
                 <tbody>
                     <tr><th>Situação</th>
                         <td>
-                            @if ($row && ! $row->used_at)<span class="font-semibold text-success">Ativa</span> <span class="text-muted">(desde {{ \Illuminate\Support\Carbon::parse($row->created_at)->format('d/m/Y') }})</span>
-                            @elseif ($row)<span class="text-muted">Usada em {{ \Illuminate\Support\Carbon::parse($row->used_at)->format('d/m/Y') }}</span>
+                            @if ($row && ! $row->used_at)<span class="font-semibold text-success">Ativa</span> <span class="text-muted">(desde <x-date :value="$row->created_at" format="date" />)</span>
+                            @elseif ($row)<span class="text-muted">Usada em <x-date :value="$row->used_at" format="date" /></span>
                             @else <span class="text-muted">Nenhuma</span>
                             @endif
                         </td>

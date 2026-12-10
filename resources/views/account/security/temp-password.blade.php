@@ -25,7 +25,7 @@
                 <x-icon name="hourglass" class="w-4 h-4 shrink-0 text-success" />
                 <div class="flex-1">
                     <p class="text-xs font-semibold">Senha temporária ativa</p>
-                    <p class="text-[10px] text-muted">Expira {{ $temp->expires_at->locale('pt_BR')->diffForHumans() }} ({{ $temp->expires_at->format('d/m/Y H:i') }}).
+                    <p class="text-[10px] text-muted">Expira <x-date :value="$temp->expires_at" format="relative" /> (<x-date :value="$temp->expires_at" />).
                         {{ $temp->last_used_at ? 'Último uso: '.$temp->last_used_at->format('d/m/Y H:i').'.' : 'Ainda não usada.' }}</p>
                 </div>
                 <form method="POST" action="{{ route('account.temp-password.revoke') }}">@csrf @method('DELETE')

@@ -32,7 +32,7 @@
             <tbody>
                 @foreach ($emission as $row)
                     <tr>
-                        <td class="whitespace-nowrap">{{ $row['month']->locale('pt_BR')->translatedFormat('M/Y') }}</td>
+                        <td class="whitespace-nowrap"><x-date :value="$row['month']" format="M/Y" /></td>
                         <td class="text-right">{{ $row['revenue'] }}</td>
                         <td class="text-right">{{ $n($row['sold']) }}</td>
                         <td class="text-right">{{ $n($row['codes']) }}</td>

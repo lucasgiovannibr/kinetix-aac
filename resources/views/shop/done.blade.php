@@ -35,8 +35,8 @@
             <tbody>
                 <tr><th>Produto</th><td>{{ $order->product_name }}</td></tr>
                 <tr><th>Valor</th><td>{{ \App\Support\Shop::money($order->amount, $order->currency) }}</td></tr>
-                <tr><th>Criado em</th><td>{{ $order->created_at->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}</td></tr>
-                @if ($order->paid_at)<tr><th>Pago em</th><td>{{ $order->paid_at->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}</td></tr>@endif
+                <tr><th>Criado em</th><td><x-date :value="$order->created_at" /></td></tr>
+                @if ($order->paid_at)<tr><th>Pago em</th><td><x-date :value="$order->paid_at" /></td></tr>@endif
             </tbody>
         </x-table>
         <p class="mt-2 text-[10px] text-muted">Algum problema com a compra? <a href="{{ route('account.tickets.create', ['category' => 'payment']) }}" class="rt-link">Abra um ticket</a> informando o número do pedido.</p>

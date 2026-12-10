@@ -20,7 +20,7 @@
                 <p class="text-xs font-bold">Sua assinatura: {{ $plan['name'] ?? $current->product_id }}</p>
                 <p class="mt-1 text-[11px]">
                     Situação: <strong>{{ $current->status === 'past_due' ? 'Pagamento pendente' : 'Ativa' }}</strong>
-                    @if ($current->current_period_end) · {{ $current->cancel_at_period_end ? 'Termina em' : 'Próxima cobrança em' }} {{ $current->current_period_end->setTimezone(config('app.timezone'))->format('d/m/Y') }}@endif
+                    @if ($current->current_period_end) · {{ $current->cancel_at_period_end ? 'Termina em' : 'Próxima cobrança em' }} <x-date :value="$current->current_period_end" format="date" />@endif
                 </p>
                 @if ($current->cancel_at_period_end)
                     <p class="mt-1 text-[11px] text-muted">A renovação foi cancelada.</p>

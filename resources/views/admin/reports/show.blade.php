@@ -65,7 +65,7 @@
                             <thead><tr><th>Banimento anterior</th><th>Em</th></tr></thead>
                             <tbody>
                                 @foreach ($punishments['history']->take(5) as $b)
-                                    <tr><td class="whitespace-normal text-[11px]">{{ $b->reason }}</td><td class="whitespace-nowrap text-[11px]">{{ $b->banned_at->format('d/m/Y') }}</td></tr>
+                                    <tr><td class="whitespace-normal text-[11px]">{{ $b->reason }}</td><td class="whitespace-nowrap text-[11px]"><x-date :value="$b->banned_at" format="date" /></td></tr>
                                 @endforeach
                             </tbody>
                         </x-table>

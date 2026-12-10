@@ -8,7 +8,7 @@
         <x-slot:actions><a href="{{ route('account.manage') }}" class="lg-back"><x-icon name="arrow-right" class="w-3 h-3 rotate-180" />Voltar</a></x-slot:actions>
 
         @if ($scheduled)
-            <x-alert type="warning" icon="hourglass" title="Exclusão agendada" class="text-xs"><p>A sua conta será excluída em <strong>{{ $scheduled->delete_at->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}</strong>. Até lá você continua jogando normalmente e pode cancelar a qualquer momento.</p></x-alert>
+            <x-alert type="warning" icon="hourglass" title="Exclusão agendada" class="text-xs"><p>A sua conta será excluída em <strong><x-date :value="$scheduled->delete_at" /></strong>. Até lá você continua jogando normalmente e pode cancelar a qualquer momento.</p></x-alert>
             <form method="POST" action="{{ route('account.terminate.cancel') }}" class="mt-3 flex justify-center">
                 @csrf
                 <x-button icon="refresh">Cancelar exclusão</x-button>

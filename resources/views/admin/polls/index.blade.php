@@ -59,8 +59,8 @@
                                 <span class="mt-0.5 block text-[11px] text-muted">{{ $poll->timeLabel() }}</span>
                             </td>
                             <td class="whitespace-nowrap text-[11px]">
-                                <span class="block">{{ $poll->starts_at->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}</span>
-                                <span class="block text-muted">até {{ $poll->ends_at->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}</span>
+                                <span class="block"><x-date :value="$poll->starts_at" /></span>
+                                <span class="block text-muted">até <x-date :value="$poll->ends_at" /></span>
                                 @if ($poll->status() === 'open')
                                     <span class="rt-admin-progress mt-1 w-28" title="{{ $poll->progress() }}% do período"><span style="width: {{ $poll->progress() }}%"></span></span>
                                 @endif

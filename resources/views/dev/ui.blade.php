@@ -86,6 +86,28 @@
         </form>
     </x-panel>
 
+    <x-panel title="Vazio, data e personagem (x-empty, x-date, x-character.link)" icon="calendar">
+        <div class="grid gap-3 sm:grid-cols-3">
+            <x-card compact><x-empty compact>Nenhuma bênção.</x-empty></x-card>
+            <x-card compact><x-empty icon="circle-check" tone="success">Sua conta não possui punições.</x-empty></x-card>
+            <x-card compact>
+                <x-empty icon="ticket">
+                    Nenhum ticket encontrado.
+                    <x-slot:action><x-button size="sm" icon="plus" :href="route('dev.ui')">Criar ticket</x-button></x-slot:action>
+                </x-empty>
+            </x-card>
+        </div>
+        <x-table variant="info" class="mt-3">
+            <tr><th>datetime (padrão)</th><td><x-date :value="now()->subHours(3)" /></td></tr>
+            <tr><th>date / day / time</th><td><x-date :value="now()" format="date" /> · <x-date :value="now()" format="day" /> · <x-date :value="now()" format="time" /></td></tr>
+            <tr><th>long / long-time</th><td><x-date :value="now()" format="long" /> · <x-date :value="now()" format="long-time" /></td></tr>
+            <tr><th>relative</th><td><x-date :value="now()->subDays(2)" format="relative" /></td></tr>
+            <tr><th>timestamp do jogo</th><td><x-date :value="now()->addDay()->timestamp" format="relative" /></td></tr>
+            <tr><th>sem data</th><td><x-date :value="null" empty="—" /></td></tr>
+            <tr><th>personagem</th><td><x-character.link name="Bubble" /> · <x-character.link name="Bubble" class="font-semibold" external /></td></tr>
+        </x-table>
+    </x-panel>
+
     <x-panel title="Cards (x-card, x-stat)" icon="book-open">
         <div class="grid gap-2 sm:grid-cols-3">
             <x-card title="Título do card">Conteúdo de um card comum.</x-card>

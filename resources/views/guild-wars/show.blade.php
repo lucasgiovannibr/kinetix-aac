@@ -13,15 +13,15 @@
         <section class="gw-log mt-3">
             <header class="gw-log-head"><x-icon name="skull" class="w-4 h-4" />Registro de Mortes ({{ $kills->count() }})</header>
             @if ($kills->isEmpty())
-                <p class="py-4 text-center text-xs text-muted">Nenhuma morte nesta guerra.</p>
+                <x-empty compact>Nenhuma morte nesta guerra.</x-empty>
             @else
                 <ul class="px-3 py-1">
                     @foreach ($kills as $k)
                         <li class="flex flex-wrap items-center justify-between gap-2 border-b border-line py-1.5 text-[11px] last:border-b-0">
                             <span>
-                                <a href="{{ route('characters', ['name' => $k->killer]) }}" class="font-semibold rt-link">{{ $k->killer }}</a>
+                                <x-character.link :name="$k->killer" class="font-semibold" />
                                 matou
-                                <a href="{{ route('characters', ['name' => $k->target]) }}" class="font-semibold rt-link">{{ $k->target }}</a>
+                                <x-character.link :name="$k->target" class="font-semibold" />
                             </span>
                             <span class="whitespace-nowrap">{{ $k->when }}</span>
                         </li>

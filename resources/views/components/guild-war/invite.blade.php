@@ -17,7 +17,7 @@
             <a href="{{ route('guilds.show', $opponent) }}" class="font-bold rt-link">{{ $opponent }}</a>
         </p>
         <p>{{ $war->frags_limit }} kills para vencer · {{ $war->duration_days }} dias</p>
-        <p>Enviado {{ $war->start->diffForHumans() }} · expira {{ $war->expires->diffForHumans() }}</p>
+        <p>Enviado <x-date :value="$war->start" format="relative" /> · expira <x-date :value="$war->expires" format="relative" /></p>
     </div>
     @if ($slot->isNotEmpty())<div class="flex flex-wrap gap-1.5">{{ $slot }}</div>@endif
 </div>

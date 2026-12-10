@@ -27,7 +27,7 @@
         <div class="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
             <x-stat label="Membros">{{ $members->count() }}</x-stat>
             <x-stat label="Guild Hall">{{ $hall ?? 'Nenhuma' }}</x-stat>
-            <x-stat label="Líder">@if ($leader)<a href="{{ route('characters', ['name' => $leader->name]) }}" class="rt-link">{{ $leader->name }}</a>@else — @endif</x-stat>
+            <x-stat label="Líder">@if ($leader)<x-character.link :name="$leader->name" />@else — @endif</x-stat>
         </div>
 
         @if ($description)
@@ -51,10 +51,10 @@
                     @foreach ($members as $m)
                         <tr @class(['gd-offline' => ! $m->online])>
                             <td class="font-semibold">{{ $m->rank !== $lastRank ? $m->rank : '' }}</td>
-                            <td><a href="{{ route('characters', ['name' => $m->name]) }}" class="rt-link">{{ $m->name }}</a>@if ($m->nick)<span class="text-muted"> ({{ $m->nick }})</span>@endif</td>
+                            <td><x-character.link :name="$m->name" />@if ($m->nick)<span class="text-muted"> ({{ $m->nick }})</span>@endif</td>
                             <td>{{ $m->vocation_name }}</td>
                             <td class="text-center">{{ $m->level }}</td>
-                            <td>{{ $m->joined_at?->setTimezone(config('app.timezone'))->format('d/m/Y') ?? '—' }}</td>
+                            <td><x-date :value="$m->joined_at" format="date" empty="—" /></td>
                             <td class="text-right">{!! $m->online ? '<span class="font-semibold text-success">Online</span>' : '<span class="text-muted">Offline</span>' !!}</td>
                         </tr>
                         @php
@@ -99,15 +99,15 @@
             @endif
 
             @if ($invites->isEmpty())
-                <p class="py-3 text-center text-xs text-muted">Nenhum convite pendente.</p>
+                <x-empty compact>Nenhum convite pendente.</x-empty>
             @else
                 <x-table>
                     <thead><tr><th>Personagem</th><th>Convidado em</th><th class="text-right">Ações</th></tr></thead>
                     <tbody>
                         @foreach ($invites as $invite)
                             <tr>
-                                <td><a href="{{ route('characters', ['name' => $invite->name]) }}" class="rt-link">{{ $invite->name }}</a> <span class="text-muted">· level {{ $invite->level }}</span></td>
-                                <td>{{ $invite->invited_at->format('d/m/Y') }}</td>
+                                <td><x-character.link :name="$invite->name" /> <span class="text-muted">· level {{ $invite->level }}</span></td>
+                                <td><x-date :value="$invite->invited_at" format="date" /></td>
                                 <td class="text-right">
                                     <div class="flex justify-end gap-1.5">
                                         @if ($accountId && (int) $invite->account_id === (int) $accountId)

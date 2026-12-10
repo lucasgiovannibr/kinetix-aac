@@ -18,7 +18,7 @@
         <x-panel title="Sua candidatura" icon="clipboard-list">
             <div class="flex flex-wrap items-center gap-2 text-xs">
                 <x-badge :variant="$application->statusVariant()" soft>{{ \App\Models\TutorApplication::STATUSES[$application->status] }}</x-badge>
-                <span>{{ $application->character_name }} · enviada em {{ $application->created_at->format('d/m/Y') }}</span>
+                <span>{{ $application->character_name }} · enviada em <x-date :value="$application->created_at" format="date" /></span>
             </div>
             @if ($application->note)
                 <x-alert type="info" class="mt-3">Mensagem da equipe: {{ $application->note }}</x-alert>

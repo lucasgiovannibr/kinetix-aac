@@ -2,11 +2,6 @@
 
 @section('title', $account['name'])
 
-@php
-    $fmt = fn ($date) => $date ? $date->format('d/m/Y H:i') : '—';
-    $tz = config('app.timezone');
-@endphp
-
 @section('header')
     <x-admin.page-header :title="$account['name']" :crumbs="['Jogadores' => null, 'Contas' => route('admin.players')]">
         <x-slot:badges>
@@ -36,7 +31,7 @@
             <x-admin.meta><x-coin :size="14" /><strong>{{ number_format($account['coins_transferable'], 0, ',', '.') }}</strong></x-admin.meta>
             <x-admin.meta><x-coin :size="14" :transferable="false" /><strong>{{ number_format($account['coins'], 0, ',', '.') }}</strong></x-admin.meta>
             <x-admin.meta icon="receipt">{{ $paid }} pagos</x-admin.meta>
-            <x-admin.meta icon="calendar">Criada em {{ $account['created']?->format('d/m/Y') ?? '—' }}</x-admin.meta>
+            <x-admin.meta icon="calendar">Criada em <x-date :value="$account['created']" format="date" empty="—" /></x-admin.meta>
         </x-slot:meta>
         <x-slot:tabs><x-admin.tabs :tabs="$tabs" :current="$tab" label="Seções da conta" /></x-slot:tabs>
     </x-admin.page-header>
@@ -45,7 +40,7 @@
 @section('content')
     @if ($ban)
         <x-alert type="error" icon="gavel" title="Conta banida">
-            {{ $ban->reason }} — desde {{ $fmt($ban->banned_at) }}, {{ $ban->until ? 'até '.$fmt($ban->until) : 'permanente' }}. Banida por {{ $ban->by }}.
+            {{ $ban->reason }} — desde <x-date :value="$ban->banned_at" empty="—" />, @if ($ban->until)até <x-date :value="$ban->until" />@else{{ 'permanente' }}@endif. Banida por {{ $ban->by }}.
             @if ($canModerate)
                 <form method="POST" action="{{ route('admin.players.unban', $account['id']) }}" class="mt-2 flex flex-wrap items-center gap-1.5"
                     data-confirm="Retirar o banimento? A conta volta a entrar no jogo na hora.">
@@ -62,8 +57,8 @@
         <x-alert :type="$freeze->isDueForReview() ? 'error' : 'warning'" icon="snowflake" title="Conta congelada para análise ({{ $freeze->levelLabel() }})">
             <p>{{ $freeze->reason }}</p>
             <p class="mt-1 text-[11px]">
-                {{ $freeze->levelDescription() }} Congelada em {{ $fmt($freeze->created_at) }} por {{ $freeze->frozenBy?->name ?? '—' }}.
-                Revisar até <strong>{{ $freeze->review_at->format('d/m/Y') }}</strong>@if ($freeze->isDueForReview()) (vencido)@endif.
+                {{ $freeze->levelDescription() }} Congelada em <x-date :value="$freeze->created_at" empty="—" /> por {{ $freeze->frozenBy?->name ?? '—' }}.
+                Revisar até <strong><x-date :value="$freeze->review_at" format="date" /></strong>@if ($freeze->isDueForReview()) (vencido)@endif.
                 @if ($freeze->ticket_id)
                     @can('tickets.reply')
                         Conversa com o jogador no <a href="{{ route('admin.tickets.show', $freeze->ticket_id) }}" class="rt-link">ticket #{{ $freeze->ticket_id }}</a>.
@@ -145,7 +140,7 @@
                                     <div class="min-w-0">
                                         <p class="font-semibold">{{ $item->title }}</p>
                                         @if ($item->detail)<p class="whitespace-pre-line">{{ str($item->detail)->limit(300) }}</p>@endif
-                                        <p class="text-[10px] text-muted">{{ $item->date?->format('d/m/Y H:i') ?? '—' }}@if ($item->by) · {{ $item->by }}@endif</p>
+                                        <p class="text-[10px] text-muted"><x-date :value="$item->date" empty="—" />@if ($item->by) · {{ $item->by }}@endif</p>
                                     </div>
                                 </li>
                             @endforeach
@@ -162,8 +157,8 @@
                             <tr><th>Nome</th><td>{{ $account['name'] }}</td></tr>
                             <tr><th>E-mail</th><td class="break-all">{{ $account['email'] ?: '—' }}</td></tr>
                             <tr><th>Tipo no jogo</th><td>{{ $account['type'] }}</td></tr>
-                            <tr><th>Criada em</th><td>{{ $fmt($account['created']) }}</td></tr>
-                            <tr><th>Último login no site</th><td>{{ $fmt($account['web_login']) }}</td></tr>
+                            <tr><th>Criada em</th><td><x-date :value="$account['created']" empty="—" /></td></tr>
+                            <tr><th>Último login no site</th><td><x-date :value="$account['web_login']" empty="—" /></td></tr>
                             <tr><th>Dias de VIP</th><td>{{ $account['vip_days'] }}</td></tr>
                         </tbody>
                     </x-table>
@@ -221,11 +216,11 @@
                         <tbody>
                             @foreach ($characters as $c)
                                 <tr>
-                                    <td><a href="{{ route('characters', ['name' => $c->name]) }}" class="rt-link font-semibold" target="_blank">{{ $c->name }}</a></td>
+                                    <td><x-character.link :name="$c->name" class="font-semibold" external /></td>
                                     <td class="text-right">{{ $c->level }}</td>
                                     <td>{{ $c->vocation_name }}</td>
                                     <td>{{ $c->group_name }}</td>
-                                    <td class="whitespace-nowrap">{{ $fmt($c->last_login) }}</td>
+                                    <td class="whitespace-nowrap"><x-date :value="$c->last_login" empty="—" /></td>
                                     <td class="whitespace-nowrap">
                                         @if ($c->ip)
                                             <a href="{{ route('admin.players', ['q' => $c->ip]) }}" class="rt-link" title="Contas que entraram por este IP">{{ $c->ip }}</a>
@@ -260,7 +255,7 @@
                                     <td class="text-muted">
                                         @if ($canSeePayments)<a href="{{ route('admin.payments.show', $order) }}" class="rt-link">{{ $order->id }}</a>@else{{ $order->id }}@endif
                                     </td>
-                                    <td class="whitespace-nowrap">{{ $order->created_at->setTimezone($tz)->format('d/m/Y H:i') }}</td>
+                                    <td class="whitespace-nowrap"><x-date :value="$order->created_at" /></td>
                                     <td>{{ $order->product_name }}</td>
                                     <td class="whitespace-nowrap text-right">{{ App\Support\Shop::money((int) $order->amount, $order->currency) }}</td>
                                     <td><x-shop.order-status :order="$order" /></td>
@@ -305,7 +300,7 @@
                                     <td><a href="{{ route('admin.bazaar.show', $auction->id) }}" class="rt-link font-semibold">{{ $auction->name }}</a></td>
                                     <td><x-bazaar.status :status="$auction->status" /></td>
                                     <td class="whitespace-nowrap text-right"><x-coin :size="14" />{{ number_format($auction->bid_value, 0, ',', '.') }}</td>
-                                    <td class="whitespace-nowrap">{{ Illuminate\Support\Carbon::createFromTimestamp($auction->end_at)->setTimezone($tz)->format('d/m/Y H:i') }}</td>
+                                    <td class="whitespace-nowrap"><x-date :value="$auction->end_at" /></td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -330,7 +325,7 @@
                                     <td><x-bazaar.status :status="$bid->status" /></td>
                                     <td class="whitespace-nowrap text-right">{{ number_format($bid->bid_limit, 0, ',', '.') }}</td>
                                     <td class="whitespace-nowrap text-right">{{ number_format($bid->reserved, 0, ',', '.') }}</td>
-                                    <td class="whitespace-nowrap">{{ Illuminate\Support\Carbon::createFromTimestamp($bid->created_at)->setTimezone($tz)->format('d/m/Y H:i') }}</td>
+                                    <td class="whitespace-nowrap"><x-date :value="$bid->created_at" /></td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -350,7 +345,7 @@
                             @foreach ($allTickets as $t)
                                 <tr @can('tickets.reply') data-href="{{ route('admin.tickets.show', $t) }}" class="cursor-pointer" @endcan>
                                     <td class="text-muted">{{ $t->id }}</td>
-                                    <td class="whitespace-nowrap">{{ $t->created_at->setTimezone($tz)->format('d/m/Y H:i') }}</td>
+                                    <td class="whitespace-nowrap"><x-date :value="$t->created_at" /></td>
                                     <td>@can('tickets.reply')<a href="{{ route('admin.tickets.show', $t) }}" class="rt-link">{{ $t->subject }}</a>@else{{ $t->subject }}@endcan</td>
                                     <td><x-ticket.status :ticket="$t" /></td>
                                 </tr>
@@ -408,13 +403,13 @@
                                         <span class="block max-w-xs whitespace-normal text-[10px] text-muted">“{{ str($r->message)->limit(120) }}”</span>
                                     </td>
                                     <td><x-badge :variant="$r->statusVariant()" soft>{{ $r->statusLabel() }}</x-badge></td>
-                                    <td class="whitespace-nowrap">{{ $fmt($r->due_at) }}</td>
-                                    <td class="whitespace-nowrap">{{ $fmt($r->created_at) }}<span class="block text-[10px] text-muted">{{ $r->creator?->name ?? '—' }}@if ($r->source_ticket_id) · ticket #{{ $r->source_ticket_id }}@endif</span></td>
+                                    <td class="whitespace-nowrap"><x-date :value="$r->due_at" empty="—" /></td>
+                                    <td class="whitespace-nowrap"><x-date :value="$r->created_at" empty="—" /><span class="block text-[10px] text-muted">{{ $r->creator?->name ?? '—' }}@if ($r->source_ticket_id) · ticket #{{ $r->source_ticket_id }}@endif</span></td>
                                     <td class="max-w-xs whitespace-normal text-[11px]">
                                         @if ($r->status === 'cancelled')
-                                            Cancelada por {{ $r->canceller?->name ?? '—' }} em {{ $fmt($r->resolved_at) }}
+                                            Cancelada por {{ $r->canceller?->name ?? '—' }} em <x-date :value="$r->resolved_at" empty="—" />
                                         @elseif ($r->resolution)
-                                            {{ $r->resolution }}<span class="block text-[10px] text-muted">{{ $fmt($r->resolved_at) }}</span>
+                                            {{ $r->resolution }}<span class="block text-[10px] text-muted"><x-date :value="$r->resolved_at" empty="—" /></span>
                                         @elseif ($r->expired_at)
                                             {{ $r->type === 'rename_character' ? 'Personagem bloqueado por nome (namelock).' : 'Prazo vencido.' }}
                                         @else
@@ -475,7 +470,7 @@
                                     <p class="mb-1.5 flex flex-wrap items-center gap-1.5">
                                         <strong>{{ $c->name }}</strong><span class="text-[11px] text-muted">nível {{ $c->level }}</span>
                                         @if ($c->online)<x-badge variant="success" soft>Online: só dá para mexer depois que sair</x-badge>@endif
-                                        @if ($c->delete_at)<x-badge variant="danger" soft>Exclusão em {{ $c->delete_at->format('d/m/Y') }}</x-badge>@endif
+                                        @if ($c->delete_at)<x-badge variant="danger" soft>Exclusão em <x-date :value="$c->delete_at" format="date" /></x-badge>@endif
                                     </p>
                                     <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                                         <x-admin.support-action :action="route('admin.players.support.rename', [$account['id'], $c->id])" title="Trocar nome" icon="pencil-line" button="Trocar"
@@ -595,8 +590,8 @@
                                 <tr>
                                     <td>{{ $f->levelLabel() }}</td>
                                     <td class="whitespace-normal">{{ $f->reason }}</td>
-                                    <td class="whitespace-nowrap">{{ $fmt($f->created_at) }}<span class="block text-[10px] text-muted">{{ $f->frozenBy?->name ?? '—' }}</span></td>
-                                    <td class="whitespace-nowrap">{{ $fmt($f->lifted_at) }}<span class="block text-[10px] text-muted">{{ $f->liftedBy?->name ?? '—' }}@if ($f->lift_reason) · {{ $f->lift_reason }}@endif</span></td>
+                                    <td class="whitespace-nowrap"><x-date :value="$f->created_at" empty="—" /><span class="block text-[10px] text-muted">{{ $f->frozenBy?->name ?? '—' }}</span></td>
+                                    <td class="whitespace-nowrap"><x-date :value="$f->lifted_at" empty="—" /><span class="block text-[10px] text-muted">{{ $f->liftedBy?->name ?? '—' }}@if ($f->lift_reason) · {{ $f->lift_reason }}@endif</span></td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -614,8 +609,8 @@
                             @foreach ($banHistory as $b)
                                 <tr>
                                     <td>{{ $b->reason }}</td>
-                                    <td class="whitespace-nowrap">{{ $fmt($b->banned_at) }}</td>
-                                    <td class="whitespace-nowrap">{{ $b->until ? $fmt($b->until) : 'Permanente' }}</td>
+                                    <td class="whitespace-nowrap"><x-date :value="$b->banned_at" empty="—" /></td>
+                                    <td class="whitespace-nowrap"><x-date :value="$b->until" empty="Permanente" /></td>
                                     <td>{{ $b->by }}</td>
                                 </tr>
                             @endforeach

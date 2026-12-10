@@ -55,7 +55,7 @@
                                     <span class="text-muted">Nenhum</span>
                                 @endif
                             </td>
-                            <td class="whitespace-nowrap text-[11px]">{{ $group->last->format('d/m/Y H:i') }}<span class="block text-muted">{{ $group->last->locale('pt_BR')->diffForHumans() }}</span></td>
+                            <td class="whitespace-nowrap text-[11px]"><x-date :value="$group->last" /><span class="block text-muted"><x-date :value="$group->last" format="relative" /></span></td>
                         </tr>
                     @endforeach
                 </tbody>

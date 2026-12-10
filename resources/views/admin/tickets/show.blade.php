@@ -2,10 +2,6 @@
 
 @section('title', 'Ticket #'.$ticket->id)
 
-@php
-    $tz = config('app.timezone');
-@endphp
-
 @section('header')
     <x-admin.page-header :title="'#'.$ticket->id.' · '.$ticket->subject" :crumbs="['Suporte' => null, 'Tickets' => route('admin.tickets')]">
         <x-slot:badges>
@@ -17,7 +13,7 @@
         </x-slot:badges>
         <x-slot:meta>
             <x-admin.meta icon="tag">{{ $ticket->categoryLabel() }}</x-admin.meta>
-            <x-admin.meta icon="calendar">Aberto em {{ $ticket->created_at->setTimezone($tz)->format('d/m/Y H:i') }}</x-admin.meta>
+            <x-admin.meta icon="calendar">Aberto em <x-date :value="$ticket->created_at" /></x-admin.meta>
             <x-admin.meta icon="user">{{ $account?->name ?? ($ticket->account_id ? 'Conta #'.$ticket->account_id : 'Conta não encontrada') }}@if ($ticket->character_name) · {{ $ticket->character_name }}@endif</x-admin.meta>
             @if ($ticket->reported_name)<x-admin.meta icon="user-x">Denunciado: {{ $ticket->reported_name }}</x-admin.meta>@endif
             <x-admin.meta icon="user-check">{{ $assignee ? 'Responsável: '.($assignee->id === auth()->id() ? 'você' : $assignee->name) : 'Sem responsável' }}</x-admin.meta>
@@ -93,7 +89,7 @@
                     @endif
                     <tr><th>Citado no ticket</th><td>{{ $ticket->character_name ?: '—' }} @if (in_array($ticket->character_name, $online, true))<x-badge variant="success" soft>Online</x-badge>@endif</td></tr>
                     @if ($ticket->reported_name)
-                        <tr><th>Denunciado</th><td><a href="{{ route('characters', ['name' => $ticket->reported_name]) }}" target="_blank" rel="noopener" class="rt-link font-semibold">{{ $ticket->reported_name }}</a> @if (in_array($ticket->reported_name, $online, true))<x-badge variant="success" soft>Online agora</x-badge>@endif
+                        <tr><th>Denunciado</th><td><x-character.link :name="$ticket->reported_name" class="font-semibold" external /> @if (in_array($ticket->reported_name, $online, true))<x-badge variant="success" soft>Online agora</x-badge>@endif
                             @if ($reportCount > 0)
                                 <x-button variant="secondary" size="sm" icon="flag" class="mt-1"
                                     :href="route('admin.reports.show', ['name' => $ticket->reported_name])">Ver {{ $reportCount }} {{ $reportCount === 1 ? 'denúncia' : 'denúncias' }} na fila</x-button>
@@ -118,7 +114,7 @@
                     <ul class="space-y-1 text-xs">
                         @foreach ($characters as $character)
                             <li class="flex justify-between gap-2">
-                                <a href="{{ route('characters', ['name' => $character->name]) }}" target="_blank" rel="noopener" class="rt-link truncate">{{ $character->name }}</a>
+                                <x-character.link :name="$character->name" class="truncate" external />
                                 <span class="shrink-0 text-muted">Level {{ $character->level }} · {{ $vocations[$character->vocation] ?? '—' }}</span>
                             </li>
                         @endforeach
@@ -155,7 +151,7 @@
                 <x-admin.card title="Avaliação do jogador" icon="star">
                     <x-ticket.stars :value="$ticket->rating" />
                     @if ($ticket->rating_comment)<p class="mt-1 whitespace-pre-line text-xs">{{ $ticket->rating_comment }}</p>@endif
-                    <p class="mt-1 text-[10px] text-muted">Em {{ $ticket->rated_at?->format('d/m/Y H:i') }}</p>
+                    <p class="mt-1 text-[10px] text-muted">Em <x-date :value="$ticket->rated_at" /></p>
                 </x-admin.card>
             @endif
 
@@ -185,7 +181,7 @@
                                     @if ($order->awaitingCredit())<x-badge variant="warning" soft>Falta creditar</x-badge>@endif
                                 </td>
                             </tr>
-                            <tr><th>Criado</th><td>{{ $order->created_at->format('d/m/Y H:i') }}@if ($order->paid_at) · pago em {{ $order->paid_at->format('d/m/Y H:i') }}@endif</td></tr>
+                            <tr><th>Criado</th><td><x-date :value="$order->created_at" />@if ($order->paid_at) · pago em <x-date :value="$order->paid_at" />@endif</td></tr>
                         @endif
                     </x-table>
                 </x-admin.card>
@@ -194,12 +190,12 @@
             @if ($punishments['ban'] || $punishments['history']->isNotEmpty())
                 <x-admin.card title="Punições da conta" icon="gavel">
                     @if ($ban = $punishments['ban'])
-                        <x-alert type="error" class="mb-2">Banida: {{ $ban->reason }} — desde {{ $ban->banned_at->format('d/m/Y H:i') }}, {{ $ban->until ? 'até '.$ban->until->format('d/m/Y H:i') : 'permanente' }}. Por {{ $ban->by }}.</x-alert>
+                        <x-alert type="error" class="mb-2">Banida: {{ $ban->reason }} — desde <x-date :value="$ban->banned_at" />, {{ $ban->until ? 'até '.$ban->until->format('d/m/Y H:i') : 'permanente' }}. Por {{ $ban->by }}.</x-alert>
                     @endif
                     @if ($punishments['history']->isNotEmpty())
                         <ul class="space-y-1 text-xs">
                             @foreach ($punishments['history']->take(5) as $past)
-                                <li><span class="text-muted">{{ $past->banned_at->format('d/m/Y') }}</span> · {{ $past->reason }} <span class="text-muted">({{ $past->by }})</span></li>
+                                <li><span class="text-muted"><x-date :value="$past->banned_at" format="date" /></span> · {{ $past->reason }} <span class="text-muted">({{ $past->by }})</span></li>
                             @endforeach
                         </ul>
                     @endif

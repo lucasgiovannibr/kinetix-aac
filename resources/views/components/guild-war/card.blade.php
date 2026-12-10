@@ -21,8 +21,8 @@
     </p>
     <p>Mundo: {{ $gameWorld->name ?: '—' }}</p>
     <p>
-        Começou em {{ $w->start->translatedFormat('d \d\e M. \d\e Y') }}
-        @if ($w->end) · {{ (int) $w->status === 4 ? 'Terminou' : 'Termina' }} em {{ $w->end->translatedFormat('d \d\e M. \d\e Y') }}
+        Começou em <x-date :value="$w->start" format="long" />
+        @if ($w->end) · {{ (int) $w->status === 4 ? 'Terminou' : 'Termina' }} em <x-date :value="$w->end" format="long" />
         @elseif ($w->duration_days) · Duração: {{ $w->duration_days }} {{ $w->duration_days == 1 ? 'dia' : 'dias' }}
         @endif
     </p>

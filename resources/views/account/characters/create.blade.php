@@ -35,7 +35,7 @@
                         <p class="flex justify-between gap-2"><span class="text-muted">Tipo de PvP:</span><x-world.pvp-badge :type="$world['pvp']" /></p>
                         <p class="flex justify-between gap-2"><span class="text-muted">Localização:</span><span>{{ $world['location'] }}</span></p>
                         <p class="flex justify-between gap-2"><span class="text-muted">Status:</span>{!! $world['up'] ? '<span class="font-semibold text-success">Online</span>' : '<span class="font-semibold text-danger">Offline</span>' !!}</p>
-                        @if ($world['created'])<p class="flex justify-between gap-2"><span class="text-muted">Data de Criação:</span><span class="flex items-center gap-1"><x-icon name="calendar" class="w-3 h-3" />{{ $world['created']->translatedFormat('M. \d\e Y') }}</span></p>@endif
+                        @if ($world['created'])<p class="flex justify-between gap-2"><span class="text-muted">Data de Criação:</span><span class="flex items-center gap-1"><x-icon name="calendar" class="w-3 h-3" /><x-date :value="$world['created']" format="M. \d\e Y" /></span></p>@endif
                     </div>
                 </x-card>
 

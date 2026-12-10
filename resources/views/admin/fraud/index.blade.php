@@ -40,7 +40,7 @@
                             <td class="max-w-sm whitespace-normal align-top">
                                 <x-badge :variant="$alert->severity" soft>{{ $alert->severityLabel() }}</x-badge>
                                 <span class="mt-1 block font-semibold">{{ $alert->title }}</span>
-                                <span class="block text-[10px] text-muted">{{ $alert->ruleLabel() }} · {{ $alert->created_at->format('d/m/Y H:i') }}</span>
+                                <span class="block text-[10px] text-muted">{{ $alert->ruleLabel() }} · <x-date :value="$alert->created_at" /></span>
                             </td>
                             <td class="align-top">
                                 @if ($alert->account_id)
@@ -75,7 +75,7 @@
                                         <x-button variant="secondary" size="sm" name="status" value="dismissed" icon="x">Falso positivo</x-button>
                                     </form>
                                 @else
-                                    <span class="text-[11px]">{{ $alert->handler?->name ?? '—' }} · {{ $alert->handled_at?->format('d/m/Y H:i') }}</span>
+                                    <span class="text-[11px]">{{ $alert->handler?->name ?? '—' }} · <x-date :value="$alert->handled_at" /></span>
                                     <span class="block max-w-xs whitespace-normal text-[11px] text-muted">“{{ $alert->note }}”</span>
                                 @endif
                             </td>

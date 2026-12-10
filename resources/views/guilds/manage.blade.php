@@ -19,7 +19,7 @@
                     <div class="flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <p class="text-xs font-semibold">
-                                <a href="{{ route('characters', ['name' => $m->name]) }}" class="rt-link">{{ $m->name }}</a>
+                                <x-character.link :name="$m->name" />
                                 @if ($m->online)<span class="ml-1 inline-block size-1.5 rounded-full bg-green-500 align-middle" title="Online"></span>@endif
                                 @unless ($m->editable)<span class="ml-1 font-normal text-muted">· {{ $m->rank }}@if ($m->nick && ! $m->own) ({{ $m->nick }})@endif</span>@endunless
                             </p>

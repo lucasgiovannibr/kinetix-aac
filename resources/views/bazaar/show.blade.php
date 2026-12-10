@@ -29,7 +29,7 @@
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0 flex-1">
                 <p class="text-[10px] font-semibold uppercase tracking-[.12em] text-muted">Detalhes do Leilão · #{{ $a->id }}</p>
-                <h1 class="text-[26px] font-bold leading-tight"><a href="{{ route('characters', ['name' => $a->name]) }}" class="text-link hover:underline">{{ $a->name }}</a></h1>
+                <h1 class="text-[26px] font-bold leading-tight"><x-character.link :name="$a->name" /></h1>
                 <p class="text-xs text-muted">Nível: {{ $a->level }} | Vocação: {{ $a->vocation_name }} | {{ $a->sex_name }} | Mundo: {{ $gameWorld->name }}</p>
             </div>
             <div @class(['bz-status', 'text-success' => $statusVariant === 'success', 'text-danger' => $statusVariant === 'danger'])>
@@ -147,7 +147,7 @@
                                 </tbody>
                             </x-table>
                         @else
-                            <p class="py-4 text-center text-xs text-muted">Nenhuma bênção.</p>
+                            <x-empty compact>Nenhuma bênção.</x-empty>
                         @endif
                     </div>
                     @break
@@ -193,7 +193,7 @@
                                 </p>
                             @endif
                         @else
-                            <p class="py-4 text-center text-xs text-muted">Nenhum charm desbloqueado.</p>
+                            <x-empty compact>Nenhum charm desbloqueado.</x-empty>
                         @endif
                     </div>
                     @break
@@ -225,7 +225,7 @@
                                 </p>
                             @endif
                         @else
-                            <p class="py-4 text-center text-xs text-muted">Nenhum título.</p>
+                            <x-empty compact>Nenhum título.</x-empty>
                         @endif
                     </div>
                     @break
@@ -254,7 +254,7 @@
                             </x-table>
                             <x-pagination :paginator="$list" label="monstros" />
                         @else
-                            <p class="py-4 text-center text-xs text-muted">{{ request('q') ? 'Nenhum monstro encontrado.' : 'Nenhum monstro no Bestiário.' }}</p>
+                            <x-empty compact>{{ request('q') ? 'Nenhum monstro encontrado.' : 'Nenhum monstro no Bestiário.' }}</x-empty>
                         @endif
                     </div>
                     @break
@@ -273,7 +273,7 @@
                                 @endforeach
                             </div>
                         @else
-                            <p class="py-4 text-center text-xs text-muted">{{ request('q') ? 'Nenhum monstro encontrado.' : 'Nenhuma Animus Mastery.' }}</p>
+                            <x-empty compact>{{ request('q') ? 'Nenhum monstro encontrado.' : 'Nenhuma Animus Mastery.' }}</x-empty>
                         @endif
                     </div>
                     @break
@@ -311,7 +311,7 @@
                             </x-table>
                             <x-pagination :paginator="$list" label="bosses" />
                         @else
-                            <p class="py-4 text-center text-xs text-muted">{{ request('q') ? 'Nenhum boss encontrado.' : 'Nenhum boss derrotado.' }}</p>
+                            <x-empty compact>{{ request('q') ? 'Nenhum boss encontrado.' : 'Nenhum boss derrotado.' }}</x-empty>
                         @endif
                     </div>
                     @break
@@ -344,7 +344,7 @@
                                 </tbody>
                             </x-table>
                         @else
-                            <p class="py-4 text-center text-xs text-muted">Nenhuma gem revelada.</p>
+                            <x-empty compact>Nenhuma gem revelada.</x-empty>
                         @endif
                     </div>
                     @break
@@ -384,7 +384,7 @@
                                 </p>
                             @endif
                         @else
-                            <p class="py-4 text-center text-xs text-muted">Nenhuma arma com proficiência.</p>
+                            <x-empty compact>Nenhuma arma com proficiência.</x-empty>
                         @endif
                     </div>
                     @break
@@ -420,7 +420,7 @@
                                 </p>
                             @endif
                         @else
-                            <p class="py-4 text-center text-xs text-muted">Lista de quests indisponível.</p>
+                            <x-empty compact>Lista de quests indisponível.</x-empty>
                         @endif
                     </div>
                     @break
@@ -447,7 +447,7 @@
                             </x-table>
                             <x-pagination :paginator="$list" label="conquistas" />
                         @else
-                            <p class="py-4 text-center text-xs text-muted">{{ request('q') ? 'Nenhuma conquista encontrada.' : 'Nenhuma conquista.' }}</p>
+                            <x-empty compact>{{ request('q') ? 'Nenhuma conquista encontrada.' : 'Nenhuma conquista.' }}</x-empty>
                         @endif
                     </div>
                     @break

@@ -213,7 +213,7 @@
                     </tbody>
                 </x-table>
                 @if ($nextEdit)
-                    <x-alert type="info" icon="info" class="mt-3">Você pode editar suas informações a cada 30 dias. Próxima edição disponível em {{ $nextEdit->format('d/m/Y') }}.</x-alert>
+                    <x-alert type="info" icon="info" class="mt-3">Você pode editar suas informações a cada 30 dias. Próxima edição disponível em <x-date :value="$nextEdit" format="date" />.</x-alert>
                 @else
                     <details class="mt-3">
                         <x-button as="summary" variant="secondary" size="sm" class="list-none">Editar</x-button>
@@ -261,10 +261,9 @@
     {{-- Histórico de punições (account_bans / account_ban_history do Canary) --}}
     <x-panel title="Histórico de Punições" icon="ban">
         @if ($punishments->isEmpty())
-            <div class="py-4 text-center text-xs text-muted">
-                <x-icon name="circle-check" class="mx-auto mb-2 w-7 h-7 text-success" />
+            <x-empty icon="circle-check" tone="success">
                 Sua conta não possui punições registradas.
-            </div>
+            </x-empty>
         @else
             <x-table>
                 <thead><tr><th>Motivo</th><th>Aplicada em</th><th>Termina em</th><th class="text-right">Situação</th></tr></thead>
@@ -288,7 +287,7 @@
             <div class="flex-1">
                 <p class="flex items-center gap-1.5 text-xs font-semibold"><x-icon name="triangle-alert" class="w-3.5 h-3.5 text-danger" />Excluir Conta</p>
                 <p class="text-[10px] text-muted">
-                    @if ($deletion)<span class="font-semibold text-danger">Exclusão agendada para {{ $deletion->delete_at->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}.</span>@else Exclua permanentemente sua conta e todos os dados associados.@endif
+                    @if ($deletion)<span class="font-semibold text-danger">Exclusão agendada para <x-date :value="$deletion->delete_at" />.</span>@else Exclua permanentemente sua conta e todos os dados associados.@endif
                 </p>
             </div>
             <x-button variant="danger" size="sm" :href="route('account.terminate')" class="w-[132px]">{{ $deletion ? 'Ver Exclusão' : 'Solicitar Exclusão' }}</x-button>

@@ -52,11 +52,10 @@
                 @endunless
             </x-card>
         @else
-            <div class="py-6 text-center">
-                <x-icon name="refresh" class="mx-auto mb-2 w-10 h-10 text-muted" />
-                <p class="mb-3 text-xs text-muted">Você não tem nenhuma assinatura ativa.</p>
-                <x-button size="sm" :href="route('shop.subscriptions')">Ver planos</x-button>
-            </div>
+            <x-empty icon="refresh">
+                Você não tem nenhuma assinatura ativa.
+                <x-slot:action><x-button size="sm" :href="route('shop.subscriptions')">Ver planos</x-button></x-slot:action>
+            </x-empty>
         @endif
     </x-panel>
 @endsection

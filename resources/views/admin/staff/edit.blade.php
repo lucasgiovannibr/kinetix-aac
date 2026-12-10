@@ -7,7 +7,7 @@
         <x-slot:badges><x-badge variant="gold" soft>{{ $member->role->label() }}</x-badge></x-slot:badges>
         <x-slot:meta>
             <x-admin.meta icon="globe">Mundos: {{ $member->worldsLabel() }}</x-admin.meta>
-            <x-admin.meta icon="calendar">Na equipe desde {{ $member->created_at?->setTimezone(config('app.timezone'))->format('d/m/Y') }}@if ($addedBy), por {{ $addedBy }}@endif</x-admin.meta>
+            <x-admin.meta icon="calendar">Na equipe desde <x-date :value="$member->created_at" format="date" />@if ($addedBy), por {{ $addedBy }}@endif</x-admin.meta>
             <x-admin.meta :icon="$twoFactor ? 'shield-check' : 'shield-off'">Verificação em 2 etapas: <strong>{{ $twoFactor ? ($twoFactor === 'app' ? 'app' : 'e-mail') : 'desligada' }}</strong></x-admin.meta>
             <x-admin.meta icon="activity"><strong>{{ $actions30 }}</strong> {{ $actions30 === 1 ? 'ação' : 'ações' }} em 30 dias</x-admin.meta>
         </x-slot:meta>

@@ -8,10 +8,9 @@
         <x-back-link :href="route('account')" class="mb-3">Voltar para Conta</x-back-link>
 
         @if ($pending->isEmpty())
-            <div class="py-6 text-center text-xs text-muted">
-                <x-icon name="circle-check" class="mx-auto mb-2 h-7 w-7 opacity-60" />
+            <x-empty icon="circle-check">
                 Nenhuma pendência. Está tudo em dia com a sua conta.
-            </div>
+            </x-empty>
         @else
             <p class="mb-3 text-xs text-muted">A equipe pediu as ações abaixo. Resolva cada uma até o prazo.</p>
             <div class="space-y-2">
@@ -24,7 +23,7 @@
                         </div>
                         <p class="whitespace-pre-line text-xs">{{ $requirement->message }}</p>
                         <p class="text-[10px] text-muted">
-                            Prazo: {{ $requirement->due_at->format('d/m/Y H:i') }}. {{ $requirement->isOverdue() && $requirement->type === 'rename_character'
+                            Prazo: <x-date :value="$requirement->due_at" />. {{ $requirement->isOverdue() && $requirement->type === 'rename_character'
                                 ? 'O prazo venceu e o personagem está bloqueado até você trocar o nome.'
                                 : 'Se o prazo vencer: '.$requirement->consequence() }}
                         </p>
@@ -59,7 +58,7 @@
                         <tr>
                             <td>{{ $requirement->typeLabel() }}@if ($requirement->player_name) <span class="text-muted">({{ $requirement->player_name }})</span>@endif</td>
                             <td>{{ $requirement->resolution }}</td>
-                            <td class="whitespace-nowrap">{{ $requirement->resolved_at?->format('d/m/Y H:i') }}</td>
+                            <td class="whitespace-nowrap"><x-date :value="$requirement->resolved_at" /></td>
                         </tr>
                     @endforeach
                 </tbody>

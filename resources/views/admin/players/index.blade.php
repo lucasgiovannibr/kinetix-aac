@@ -29,9 +29,9 @@
             @endforeach
         </div>
         <p class="mt-1 flex justify-between gap-2 text-[10px] text-muted">
-            <span>{{ $overview['daily'][0]['date']->format('d/m') }}</span>
+            <span><x-date :value="$overview['daily'][0]['date']" format="day" /></span>
             <span>Últimos 30 dias</span>
-            <span>{{ end($overview['daily'])['date']->format('d/m') }}</span>
+            <span><x-date :value="end($overview['daily'])['date']" format="day" /></span>
         </p>
     </x-admin.card>
 
@@ -91,7 +91,7 @@
                                 @if ($a->online)
                                     <x-badge variant="success" soft icon="wifi">Online</x-badge>
                                 @elseif ($a->last_login)
-                                    <span title="{{ Illuminate\Support\Carbon::createFromTimestamp((int) $a->last_login)->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}">{{ Illuminate\Support\Carbon::createFromTimestamp((int) $a->last_login)->locale('pt_BR')->diffForHumans() }}</span>
+                                    <span title="{{ Illuminate\Support\Carbon::createFromTimestamp((int) $a->last_login)->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}"><x-date :value="(int) $a->last_login" format="relative" /></span>
                                 @else
                                     <span class="text-muted">Nunca</span>
                                 @endif

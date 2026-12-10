@@ -27,7 +27,7 @@
                         {{ $message->author }}
                     @endif
                 </span>
-                <span class="text-muted">{{ $message->created_at->locale('pt_BR')->translatedFormat('d \d\e M. \d\e Y, H:i') }}</span>
+                <span class="text-muted"><x-date :value="$message->created_at" format="long-time" /></span>
             </div>
             <div class="whitespace-pre-line text-xs leading-relaxed">{{ $message->body }}</div>
             @if ($message->attachments->isNotEmpty())

@@ -23,17 +23,16 @@
     {{-- Minhas Denúncias --}}
     <x-panel title="Minhas Denúncias" icon="file-warning">
         @if ($reports->isEmpty())
-            <div class="py-4 text-center text-xs text-muted">
-                <x-icon name="file-warning" class="w-7 h-7 mx-auto mb-2 opacity-60" />
+            <x-empty icon="file-warning">
                 Você ainda não fez nenhuma denúncia.
-            </div>
+            </x-empty>
         @else
             <div class="space-y-1.5">
                 @foreach ($reports as $ticket)
                     <x-card as="a" compact href="{{ route('account.tickets.show', $ticket) }}" class="flex items-center justify-between gap-3">
                         <span class="min-w-0">
                             <span class="block truncate text-xs font-semibold text-link">#{{ $ticket->id }} — {{ $ticket->subject }}</span>
-                            <span class="text-[10px] text-muted">{{ $ticket->reported_name ? 'Denunciado: '.$ticket->reported_name.' · ' : '' }}{{ $ticket->created_at->locale('pt_BR')->translatedFormat('d \d\e M. \d\e Y') }}</span>
+                            <span class="text-[10px] text-muted">{{ $ticket->reported_name ? 'Denunciado: '.$ticket->reported_name.' · ' : '' }}<x-date :value="$ticket->created_at" format="long" /></span>
                         </span>
                         <x-ticket.status :ticket="$ticket" />
                     </x-card>
@@ -116,7 +115,7 @@
             <div class="space-y-2">
                 @foreach ($guildInvites as $invite)
                     <x-card compact class="flex flex-wrap items-center gap-2">
-                        <p class="min-w-0 flex-1 text-xs"><strong>{{ $invite->player_name }}</strong> foi convidado para <a href="{{ route('guilds.show', $invite->guild_name) }}" class="rt-link font-semibold">{{ $invite->guild_name }}</a> <span class="text-[10px] text-muted">em {{ $invite->invited_at->format('d/m/Y') }}</span></p>
+                        <p class="min-w-0 flex-1 text-xs"><strong>{{ $invite->player_name }}</strong> foi convidado para <a href="{{ route('guilds.show', $invite->guild_name) }}" class="rt-link font-semibold">{{ $invite->guild_name }}</a> <span class="text-[10px] text-muted">em <x-date :value="$invite->invited_at" format="date" /></span></p>
                         <div class="flex gap-1.5">
                             <form method="POST" action="{{ route('guilds.invites.accept', [$invite->guild_name, $invite->player_id]) }}">@csrf<x-button variant="success" size="sm">Aceitar</x-button></form>
                             <form method="POST" action="{{ route('guilds.invites.decline', [$invite->guild_name, $invite->player_id]) }}">@csrf<x-button variant="secondary" size="sm">Recusar</x-button></form>
@@ -167,7 +166,7 @@
                                 <span class="text-link">{{ $player->name }}</span>
                                 @if ($option?->main)<span class="ml-1 text-[10px] font-normal text-success">(principal)</span>@endif
                                 @if ($option?->hidden)<span class="ml-1 text-[10px] font-normal text-muted">(oculto)</span>@endif
-                                @if ($del = $deletions[$player->id] ?? null)<a href="{{ route('account.characters.delete', $player->id) }}" class="ml-1 text-[10px] font-semibold text-danger hover:underline">(exclusão em {{ $del->delete_at->setTimezone(config('app.timezone'))->format('d/m/Y') }})</a>@endif
+                                @if ($del = $deletions[$player->id] ?? null)<a href="{{ route('account.characters.delete', $player->id) }}" class="ml-1 text-[10px] font-semibold text-danger hover:underline">(exclusão em <x-date :value="$del->delete_at" format="date" />)</a>@endif
                                 @if (in_array($player->id, $online))
                                     <span class="ml-1 inline-block size-1.5 rounded-full bg-green-500 align-middle" title="Online"></span>
                                 @endif

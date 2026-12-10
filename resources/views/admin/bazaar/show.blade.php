@@ -55,7 +55,7 @@
             <x-table variant="info">
                 <tbody>
                     @foreach ($dates as $label => $date)
-                        <tr><th>{{ $label }}</th><td>{{ $date?->format('d/m/Y H:i') ?? '—' }}</td></tr>
+                        <tr><th>{{ $label }}</th><td><x-date :value="$date" empty="—" /></td></tr>
                     @endforeach
                 </tbody>
             </x-table>
@@ -69,7 +69,7 @@
                     @foreach ($sellerOther as $other)
                         <tr data-href="{{ route('admin.bazaar.show', $other->id) }}" class="cursor-pointer">
                             <td><a href="{{ route('admin.bazaar.show', $other->id) }}" class="rt-link font-semibold">{{ $other->name }}</a> <span class="text-[10px] text-muted">Level {{ $other->level }}</span></td>
-                            <td class="whitespace-nowrap text-muted">{{ Illuminate\Support\Carbon::createFromTimestamp($other->end_at)->setTimezone(config('app.timezone'))->format('d/m/Y') }}</td>
+                            <td class="whitespace-nowrap text-muted"><x-date :value="$other->end_at" format="date" /></td>
                             <td class="whitespace-nowrap text-right"><x-coin :size="14" />{{ $n($other->bid_value) }}</td>
                             <td><x-bazaar.status :status="$other->status" /></td>
                         </tr>
@@ -94,7 +94,7 @@
                             </td>
                             <td class="whitespace-nowrap text-right">{{ $n($bid->bid_limit) }}</td>
                             <td class="whitespace-nowrap text-right">{{ $n($bid->reserved) }}</td>
-                            <td class="whitespace-nowrap">{{ Illuminate\Support\Carbon::createFromTimestamp($bid->created_at)->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}</td>
+                            <td class="whitespace-nowrap"><x-date :value="$bid->created_at" /></td>
                         </tr>
                     @endforeach
                 </tbody>

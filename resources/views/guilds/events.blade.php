@@ -17,7 +17,7 @@
                 <tbody>
                     @foreach ($events as $event)
                         <tr>
-                            <td class="whitespace-nowrap text-muted">{{ $event->created_at->format('d/m/Y H:i') }}</td>
+                            <td class="whitespace-nowrap text-muted"><x-date :value="$event->created_at" /></td>
                             <td><span class="inline-flex items-start gap-1.5"><x-icon :name="$event->icon()" class="mt-0.5 h-3.5 w-3.5 shrink-0" />{{ $event->text() }}</span></td>
                         </tr>
                     @endforeach

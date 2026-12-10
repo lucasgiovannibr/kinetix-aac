@@ -38,13 +38,12 @@
         <p class="mb-2 text-right text-[11px] text-muted">Resultados: {{ $tickets->total() }}</p>
 
         @if ($tickets->isEmpty())
-            <div class="py-6 text-center text-xs text-muted">
-                <x-icon name="ticket" class="w-7 h-7 mx-auto mb-2 opacity-60" />
+            <x-empty icon="ticket">
                 Nenhum ticket encontrado.
                 @if (! $status && ! $category && $tickets->total() === 0)
-                    <div class="mt-2"><x-button size="sm" :href="route('account.tickets.create')"><span class="text-sm leading-none">+</span>Criar Seu Primeiro Ticket</x-button></div>
+                    <x-slot:action><x-button size="sm" icon="plus" :href="route('account.tickets.create')">Criar Seu Primeiro Ticket</x-button></x-slot:action>
                 @endif
-            </div>
+            </x-empty>
         @else
             <x-table scroll>
                     <thead><tr><th class="w-14">#</th><th>Assunto</th><th>Categoria</th><th>Atualizado</th><th class="text-right">Situação</th></tr></thead>
@@ -54,7 +53,7 @@
                                 <td class="text-muted">#{{ $ticket->id }}</td>
                                 <td><a href="{{ route('account.tickets.show', $ticket) }}" class="rt-link font-semibold">{{ $ticket->subject }}</a></td>
                                 <td>{{ $ticket->categoryLabel() }}</td>
-                                <td class="whitespace-nowrap text-[11px]">{{ ($ticket->last_reply_at ?? $ticket->created_at)->locale('pt_BR')->translatedFormat('d \d\e M. \d\e Y, H:i') }}</td>
+                                <td class="whitespace-nowrap text-[11px]"><x-date :value="$ticket->last_reply_at ?? $ticket->created_at" format="long-time" /></td>
                                 <td class="text-right"><x-ticket.status :ticket="$ticket" /></td>
                             </tr>
                         @endforeach

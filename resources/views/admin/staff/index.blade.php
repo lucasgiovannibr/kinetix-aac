@@ -57,7 +57,7 @@
                             @if ($multiWorld)<td>{{ $member->worldsLabel() }}</td>@endif
                             <td class="whitespace-nowrap">
                                 @if ($act['last'])
-                                    <span title="{{ $act['last']->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}">{{ $act['last']->locale('pt_BR')->diffForHumans() }}</span>
+                                    <span title="{{ $act['last']->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}"><x-date :value="$act['last']" format="relative" /></span>
                                 @else
                                     <span class="text-muted">Nunca</span>
                                 @endif
@@ -77,7 +77,7 @@
                                     <x-badge variant="danger" soft icon="shield-off">Desligada</x-badge>
                                 @endif
                             </td>
-                            <td class="whitespace-nowrap">{{ $member->created_at?->setTimezone(config('app.timezone'))->format('d/m/Y') }}</td>
+                            <td class="whitespace-nowrap"><x-date :value="$member->created_at" format="date" /></td>
                             <td class="whitespace-nowrap text-right">
                                 @if ($member->account_id !== $selfId)
                                     <x-button size="sm" :href="route('admin.staff.edit', $member)" icon="pencil">Editar</x-button>

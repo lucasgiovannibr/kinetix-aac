@@ -18,9 +18,9 @@
                 <p class="whitespace-pre-line">{{ $issue->body }}</p>
                 <p class="mt-1 text-[10px] opacity-80">
                     @if ($issue->isResolved())
-                        Corrigido em {{ $issue->resolved_at->format('d/m/Y H:i') }}.
+                        Corrigido em <x-date :value="$issue->resolved_at" />.
                     @else
-                        A equipe já está cuidando disso: não precisa abrir ticket. Atualizado em {{ $issue->updated_at->format('d/m/Y H:i') }}.
+                        A equipe já está cuidando disso: não precisa abrir ticket. Atualizado em <x-date :value="$issue->updated_at" />.
                     @endif
                 </p>
             </x-alert>

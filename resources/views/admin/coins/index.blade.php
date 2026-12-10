@@ -36,12 +36,12 @@
                 @endforeach
             </div>
             <p class="mt-1 flex justify-between gap-2 text-[10px] text-muted">
-                <span>{{ $daily[0]['date']->format('d/m') }}</span>
+                <span><x-date :value="$daily[0]['date']" format="day" /></span>
                 <span class="flex items-center gap-3">
                     <span class="flex items-center gap-1"><i class="rt-admin-flowbars-key is-in"></i>Entradas</span>
                     <span class="flex items-center gap-1"><i class="rt-admin-flowbars-key is-out"></i>Saídas</span>
                 </span>
-                <span>{{ end($daily)['date']->format('d/m') }}</span>
+                <span><x-date :value="end($daily)['date']" format="day" /></span>
             </p>
         </x-admin.card>
 
@@ -111,7 +111,7 @@
                                     <a href="{{ route('admin.players.show', ['account' => $log->target_id, 'tab' => 'coins']) }}" class="rt-link truncate font-semibold">{{ $log->target_label }}</a>
                                     <span @class(['shrink-0 font-semibold', 'text-success' => $amount > 0, 'text-danger' => $amount < 0])>{{ $amount > 0 ? '+' : '−' }}{{ $n(abs($amount)) }} <span class="font-normal text-muted">{{ mb_strtolower($log->data['coin_type'] ?? '') }}</span></span>
                                 </div>
-                                <p class="truncate text-[11px] text-muted" title="{{ $log->reason }}">{{ $log->actor?->name ?? 'Equipe' }} · {{ $log->created_at->locale('pt_BR')->diffForHumans() }} · {{ $log->reason }}</p>
+                                <p class="truncate text-[11px] text-muted" title="{{ $log->reason }}">{{ $log->actor?->name ?? 'Equipe' }} · <x-date :value="$log->created_at" format="relative" /> · {{ $log->reason }}</p>
                             </li>
                         @endforeach
                     </ul>

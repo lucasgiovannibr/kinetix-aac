@@ -2,10 +2,6 @@
 
 @section('title', 'Pagamentos')
 
-@php
-    $tz = config('app.timezone');
-@endphp
-
 @section('header')
     <x-admin.page-header title="Pagamentos" :crumbs="['Financeiro' => null]" description="Pedidos da loja, códigos de resgate e assinaturas.">
         <x-slot:meta>
@@ -42,9 +38,9 @@
                 @endforeach
             </div>
             <p class="mt-1 flex justify-between gap-2 text-[10px] text-muted">
-                <span>{{ $daily[0]['date']->format('d/m') }}</span>
+                <span><x-date :value="$daily[0]['date']" format="day" /></span>
                 <span class="text-center">Últimos 30 dias, em {{ strtoupper(config('ot.shop.currency')) }}. Passe o mouse numa barra para ver o valor.</span>
-                <span>{{ end($daily)['date']->format('d/m') }}</span>
+                <span><x-date :value="end($daily)['date']" format="day" /></span>
             </p>
         </x-admin.card>
 
@@ -113,7 +109,7 @@
                     @foreach ($orders as $order)
                         <tr data-href="{{ route('admin.payments.show', $order) }}" class="cursor-pointer">
                             <td><a href="{{ route('admin.payments.show', $order) }}" class="rt-link">{{ $order->id }}</a></td>
-                            <td class="whitespace-nowrap">{{ $order->created_at->setTimezone($tz)->format('d/m/Y H:i') }}</td>
+                            <td class="whitespace-nowrap"><x-date :value="$order->created_at" /></td>
                             <td><a href="{{ route('admin.players.show', ['account' => $order->account_id, 'tab' => 'payments']) }}" class="rt-link">{{ $accounts[$order->account_id] ?? '#'.$order->account_id }}</a></td>
                             <td>
                                 {{ $order->product_name }}
@@ -156,7 +152,7 @@
                                 @elseif ($sub->cancel_at_period_end)<x-badge variant="warning" soft>Cancela no fim do período</x-badge>
                                 @else<x-badge variant="success" soft>Ativa</x-badge>@endif
                             </td>
-                            <td class="whitespace-nowrap">{{ $sub->current_period_end?->setTimezone($tz)->format('d/m/Y') ?? '—' }}</td>
+                            <td class="whitespace-nowrap"><x-date :value="$sub->current_period_end" format="date" empty="—" /></td>
                         </tr>
                     @endforeach
                 </tbody>

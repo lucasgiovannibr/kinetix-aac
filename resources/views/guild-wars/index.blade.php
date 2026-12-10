@@ -27,7 +27,7 @@
         @forelse ($active as $w)
             <x-guild-war.card :war="$w" />
         @empty
-            <p class="py-3 text-center text-xs text-muted">Nenhuma guerra ativa.</p>
+            <x-empty compact>Nenhuma guerra ativa.</x-empty>
         @endforelse
     </x-panel>
 
@@ -35,7 +35,7 @@
         @forelse ($history as $w)
             <x-guild-war.card :war="$w" />
         @empty
-            <p class="py-3 text-center text-xs text-muted">Nenhuma guerra encerrada.</p>
+            <x-empty compact>Nenhuma guerra encerrada.</x-empty>
         @endforelse
     </x-panel>
 @endsection

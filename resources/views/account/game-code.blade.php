@@ -37,7 +37,7 @@
                             <tr>
                                 <td class="font-mono">{{ $h->code }}</td>
                                 <td>{{ (new \App\Models\GameCode(['coins' => $h->coins, 'vip_days' => $h->vip_days]))->describe() }}</td>
-                                <td>{{ \Illuminate\Support\Carbon::parse($h->created_at)->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}</td>
+                                <td><x-date :value="$h->created_at" /></td>
                             </tr>
                         @endforeach
                     </tbody>

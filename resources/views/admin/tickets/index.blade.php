@@ -85,7 +85,7 @@
                                 @endif
                             </td>
                             <td @class(['whitespace-nowrap', 'font-semibold text-danger' => $waitingLong]) title="{{ $ticket->last_reply_at?->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}">
-                                {{ $ticket->last_reply_at?->locale('pt_BR')->diffForHumans() ?? '—' }}
+                                <x-date :value="$ticket->last_reply_at" format="relative" empty="—" />
                             </td>
                         </tr>
                     @endforeach

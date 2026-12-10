@@ -24,7 +24,7 @@
         </x-slot:actions>
 
         @if ($guilds->isEmpty())
-            <p class="py-6 text-center text-xs text-muted">Nenhuma guilda encontrada.</p>
+            <x-empty>Nenhuma guilda encontrada.</x-empty>
         @else
             <x-table scroll>
                     <thead><tr><th class="px-3 w-20">Logo</th><th class="px-3">Descrição</th><th class="px-3 text-right">Ações</th></tr></thead>

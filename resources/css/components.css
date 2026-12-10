@@ -147,6 +147,12 @@
     .rt-btn.is-loading::before { content: ""; width: 12px; height: 12px; flex-shrink: 0; border: 2px solid currentColor; border-right-color: transparent; border-radius: 999px; animation: rt-spin .7s linear infinite; }
     @keyframes rt-spin { to { transform: rotate(360deg); } }
 
+    /* ---------- <x-empty> ---------- */
+    .rt-empty { padding: 1.5rem 1rem; font-size: 12px; text-align: center; color: var(--color-muted); }
+    .rt-empty-compact { padding: .75rem; }
+    .rt-empty-icon { display: block; width: 1.75rem; height: 1.75rem; margin: 0 auto .5rem; opacity: .6; }
+    .rt-empty-action { margin-top: .75rem; }
+
     /* ---------- <x-coin> ---------- */
     .rt-coin { display: inline-block; flex-shrink: 0; vertical-align: -2px; image-rendering: pixelated; }
 

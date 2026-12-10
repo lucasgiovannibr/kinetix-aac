@@ -142,7 +142,7 @@
                         @foreach ($otherOrders as $other)
                             <tr data-href="{{ route('admin.payments.show', $other) }}" class="cursor-pointer">
                                 <td><a href="{{ route('admin.payments.show', $other) }}" class="rt-link">#{{ $other->id }}</a> {{ $other->product_name }}</td>
-                                <td class="whitespace-nowrap text-muted">{{ $other->created_at->setTimezone($tz)->format('d/m/Y') }}</td>
+                                <td class="whitespace-nowrap text-muted"><x-date :value="$other->created_at" format="date" /></td>
                                 <td class="whitespace-nowrap text-right">{{ App\Support\Shop::money((int) $other->amount, $other->currency) }}</td>
                                 <td><x-shop.order-status :order="$other" /></td>
                             </tr>

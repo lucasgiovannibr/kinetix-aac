@@ -70,13 +70,13 @@
                             </td>
                             <td class="whitespace-nowrap text-[11px]">
                                 @if ($item->published_at)
-                                    <span class="block">{{ $item->published_at->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}</span>
-                                    <span class="block text-muted">{{ $item->published_at->locale('pt_BR')->diffForHumans() }}</span>
+                                    <span class="block"><x-date :value="$item->published_at" /></span>
+                                    <span class="block text-muted"><x-date :value="$item->published_at" format="relative" /></span>
                                 @else
                                     <span class="text-muted">Sem data</span>
                                 @endif
                                 @if ($item->expires_at)
-                                    <span class="block text-muted">Até {{ $item->expires_at->setTimezone(config('app.timezone'))->format('d/m/Y') }}</span>
+                                    <span class="block text-muted">Até <x-date :value="$item->expires_at" format="date" /></span>
                                 @endif
                             </td>
                             <td class="whitespace-nowrap text-right">

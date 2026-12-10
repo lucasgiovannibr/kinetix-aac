@@ -3,7 +3,6 @@
 @section('title', 'Enquete')
 
 @php
-    $tz = config('app.timezone');
     $total = $voters;
 @endphp
 
@@ -31,7 +30,7 @@
             @if ($poll->featured)<x-admin.meta icon="star">Em destaque no site e no client</x-admin.meta>@endif
             @if ($poll->rewardLabel())<x-admin.meta icon="gift">{{ ucfirst($poll->rewardLabel()) }} · {{ number_format($rewardsPaid, 0, ',', '.') }} coins pagas até agora</x-admin.meta>@endif
             <x-admin.meta icon="eye">Resultado: {{ mb_strtolower($poll::RESULTS[$poll->results_visibility] ?? '') }}{{ $poll->allow_vote_change ? ' · pode trocar o voto' : '' }}</x-admin.meta>
-            <x-admin.meta icon="calendar">{{ $poll->starts_at->setTimezone($tz)->format('d/m/Y H:i') }} até {{ $poll->ends_at->setTimezone($tz)->format('d/m/Y H:i') }}</x-admin.meta>
+            <x-admin.meta icon="calendar"><x-date :value="$poll->starts_at" /> até <x-date :value="$poll->ends_at" /></x-admin.meta>
         </x-slot:meta>
     </x-admin.page-header>
 @endsection
@@ -74,8 +73,8 @@
                     </div>
                     <span class="rt-admin-progress mt-1"><span style="width: {{ $poll->progress() }}%"></span></span>
                     <p class="mt-1 flex justify-between text-[10px] text-muted">
-                        <span>{{ $poll->starts_at->setTimezone($tz)->format('d/m H:i') }}</span>
-                        <span>{{ $poll->ends_at->setTimezone($tz)->format('d/m H:i') }}</span>
+                        <span><x-date :value="$poll->starts_at" format="d/m H:i" /></span>
+                        <span><x-date :value="$poll->ends_at" format="d/m H:i" /></span>
                     </p>
                 </div>
 
@@ -93,8 +92,8 @@
                             @endforeach
                         </div>
                         <p class="mt-1 flex justify-between text-[10px] text-muted">
-                            <span>{{ $daily[0]['date']->format('d/m') }}</span>
-                            <span>{{ end($daily)['date']->format('d/m') }}</span>
+                            <span><x-date :value="$daily[0]['date']" format="day" /></span>
+                            <span><x-date :value="end($daily)['date']" format="day" /></span>
                         </p>
                     </div>
                 @endif

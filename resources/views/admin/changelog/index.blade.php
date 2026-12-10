@@ -43,7 +43,7 @@
                             <td>{{ $release->typeLabel() }}</td>
                             <td>{{ count($release->items()) }}</td>
                             <td><x-badge :variant="$release->statusVariant()" soft>{{ $release->statusLabel() }}</x-badge></td>
-                            <td class="whitespace-nowrap">{{ $release->published_at?->setTimezone(config('app.timezone'))->format('d/m/Y H:i') ?? '—' }}</td>
+                            <td class="whitespace-nowrap"><x-date :value="$release->published_at" empty="—" /></td>
                             <td class="whitespace-nowrap text-right">
                                 <x-button size="sm" :href="route('admin.changelog.edit', $release)" icon="pencil">Editar</x-button>
                             </td>

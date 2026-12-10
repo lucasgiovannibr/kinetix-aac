@@ -15,7 +15,7 @@
                     <span class="grid size-8 shrink-0 place-items-center rounded-full border border-line bg-parchment"><x-icon :name="$s->mobile ? 'zap' : 'eye'" class="w-3.5 h-3.5" /></span>
                     <div class="flex-1 min-w-0">
                         <p class="text-xs font-semibold">{{ $s->agent }} @if ($s->current)<x-badge variant="success" class="ml-1">ESTA SESSÃO</x-badge>@endif</p>
-                        <p class="text-[10px] text-muted">IP {{ $s->ip ?? '—' }} · Última atividade {{ $s->last->locale('pt_BR')->diffForHumans() }}</p>
+                        <p class="text-[10px] text-muted">IP {{ $s->ip ?? '—' }} · Última atividade <x-date :value="$s->last" format="relative" /></p>
                     </div>
                     @unless ($s->current)
                         <form method="POST" action="{{ route('account.sessions.destroy', $s->id) }}">@csrf @method('DELETE')

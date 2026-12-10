@@ -13,12 +13,12 @@
             <x-select disabled title="O servidor tem um único mundo"><option>{{ $gameWorld->name }}</option></x-select>
         </div>
         <p class="mt-3 text-xs">Total de bans ativos: <strong>{{ number_format($total, 0, ',', '.') }}</strong></p>
-        <p class="text-[10px] text-muted">Última atualização: {{ $updated->format('d/m/Y, H:i:s') }}</p>
+        <p class="text-[10px] text-muted">Última atualização: <x-date :value="$updated" format="d/m/Y, H:i:s" /></p>
     </x-panel>
 
     <div class="pb-body"><div class="pb-content">
         @if ($bans->isEmpty())
-            <p class="py-6 text-center text-xs text-muted">Nenhum banimento ativo.</p>
+            <x-empty>Nenhum banimento ativo.</x-empty>
         @else
             <x-table scroll>
                     <thead>
@@ -32,7 +32,7 @@
                     <tbody>
                         @foreach ($bans as $i => $b)
                             <tr>
-                                <td>@if ($b->name)<a href="{{ route('characters', ['name' => $b->name]) }}" class="rt-link">{{ $b->name }}</a>@else <span class="text-muted">—</span>@endif</td>
+                                <td>@if ($b->name)<x-character.link :name="$b->name" />@else <span class="text-muted">—</span>@endif</td>
                                 <td>{{ $b->reason }}</td>
                                 <td class="whitespace-nowrap">{{ $fmt($b->banned_at) }}</td>
                                 <td class="whitespace-nowrap">{!! $b->permanent ? '<span class="font-semibold text-danger">Permanente</span>' : e($fmt($b->expires_at)) !!}</td>

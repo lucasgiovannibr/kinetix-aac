@@ -17,7 +17,7 @@
             </span>
         </x-slot:heading>
         <x-slot:actions>
-            <span class="hidden sm:inline font-[family-name:var(--font-medieval)] text-[10px] text-on-dark/80">{{ now()->format('m/d/Y, h:i A') }}</span>
+            <span class="hidden sm:inline font-[family-name:var(--font-medieval)] text-[10px] text-on-dark/80"><x-date :value="now()" format="m/d/Y, h:i A" /></span>
         </x-slot:actions>
 
         <div class="overflow-x-auto">

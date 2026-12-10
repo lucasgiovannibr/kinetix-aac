@@ -68,11 +68,11 @@
             <div data-show-for="appeal">
                 @if ($punishments['ban'])
                     <x-alert type="warning" title="Punição em vigor">
-                        {{ $punishments['ban']->reason }} — desde {{ $punishments['ban']->banned_at->format('d/m/Y H:i') }},
+                        {{ $punishments['ban']->reason }} — desde <x-date :value="$punishments['ban']->banned_at" />,
                         {{ $punishments['ban']->until ? 'até '.$punishments['ban']->until->format('d/m/Y H:i') : 'permanente' }}.
                     </x-alert>
                 @elseif ($punishments['history']->isNotEmpty())
-                    <x-alert type="info">Sua conta não tem punição em vigor. A última foi em {{ $punishments['history']->first()->banned_at->format('d/m/Y') }}: {{ $punishments['history']->first()->reason }}.</x-alert>
+                    <x-alert type="info">Sua conta não tem punição em vigor. A última foi em <x-date :value="$punishments['history']->first()->banned_at" format="date" />: {{ $punishments['history']->first()->reason }}.</x-alert>
                 @else
                     <x-alert type="info">Sua conta não tem punições registradas. Se um personagem foi punido no jogo, informe o nome e a data na mensagem.</x-alert>
                 @endif
