@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\Canary\Account;
+use App\Models\GuildProfile;
 use App\Support\Guilds;
 
 /**
@@ -46,10 +47,10 @@ class GuildPolicy
         return $this->level($account, $guild) >= self::VICE;
     }
 
-    /** Descrição, MOTD e logo. */
+    /** Descrição, MOTD e logo (não com o perfil travado pela equipe). */
     public function editProfile(Account $account, object $guild): bool
     {
-        return $this->level($account, $guild) >= self::VICE;
+        return $this->level($account, $guild) >= self::VICE && ! GuildProfile::isLocked((int) $guild->id);
     }
 
     /** Abrir o painel de membros (a ação em cada membro passa por manageMember). */

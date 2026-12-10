@@ -80,6 +80,13 @@ class StaffAuditLog extends Model
         'house.evict' => 'Despejo de casa marcado',
         'house.transfer' => 'Transferência de casa marcada',
         'house.cancel' => 'Mudança de casa desmarcada',
+        'guild.clear_description' => 'Descrição de guilda apagada',
+        'guild.clear_motd' => 'Mensagem do dia de guilda apagada',
+        'guild.remove_logo' => 'Logo de guilda removido',
+        'guild.lock' => 'Perfil de guilda travado',
+        'guild.unlock' => 'Perfil de guilda liberado',
+        'guild.rename' => 'Guilda renomeada',
+        'guild.dissolve' => 'Guilda dissolvida',
         'coins.adjust' => 'Coins ajustadas',
         'coins.export' => 'Extrato de coins exportado (CSV)',
         'coins.request' => 'Ajuste de coins pedido (aguarda aprovação)',
@@ -141,11 +148,11 @@ class StaffAuditLog extends Model
     public const GROUPS = [
         'staff' => 'Equipe', 'account' => 'Contas', 'players' => 'Jogadores', 'coins' => 'Coins', 'order' => 'Pagamentos', 'audit' => 'Auditoria',
         'code' => 'Códigos', 'ticket' => 'Tickets', 'news' => 'Notícias', 'changelog' => 'Changelog', 'poll' => 'Enquetes',
-        'partner' => 'Parceiros', 'requirement' => 'Pendências', 'fraud' => 'Antifraude', 'report' => 'Denúncias', 'note' => 'Notas internas', 'notice' => 'Avisos do site', 'names' => 'Nomes proibidos', 'house' => 'Casas',
+        'partner' => 'Parceiros', 'requirement' => 'Pendências', 'fraud' => 'Antifraude', 'report' => 'Denúncias', 'note' => 'Notas internas', 'notice' => 'Avisos do site', 'names' => 'Nomes proibidos', 'house' => 'Casas', 'guild' => 'Guildas',
     ];
 
     /** Ações que mexem em dinheiro, acesso ou punição: aparecem destacadas no log. */
-    public const SENSITIVE = ['staff.grant', 'staff.revoke', 'staff.update', 'coins.adjust', 'coins.approve', 'order.credit', 'players.ban', 'players.unban', 'players.ipban', 'players.ipunban', 'players.namelock', 'players.unnamelock', 'account.freeze', 'account.unfreeze', 'account.2fa_disable', 'account.email_change', 'account.password_reset', 'house.evict', 'house.transfer'];
+    public const SENSITIVE = ['staff.grant', 'staff.revoke', 'staff.update', 'coins.adjust', 'coins.approve', 'order.credit', 'players.ban', 'players.unban', 'players.ipban', 'players.ipunban', 'players.namelock', 'players.unnamelock', 'account.freeze', 'account.unfreeze', 'account.2fa_disable', 'account.email_change', 'account.password_reset', 'house.evict', 'house.transfer', 'guild.rename', 'guild.dissolve'];
 
     /** Páginas do painel de cada tipo de alvo: [rota, parâmetro, permissão]. */
     private const TARGET_PAGES = [
@@ -157,6 +164,7 @@ class StaffAuditLog extends Model
         'news' => ['admin.news.edit', 'news', 'news.manage'],
         'changelog' => ['admin.changelog.edit', 'changelog', 'news.manage'],
         'house' => ['admin.houses.show', 'house', 'players.view'],
+        'guild' => ['admin.guilds.show', 'guild', 'players.view'],
     ];
 
     public function isSensitive(): bool
@@ -171,7 +179,7 @@ class StaffAuditLog extends Model
     public function targetUrl(?Account $viewer): ?string
     {
         $page = self::TARGET_PAGES[$this->target_type] ?? null;
-        if (! $page || ! $this->target_id || str_ends_with($this->action, '.delete') || ! $viewer?->can($page[2])) {
+        if (! $page || ! $this->target_id || (str_ends_with($this->action, '.delete') || $this->action === 'guild.dissolve') || ! $viewer?->can($page[2])) {
             return null;
         }
 
@@ -220,7 +228,7 @@ class StaffAuditLog extends Model
         'status' => 'Situação', 'type' => 'Tipo', 'published_at' => 'Publicada em', 'amount' => 'Quantidade',
         'coin_type' => 'Tipo de coin', 'balance' => 'Saldo', 'count' => 'Códigos criados', 'max_uses' => 'Usos por código',
         'codes' => 'Códigos', 'coins' => 'Coins creditadas', 'vip' => 'VIP creditado', 'filters' => 'Filtros',
-        'owner' => 'Dono', 'previous_owner' => 'Dono anterior', 'new_owner' => 'Novo dono', 'cancelled' => 'Desmarcado',
+        'owner' => 'Dono', 'previous_owner' => 'Dono anterior', 'new_owner' => 'Novo dono', 'cancelled' => 'Desmarcado', 'old_name' => 'Nome anterior', 'new_name' => 'Nome novo', 'text' => 'Texto apagado', 'members' => 'Membros', 'leader' => 'Líder',
     ];
 
     private static function formatValue(string $key, mixed $value): string

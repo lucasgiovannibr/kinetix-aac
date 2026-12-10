@@ -49,6 +49,13 @@
         <p class="mt-2 text-[10px] text-muted">Mudanças em personagens online valem no próximo login deles. O título de cada personagem também pode ser mudado pelo dono na página da guilda.</p>
     </x-panel>
 
+    @if ($profileLocked)
+        <x-alert type="warning" icon="lock" title="Perfil travado pela equipe">
+            A descrição, a mensagem do dia e o logo não podem ser mudados agora.{{ $profile->locked_reason ? ' Motivo: '.$profile->locked_reason : '' }}
+            Se achar que é um engano, abra um ticket no suporte.
+        </x-alert>
+    @endif
+
     @if ($canProfile)
         <x-panel title="Perfil da Guilda" icon="image">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-start">

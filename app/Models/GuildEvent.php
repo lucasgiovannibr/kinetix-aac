@@ -38,6 +38,7 @@ class GuildEvent extends Model
         'profile' => ['file-pen', '{actor} editou o perfil da guilda.'],
         'logo' => ['image', '{actor} trocou o logo.'],
         'logo_removed' => ['image-off', '{actor} removeu o logo.'],
+        'moderated' => ['shield-alert', 'A equipe do servidor {detail}.'],
         'leadership' => ['crown', '{actor} passou a liderança para {target}.'],
         'war_declared' => ['swords', '{actor} declarou guerra contra {target} ({detail}).'],
         'war_declared_by' => ['swords', '{target} declarou guerra contra a guilda ({detail}).'],

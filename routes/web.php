@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\EconomyController as AdminEconomyController;
 use App\Http\Controllers\Admin\ForbiddenNameController as AdminForbiddenNameController;
 use App\Http\Controllers\Admin\FraudAlertController as AdminFraudAlertController;
 use App\Http\Controllers\Admin\GameCodeController as AdminGameCodeController;
+use App\Http\Controllers\Admin\GuildModerationController as AdminGuildModerationController;
 use App\Http\Controllers\Admin\HouseController as AdminHouseController;
 use App\Http\Controllers\Admin\ItemSearchController as AdminItemSearchController;
 use App\Http\Controllers\Admin\KnownIssueController as AdminKnownIssueController;
@@ -292,6 +293,15 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
     Route::get('/players', [AdminPlayerController::class, 'index'])->name('players');
     Route::get('/players/{account}', [AdminPlayerController::class, 'show'])->whereNumber('account')->name('players.show');
     Route::get('/items', [AdminItemSearchController::class, 'index'])->name('items');
+    Route::controller(AdminGuildModerationController::class)->group(function () {
+        Route::get('/guilds', 'index')->name('guilds');
+        Route::get('/guilds/{guild}', 'show')->whereNumber('guild')->name('guilds.show');
+        Route::post('/guilds/{guild}/clear/{field}', 'clearText')->whereNumber('guild')->whereIn('field', ['description', 'motd'])->name('guilds.clear');
+        Route::post('/guilds/{guild}/logo/remove', 'removeLogo')->whereNumber('guild')->name('guilds.logo.remove');
+        Route::post('/guilds/{guild}/lock', 'lock')->whereNumber('guild')->name('guilds.lock');
+        Route::post('/guilds/{guild}/rename', 'rename')->whereNumber('guild')->name('guilds.rename');
+        Route::post('/guilds/{guild}/dissolve', 'dissolve')->whereNumber('guild')->name('guilds.dissolve');
+    });
     Route::controller(AdminHouseController::class)->group(function () {
         Route::get('/houses', 'index')->name('houses');
         Route::get('/houses/{house}', 'show')->whereNumber('house')->name('houses.show');

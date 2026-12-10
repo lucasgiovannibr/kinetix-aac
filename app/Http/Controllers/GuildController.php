@@ -90,6 +90,7 @@ class GuildController extends Controller
             'ranks' => $ranks,
             'canRanks' => Gate::allows('guild.ranks', $guild),
             'canProfile' => Gate::allows('guild.profile', $guild),
+            'profileLocked' => $profile->locked_at !== null && $level >= GuildPolicy::VICE,
             'canLeadership' => Gate::allows('guild.leadership', $guild),
             'heirs' => $members->where('rank_level', GuildPolicy::VICE)->pluck('name', 'id')->all(),
             'balance' => (int) ($guild->balance ?? 0),

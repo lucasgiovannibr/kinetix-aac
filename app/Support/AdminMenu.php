@@ -34,6 +34,7 @@ class AdminMenu
             ['Pendências', 'list-checks', 'admin.requirements', StaffPermission::PlayersView, 'requirements'],
             ['Busca de itens', 'package-search', 'admin.items', StaffPermission::PlayersView, null],
             ['Casas', 'house', 'admin.houses', StaffPermission::PlayersView, null],
+            ['Guildas', 'shield', 'admin.guilds', StaffPermission::PlayersView, null],
             ['Banimentos', 'gavel', 'admin.bans', StaffPermission::PlayersBan, null],
             ['Nomes proibidos', 'shield-ban', 'admin.names', StaffPermission::PlayersBan, null],
         ],
