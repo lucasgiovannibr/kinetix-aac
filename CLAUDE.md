@@ -14,6 +14,10 @@ Site do servidor (Laravel 13 + Blade + Tailwind v4 + JS puro, sem React). Leia `
 - Tabelas: `<x-table>` (lista com cabeçalho) ou `<x-table variant="info">` (pares rótulo → valor); `scroll` para tabelas largas. Proibido `<table class="...">` com estilo próprio.
 - Formulários (rótulo + campo + erro): `<x-field>` (input), `<x-textarea>`, `<x-form-select>` (`options` ou `<option>` no slot), `<x-checkbox>` (texto no slot, `hint`, `unchecked`), `<x-radio>` (par do checkbox: `name`, `value`, `checked`, `hint`); todos aceitam `label`, `icon`, `hint` (prop ou `<x-slot:hint>`), `mark="required|optional"`. Sem `label`, só o campo (rótulo numa célula de tabela). Código 2FA/Recovery Key: `<x-code-input>`. Grupo de rádios: `<x-form.label>` + vários `<x-radio>` + `<x-form.error name>`; opção em cartão: `<x-form.choice>`. Nunca `<input type="checkbox|radio">` solto nas views. Proibido `@error(...)<p class="...">` montado à mão.
 - Filtros de lista: `<x-input>` e `<x-select>` (compactos, sem rótulo). Paginação numerada: `<x-pagination :paginator="$x" label="..." />`.
+- Busca de lista (GET): `<x-search-bar :action :value placeholder :keep>` (outros filtros no slot, `name`, `button`, `active` para mostrar "Limpar"). Nada de `<form role="search">` montado à mão.
+- Coluna que ordena: `<x-table.sort column :sort :direction>` (`first="desc"` para números); o controller lê e valida `?sort=` e `?dir=`.
+- Filtros em uso como etiquetas removíveis: `<x-filter-chips :filters>` (lista `['label' => ..., 'params' => [...]]` montada no controller ou em `app/Support`).
+- Carregando: `<x-skeleton>` (`lines`, `variant text|box|avatar`); lista que escurece enquanto o filtro carrega: `data-loading-target="#lista"` no `<form>` GET.
 - Painel de página: `<x-panel title icon>`.
 - Barra de progresso: `<x-progress :value :max>` (`variant primary|success|danger|warning|gold`, `size sm|md`, `label`). Proibido `<span style="width: ...%">` montado à mão.
 - Abas/filtros em botões no site público: `<x-tabs label :current :items>` (cada item `label`, `href`, `icon`, `hint`, `count`; `tight` para A-Z); no painel, `<x-admin.tabs>`.

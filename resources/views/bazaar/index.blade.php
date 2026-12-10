@@ -32,7 +32,7 @@
         @endif
 
         @if ($showFilters)
-        <x-card as="form" method="GET" action="{{ route($routeName) }}" class="text-xs" data-filter-tabs>
+        <x-card as="form" method="GET" action="{{ route($routeName) }}" class="text-xs" data-filter-tabs data-loading data-loading-target="#bz-results">
             <input type="hidden" name="tab" value="{{ $f['tab'] }}" data-filter-tab-input>
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
                 <div class="flex gap-1" role="tablist">
@@ -138,12 +138,15 @@
         </x-card>
         @endif
 
-        <p class="mt-3 text-right text-[11px] text-muted">Resultados: <x-number :value="$auctions->total()" /></p>
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <x-filter-chips :filters="App\Support\Bazaar::activeFilters($f)" />
+            <p class="ml-auto text-[11px] text-muted">Resultados: <x-number :value="$auctions->total()" /></p>
+        </div>
         @if ($auctions->total() > 0)
             <x-pagination :paginator="$auctions" label="leilões" />
         @endif
 
-        <div @class(['pt-1', 'border-t border-line' => $auctions->total() > 0])>
+        <div id="bz-results" @class(['pt-1', 'border-t border-line' => $auctions->total() > 0])>
             @forelse ($auctions as $a)
                 @php [$statusIcon, $statusColor] = $statusLook[(int) $a->status] ?? ['hourglass', 'text-muted']; @endphp
                 <article class="bz-card">

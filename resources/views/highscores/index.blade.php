@@ -9,7 +9,7 @@
 
 @section('content')
     <x-panel title="Ranking" icon="trophy">
-        <form method="GET" action="{{ route('highscores') }}" data-autosubmit>
+        <form method="GET" action="{{ route('highscores') }}" data-autosubmit data-loading-target="#hs-results">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                     <label for="world" class="block text-xs text-muted mb-1">Mundo</label>
@@ -52,7 +52,7 @@
         </form>
     </x-panel>
 
-    <div class="pb-body"><div class="pb-content">
+    <div class="pb-body"><div class="pb-content" id="hs-results">
         @if ($players->isEmpty())
             <x-empty>Nenhum personagem encontrado com estes filtros.</x-empty>
         @else

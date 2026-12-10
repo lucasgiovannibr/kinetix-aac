@@ -189,9 +189,31 @@ document.addEventListener('click', (e) => {
     if (e.target.closest('a[aria-disabled="true"]')) e.preventDefault();
 });
 
+// Lista carregando: <form method="GET" data-loading-target="#lista"> deixa a lista com brilho de "carregando"
+// (e aria-busy) enquanto a próxima página chega. Vale para envio normal e para data-autosubmit.
+function markListLoading(form) {
+    const target = form.dataset.loadingTarget && document.querySelector(form.dataset.loadingTarget);
+    if (!target) return;
+    target.classList.add('rt-loading');
+    target.setAttribute('aria-busy', 'true');
+}
+document.addEventListener('submit', (e) => {
+    if (!e.defaultPrevented && e.target.matches('form[data-loading-target]')) markListLoading(e.target);
+});
+window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    $$('.rt-loading').forEach((el) => {
+        el.classList.remove('rt-loading');
+        el.removeAttribute('aria-busy');
+    });
+});
+
 // Filtros que se aplicam sozinhos ao mudar (ex.: Rankings)
 document.querySelectorAll('form[data-autosubmit]').forEach((form) => {
-    form.addEventListener('change', () => form.submit());
+    form.addEventListener('change', () => {
+        markListLoading(form);
+        form.submit();
+    });
 });
 
 // Criar ticket: campos que só valem para algumas categorias (data-show-for="report appeal") e contador do título.

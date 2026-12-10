@@ -40,12 +40,9 @@
                     <x-admin.chip :href="route('admin.players', array_merge($keep, ['filter' => $key === 'all' ? null : $key]))" :active="$filter === $key">{{ $label }}</x-admin.chip>
                 @endforeach
             </div>
-            <form method="GET" action="{{ route('admin.players') }}" role="search" class="flex flex-wrap items-center gap-1.5">
-                @if ($filter !== 'all')<input type="hidden" name="filter" value="{{ $filter }}">@endif
+            <x-search-bar :action="route('admin.players')" name="q" :value="$search" placeholder="Sir Test, tester@example.com, 42, 10.0.0.5" label="Buscar conta" button="Buscar" input-class="w-64 max-w-full" :keep="['filter' => $filter === 'all' ? null : $filter]">
                 <x-select name="sort" :options="$sorts" :selected="$sort" aria-label="Ordenar por" class="w-44" />
-                <x-input type="search" name="q" :value="$search" maxlength="60" placeholder="Sir Test, tester@example.com, 42, 10.0.0.5" aria-label="Buscar conta" class="w-64 max-w-full" autofocus />
-                <x-button size="sm" icon="search" class="h-[30px]">Buscar</x-button>
-            </form>
+            </x-search-bar>
         </x-slot:actions>
 
         @if ($isIp)

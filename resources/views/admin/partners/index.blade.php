@@ -34,7 +34,7 @@
                     <x-admin.chip :href="route('admin.partners', array_filter(['status' => $key, 'search' => $search]))" :active="$status === $key" :count="$counts[$key] ?? 0" :alert="$key === 'pending'">{{ $label }}</x-admin.chip>
                 @endforeach
             </div>
-            <x-admin.search :action="route('admin.partners')" :value="$search" placeholder="Canal ou nome da conta" :keep="['status' => $status]" />
+            <x-search-bar :action="route('admin.partners')" :value="$search" placeholder="Canal ou nome da conta" :keep="['status' => $status]" />
         </x-slot:actions>
 
         @if ($applications->isEmpty())

@@ -79,15 +79,12 @@
                         :count="$counts[$key] ?? 0" :alert="$key === 'uncredited'">{{ $label }}</x-admin.chip>
                 @endforeach
             </div>
-            <form method="GET" action="{{ route('admin.payments') }}" role="search" class="flex flex-wrap items-center gap-1.5">
-                <x-input type="date" name="from" :value="$from" aria-label="Criados a partir de" title="Criados a partir de" class="w-36" />
+            <x-search-bar :action="route('admin.payments')" :value="$search" placeholder="Pedido, produto ou conta" input-class="w-52" :keep="['status' => $filter]" :active="$from || $to || $type">
+                <x-input type="date" name="from" :value="$from" aria-label="Criados a partir de" data-tooltip="Criados a partir de" class="w-36" />
                 <span class="text-[11px] text-muted">até</span>
-                <x-input type="date" name="to" :value="$to" aria-label="Criados até" title="Criados até" class="w-36" />
-                @if ($filter !== '')<input type="hidden" name="status" value="{{ $filter }}">@endif
+                <x-input type="date" name="to" :value="$to" aria-label="Criados até" data-tooltip="Criados até" class="w-36" />
                 <x-select name="type" :options="$types" :selected="$type" placeholder="Todos os produtos" aria-label="Produto" class="w-44" />
-                <x-input type="search" name="search" :value="$search" maxlength="60" placeholder="Pedido, produto ou conta" aria-label="Buscar" class="w-52" />
-                <x-button size="sm" icon="search" class="h-[30px]" aria-label="Filtrar" />
-            </form>
+            </x-search-bar>
         </x-slot:actions>
 
         @if ($orders->isEmpty())

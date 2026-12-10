@@ -54,7 +54,7 @@
                         <x-admin.chip :href="route('admin.codes', array_filter(['status' => $key, 'search' => $search, 'batch' => $batch]))" :active="$filter === $key">{{ $label }}</x-admin.chip>
                     @endforeach
                 </div>
-                <x-admin.search :action="route('admin.codes')" :value="$search" placeholder="Código ou anotação" :keep="['status' => $filter, 'batch' => $batch]" />
+                <x-search-bar :action="route('admin.codes')" :value="$search" placeholder="Código ou anotação" :keep="['status' => $filter, 'batch' => $batch]" />
             </x-slot:actions>
 
             @if ($codes->isEmpty())

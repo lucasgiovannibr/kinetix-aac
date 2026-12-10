@@ -120,6 +120,51 @@ class Bazaar
         ];
     }
 
+    /**
+     * Filtros em uso, para as etiquetas acima dos resultados (<x-filter-chips>).
+     *
+     * @param  array<string, mixed>  $f  resultado de filters()
+     * @return list<array{label: string, params: list<string>}>
+     */
+    public static function activeFilters(array $f): array
+    {
+        $range = function (string $label, string $key) use ($f): ?array {
+            [$min, $max] = [$f[$key.'_min'], $f[$key.'_max']];
+            if ($min === null && $max === null) {
+                return null;
+            }
+            $text = match (true) {
+                $min !== null && $max !== null => DisplayNumber::format($min).' a '.DisplayNumber::format($max),
+                $min !== null => 'a partir de '.DisplayNumber::format($min),
+                default => 'até '.DisplayNumber::format($max),
+            };
+
+            return ['label' => "{$label}: {$text}", 'params' => [$key.'_min', $key.'_max']];
+        };
+        $statusFilters = self::WATCHED_FILTERS;
+        $skill = null;
+        if ($f['skill'] !== null) {
+            $skillName = self::SKILLS[$f['skill']][0];
+            $skillRange = $range($skillName, 'skill');
+            $skill = ['label' => $skillRange['label'] ?? 'Skill: '.$skillName, 'params' => ['skill', 'skill_min', 'skill_max']];
+        }
+
+        return array_values(array_filter([
+            $f['search'] !== '' ? ['label' => ($f['search_by'] === 'item' ? 'Item: ' : 'Nome: ').'"'.$f['search'].'"', 'params' => ['search', 'search_by']] : null,
+            $f['world'] !== '' ? ['label' => 'Mundo: '.$f['world'], 'params' => ['world']] : null,
+            $f['pvp'] !== '' ? ['label' => 'PvP: '.$f['pvp'], 'params' => ['pvp']] : null,
+            $f['vocation'] !== null ? ['label' => 'Vocação: '.self::VOCATIONS[$f['vocation']][0], 'params' => ['vocation']] : null,
+            $range('Nível', 'level'),
+            $range('Lance', 'bid'),
+            $skill,
+            $range('Magic Level', 'ml'),
+            $range('Charm Points', 'charm'),
+            $range('Boss Points', 'boss'),
+            $f['status'] !== null ? ['label' => 'Situação: '.$statusFilters[$f['status']][0], 'params' => ['status']] : null,
+            $f['bought'] ? ['label' => 'Apenas comprados', 'params' => ['bought']] : null,
+        ]));
+    }
+
     /** Junta os destaques de texto (skills, charms...) e prepara os campos de exibição. */
     public static function decorate(LengthAwarePaginator $page, ?int $accountId = null): LengthAwarePaginator
     {

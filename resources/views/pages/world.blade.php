@@ -23,10 +23,10 @@
 
     <x-panel :title="'Jogadores Online ('.App\Support\DisplayNumber::format($world['online']).')'" icon="users">
         @php
-            $sortQuery = $sort === 'name' ? null : $sort;
-            $letterTabs = ['' => ['label' => 'Todos', 'href' => $url(['sort' => $sortQuery])]];
+            $sortQuery = ['sort' => $sort === 'name' ? null : $sort, 'dir' => request('dir') ? $dir : null];
+            $letterTabs = ['' => ['label' => 'Todos', 'href' => $url($sortQuery)]];
             foreach (range('A', 'Z') as $l) {
-                $letterTabs[$l] = ['label' => $l, 'href' => $url(['letter' => $l, 'sort' => $sortQuery])];
+                $letterTabs[$l] = ['label' => $l, 'href' => $url(['letter' => $l] + $sortQuery)];
             }
         @endphp
         <x-tabs label="Filtrar por letra" :current="$letter" :items="$letterTabs" tight class="mb-3" />
@@ -37,9 +37,9 @@
             <x-table scroll class="min-w-max">
                     <thead>
                         <tr>
-                            @foreach (['name' => 'Nome', 'level' => 'Nível', 'vocation' => 'Vocação'] as $key => $label)
-                                <th @class(['text-center' => $key === 'level'])><a href="{{ $url(['letter' => $letter, 'sort' => $key === 'name' ? null : $key]) }}" class="hover:underline">{{ $label }}{{ $sort === $key ? ' ▾' : '' }}</a></th>
-                            @endforeach
+                            <x-table.sort column="name" :sort="$sort" :direction="$dir">Nome</x-table.sort>
+                            <x-table.sort column="level" :sort="$sort" :direction="$dir" first="desc" align="center">Nível</x-table.sort>
+                            <x-table.sort column="vocation" :sort="$sort" :direction="$dir">Vocação</x-table.sort>
                         </tr>
                     </thead>
                     <tbody>

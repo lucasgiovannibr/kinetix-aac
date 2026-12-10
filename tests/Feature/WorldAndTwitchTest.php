@@ -39,6 +39,7 @@ class WorldAndTwitchTest extends TestCase
             ->assertSee('Jogadores Online (2)')->assertSeeInOrder(['Alpha Knight', 'Beta Druid'])->assertDontSee('Offline Guy')
             ->assertSee('15 de jan. de 2026');
         $this->get('/worlds/Testera?sort=level')->assertSeeInOrder(['Alpha Knight', 'Beta Druid']);
+        $this->get('/worlds/Testera?sort=level&dir=asc')->assertSeeInOrder(['Beta Druid', 'Alpha Knight'])->assertSee('aria-sort="ascending"', false);
         $this->get('/worlds/Testera?letter=B')->assertSee('Beta Druid')->assertDontSee('Alpha Knight');
         $this->get('/worlds/Other')->assertNotFound();
     }

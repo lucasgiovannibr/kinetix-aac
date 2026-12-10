@@ -74,16 +74,12 @@
                     @endforeach
                     <x-admin.chip :href="route('admin.coins', array_merge($keep, ['large' => $large ? null : 1]))" :active="$large" alert><x-number :value="App\Support\CoinLedger::LARGE" />+</x-admin.chip>
                 </div>
-                <form method="GET" action="{{ route('admin.coins') }}" role="search" class="flex flex-wrap items-center gap-1.5">
-                    @if ($direction !== '')<input type="hidden" name="direction" value="{{ $direction }}">@endif
-                    @if ($large)<input type="hidden" name="large" value="1">@endif
-                    <x-input type="date" name="from" :value="$from" aria-label="A partir de" title="A partir de" class="w-36" />
-                    <x-input type="date" name="to" :value="$to" aria-label="Até" title="Até" class="w-36" />
+                <x-search-bar :action="route('admin.coins')" :value="$search" placeholder="Conta ou descrição" input-class="w-44" :keep="['direction' => $direction, 'large' => $large]" :active="$from || $to || $source || $coin_type">
+                    <x-input type="date" name="from" :value="$from" aria-label="A partir de" data-tooltip="A partir de" class="w-36" />
+                    <x-input type="date" name="to" :value="$to" aria-label="Até" data-tooltip="Até" class="w-36" />
                     <x-select name="source" :options="$sources" :selected="$source" placeholder="Todas as origens" aria-label="Origem" class="w-44" />
                     <x-select name="coin_type" :options="App\Support\CoinLedger::COIN_TYPES" :selected="$coin_type" placeholder="Todos os tipos" aria-label="Tipo de coin" class="w-44" />
-                    <x-input type="search" name="search" :value="$search" maxlength="60" placeholder="Conta ou descrição" aria-label="Buscar" class="w-44" />
-                    <x-button size="sm" icon="search" class="h-[30px]" aria-label="Filtrar" />
-                </form>
+                </x-search-bar>
             </x-slot:toolbar>
             <x-admin.coin-ledger :rows="$ledger" />
             @if ($ledger->hasPages())

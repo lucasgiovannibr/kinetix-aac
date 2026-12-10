@@ -100,14 +100,10 @@
                     @endif
                 @endforeach
             </div>
-            <form method="GET" action="{{ route('admin.bazaar') }}" role="search" class="flex flex-wrap items-center gap-1.5">
-                <input type="hidden" name="status" value="{{ $filter }}">
-                @if ($ending)<input type="hidden" name="ending" value="1">@endif
+            <x-search-bar :action="route('admin.bazaar')" :value="$search" placeholder="Personagem, vendedor ou comprador" :keep="['status' => $filter, 'ending' => $ending]" :active="(string) $vocation !== ''">
                 <x-select name="vocation" :options="$vocations" :selected="$vocation" placeholder="Todas as vocações" aria-label="Vocação" class="w-40" />
                 <x-select name="sort" :options="$sorts" :selected="$sort" aria-label="Ordenar por" class="w-36" />
-                <x-input type="search" name="search" :value="$search" maxlength="60" placeholder="Personagem, vendedor ou comprador" aria-label="Buscar" class="w-56" />
-                <x-button size="sm" icon="search" class="h-[30px]" aria-label="Filtrar" />
-            </form>
+            </x-search-bar>
         </x-slot:actions>
 
         @if ($auctions->isEmpty())

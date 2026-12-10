@@ -19,7 +19,7 @@
                     <x-admin.chip :href="route('admin.polls', array_filter(['status' => $key, 'search' => $search]))" :active="$status === $key" :count="$counts[$key] ?? 0">{{ $label }}</x-admin.chip>
                 @endforeach
             </div>
-            <x-admin.search :action="route('admin.polls')" :value="$search" placeholder="Buscar pelo título" :keep="['status' => $status]" />
+            <x-search-bar :action="route('admin.polls')" :value="$search" placeholder="Buscar pelo título" :keep="['status' => $status]" />
         </x-slot:actions>
 
         @if ($polls->isEmpty())

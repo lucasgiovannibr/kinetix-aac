@@ -29,14 +29,9 @@
                 <x-admin.chip :href="route('admin.tickets', array_filter(['status' => 'all', 'owner' => 'mine']))" :active="$owner === 'mine'" :count="$mineCount">Comigo</x-admin.chip>
                 <x-admin.chip :href="route('admin.tickets', array_filter(['owner' => 'none', 'category' => $category, 'search' => $search]))" :active="$owner === 'none'">Sem responsável</x-admin.chip>
             </div>
-            <form method="GET" action="{{ route('admin.tickets') }}" role="search" class="flex flex-wrap items-center gap-1.5">
-                <input type="hidden" name="status" value="{{ $status === '' ? 'all' : $status }}">
-                @if ($late)<input type="hidden" name="late" value="1">@endif
-                @if ($owner)<input type="hidden" name="owner" value="{{ $owner }}">@endif
+            <x-search-bar :action="route('admin.tickets')" :value="$search" placeholder="Número, título, conta ou personagem" :keep="['status' => $status === '' ? 'all' : $status, 'late' => $late, 'owner' => $owner]" :active="(string) $category !== ''">
                 <x-select name="category" :options="$categories" :selected="$category" placeholder="Todas as categorias" aria-label="Categoria" class="w-44" />
-                <x-input type="search" name="search" :value="$search" maxlength="60" placeholder="Número, título, conta ou personagem" aria-label="Busca" class="w-56" />
-                <x-button size="sm" icon="search" class="h-[30px]" aria-label="Filtrar" />
-            </form>
+            </x-search-bar>
         </x-slot:actions>
 
         @if ($tickets->isEmpty())

@@ -150,6 +150,27 @@
         </x-table>
     </x-panel>
 
+    <x-panel title="Busca, ordenação, filtros e carregando" icon="list-filter">
+        <x-search-bar :action="route('dev.ui')" value="exemplo" placeholder="Nome ou conta" :keep="['tab' => 'x']">
+            <x-select name="cat" :options="['a' => 'Categoria A', 'b' => 'Categoria B']" placeholder="Todas as categorias" aria-label="Categoria" class="w-40" />
+        </x-search-bar>
+        <x-table class="mt-3">
+            <thead><tr>
+                <x-table.sort column="name" sort="level" direction="desc">Nome</x-table.sort>
+                <x-table.sort column="level" sort="level" direction="desc" first="desc" align="center">Nível</x-table.sort>
+                <th>Vocação</th>
+            </tr></thead>
+            <tbody><tr><td>Bubble</td><td class="text-center">241</td><td>Elder Druid</td></tr></tbody>
+        </x-table>
+        <x-filter-chips class="mt-3" :filters="[['label' => 'Vocação: Druid', 'params' => ['vocation']], ['label' => 'Nível: 100 a 200', 'params' => ['level_min', 'level_max']]]" />
+        <div class="mt-3 grid gap-3 sm:grid-cols-[2.5rem_1fr_8rem] items-center">
+            <x-skeleton variant="avatar" class="size-10" />
+            <x-skeleton :lines="3" />
+            <x-skeleton variant="box" class="h-16" />
+        </div>
+        <div id="dev-loading-demo" class="rt-loading mt-3 rounded border border-line p-2 text-xs" aria-busy="true">Lista atual esmaecida enquanto o filtro carrega (<code>data-loading-target</code>).</div>
+    </x-panel>
+
     <x-panel title="Cards (x-card, x-stat)" icon="book-open">
         <div class="grid gap-2 sm:grid-cols-3">
             <x-card title="Título do card">Conteúdo de um card comum.</x-card>
@@ -362,7 +383,7 @@
                         <x-admin.chip href="#" active :count="182">Pagos</x-admin.chip>
                         <x-admin.chip href="#" :count="1" alert>Falta creditar</x-admin.chip>
                     </div>
-                    <x-admin.search action="#" placeholder="Pedido ou conta" />
+                    <x-search-bar action="#" placeholder="Pedido ou conta" />
                 </x-slot:toolbar>
                 <x-admin.empty icon="receipt">Nenhum pedido encontrado com esses filtros.</x-admin.empty>
                 <x-slot:footer><span class="text-[11px] text-muted">Rodapé (paginação, botões)</span></x-slot:footer>

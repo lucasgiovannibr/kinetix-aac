@@ -4,10 +4,7 @@
 
 @section('content')
     <x-panel title="Buscar Personagem" icon="search">
-        <form method="GET" action="{{ route('characters') }}" class="flex gap-2">
-            <x-input name="name" :value="$name" maxlength="30" placeholder="Nome do personagem" aria-label="Nome do personagem" class="flex-1 min-w-0 py-1.5 px-3" />
-            <x-button class="px-4">Buscar</x-button>
-        </form>
+        <x-search-bar :action="route('characters')" name="name" :value="$name" placeholder="Nome do personagem" button="Buscar" :maxlength="30" input-class="min-w-0 flex-1" class="flex-nowrap" />
     </x-panel>
 
     @if ($name !== '' && ! $character)

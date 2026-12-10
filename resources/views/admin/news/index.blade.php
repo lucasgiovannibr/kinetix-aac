@@ -31,7 +31,7 @@
                     <x-admin.chip :href="route('admin.news', array_filter(['type' => $tab, 'status' => $key, 'search' => $search]))" :active="$status === $key" :count="$counts[$key]">{{ $label }}</x-admin.chip>
                 @endforeach
             </div>
-            <x-admin.search :action="route('admin.news')" :value="$search" placeholder="Título ou resumo" :keep="['type' => $tab, 'status' => $status]" />
+            <x-search-bar :action="route('admin.news')" :value="$search" placeholder="Título ou resumo" :keep="['type' => $tab, 'status' => $status]" />
         </x-slot:actions>
 
         @if ($news->isEmpty())

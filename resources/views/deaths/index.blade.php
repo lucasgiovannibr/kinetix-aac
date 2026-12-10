@@ -10,7 +10,7 @@
 
 @section('content')
     <x-panel title="Últimas Mortes" icon="skull">
-        <form method="GET" action="{{ route('deaths') }}" data-autosubmit class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <form method="GET" action="{{ route('deaths') }}" data-autosubmit data-loading-target="#deaths-results" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
                 <label for="guild" class="block text-xs text-muted mb-1">Guilda</label>
                 <x-select id="guild" name="guild">
@@ -33,7 +33,7 @@
         </form>
     </x-panel>
 
-    <div class="pb-body"><div class="pb-content">
+    <div class="pb-body"><div class="pb-content" id="deaths-results">
         @if ($deaths->isEmpty())
             <x-empty>Nenhuma morte encontrada.</x-empty>
         @else
