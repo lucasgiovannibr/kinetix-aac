@@ -14,11 +14,11 @@ use Illuminate\Support\Str;
  */
 class ServerReports
 {
-    /** REPORT_REASON_* do Canary => tipo de violação do formulário do site. */
+    /** REPORT_REASON_* do Canary => tipo de violação do formulário do site (o motivo exato vai nos detalhes). */
     private const REASONS = [
         0 => 'name', 1 => 'name', 2 => 'name', 3 => 'name', 4 => 'name',
         5 => 'statement', 6 => 'statement', 7 => 'statement', 8 => 'statement', 9 => 'statement',
-        12 => 'bug_abuse', 13 => 'bot', 14 => 'staff', 17 => 'scam', 18 => 'scam',
+        10 => 'statement', 12 => 'bug_abuse', 13 => 'bot', 14 => 'staff', 17 => 'scam', 18 => 'scam',
     ];
 
     /** Importa o que ainda não virou ticket. Devolve quantos tickets foram criados. */
@@ -56,35 +56,61 @@ class ServerReports
         ];
 
         if ($report->kind === 'player') {
-            $violation = $report->report_type === ServerReport::TYPE_BOT ? 'bot' : (self::REASONS[$report->reason] ?? 'other');
+            $violation = match ($report->report_type) {
+                ServerReport::TYPE_BOT => 'bot',
+                ServerReport::TYPE_NAME, ServerReport::TYPE_HIRELING => 'name',
+                default => self::REASONS[$report->reason] ?? 'other',
+            };
+            $what = [
+                ServerReport::TYPE_NAME => 'Nome denunciado', ServerReport::TYPE_STATEMENT => 'Fala denunciada', ServerReport::TYPE_BOT => 'Bot denunciado',
+                ServerReport::TYPE_HIRELING => 'Hireling denunciado', ServerReport::TYPE_TEXT => 'Texto denunciado',
+            ][$report->report_type] ?? 'Denúncia';
 
             return $base + [
                 'category' => 'report', 'priority' => Ticket::defaultPriority('report'),
-                'subject' => Str::limit("Denúncia no jogo: {$report->target_name}", 78, ''),
+                'subject' => Str::limit("{$what} no jogo: {$report->target_name}", 78, ''),
                 'reported_name' => Str::limit((string) $report->target_name, 30, ''),
-                'details' => ['violation' => $violation, 'occurred_at' => $when->format('Y-m-d H:i')],
+                'details' => array_filter([
+                    'game_report' => ServerReport::TYPES[$report->report_type] ?? null,
+                    'game_reason' => ServerReport::REASONS[$report->reason] ?? null,
+                    'violation' => $violation,
+                    'occurred_at' => $when->format('Y-m-d H:i'),
+                ]),
             ];
         }
 
         $category = $report->bug_category === ServerReport::BUG_MAP ? 'map' : 'bug';
+        $type = ServerReport::BUG_TYPES[$report->bug_category] ?? 'Outro';
+        $title = $category === 'map' && $report->position ? "Erro no mapa ({$report->position})" : $type;
 
         return $base + [
             'category' => $category, 'priority' => Ticket::defaultPriority($category),
-            'subject' => Str::limit(($category === 'map' ? 'Erro no mapa' : 'Bug').' reportado no jogo: '.Str::squish($report->comment), 78),
-            'details' => array_filter(['location' => $report->position ?: $report->player_position]),
+            'subject' => Str::limit("{$title}: ".Str::squish($report->comment), 78),
+            'details' => array_filter([
+                'bug_type' => $type,
+                'location' => $category === 'map' ? $report->position : null,
+                'player_position' => $report->player_position,
+                'occurred_at' => $when->format('Y-m-d H:i'),
+            ]),
         ];
     }
 
     private static function body(ServerReport $report): string
     {
-        $comment = trim($report->comment) !== '' ? trim($report->comment) : '(sem comentário)';
-        if ($report->kind === 'player' && $report->statement) {
-            return "{$comment}\n\nFala denunciada: \"{$report->statement}\"";
-        }
-        if ($report->kind === 'bug' && $report->player_position && $report->position !== $report->player_position) {
-            return "{$comment}\n\nPosição do personagem: {$report->player_position}";
+        $parts = [trim($report->comment) !== '' ? trim($report->comment) : '(sem comentário)'];
+
+        if ($report->kind === 'player') {
+            $said = trim((string) $report->statement);
+            if ($report->report_type === ServerReport::TYPE_STATEMENT) {
+                $parts[] = $said !== '' ? "Fala denunciada: \"{$said}\"" : 'O servidor não encontrou mais a fala denunciada.';
+            } elseif ($report->report_type === ServerReport::TYPE_TEXT) {
+                $parts[] = $said !== '' ? "Texto denunciado (carta, livro ou placa):\n{$said}" : 'O servidor não encontrou mais o texto denunciado.';
+            }
+            if (trim((string) $report->translation) !== '') {
+                $parts[] = 'Tradução do jogador: '.trim($report->translation);
+            }
         }
 
-        return $comment;
+        return implode("\n\n", $parts);
     }
 }

@@ -77,9 +77,13 @@ class Ticket extends Model
 
     /** Rótulos dos campos guardados em details, na ordem em que aparecem. */
     public const DETAIL_LABELS = [
+        'game_report' => 'Denúncia feita no jogo',
+        'game_reason' => 'Motivo escolhido no jogo',
         'violation' => 'Violação',
         'occurred_at' => 'Quando aconteceu',
+        'bug_type' => 'Tipo de relatório no jogo',
         'location' => 'Local no jogo',
+        'player_position' => 'Posição do personagem',
         'steps' => 'Como reproduzir',
         'claimed_account' => 'Conta informada',
         'claimed_characters' => 'Personagens informados',

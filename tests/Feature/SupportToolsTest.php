@@ -10,6 +10,7 @@ use App\Models\StaffAuditLog;
 use App\Models\StaffMember;
 use App\Models\Ticket;
 use App\Models\TutorApplication;
+use App\Support\ServerReports;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -118,8 +119,37 @@ class SupportToolsTest extends TestCase
         $this->assertSame(['map', '100, 200, 7', $player->id], [$map->category, $map->details['location'], $map->account_id]);
         $this->assertSame([$report->id, $map->id, 0], ServerReport::orderBy('id')->pluck('ticket_id')->all());
 
-        $this->actingAs($player)->get('/support')->assertSee('Denúncia no jogo: Xingador');
-        $this->actingAs($this->staff())->get("/admin/tickets/{$report->id}")->assertSee('Aberto pelo jogo');
+        $this->assertSame(['Fala no chat', 'Fala ofensiva'], [$report->details['game_report'], $report->details['game_reason']]);
+        $this->assertSame(['Erro no mapa', '101, 200, 7'], [$map->details['bug_type'], $map->details['player_position']]);
+        $this->assertStringStartsWith('Erro no mapa (100, 200, 7): Parede invisível', $map->subject);
+
+        $this->actingAs($player)->get('/support')->assertSee('Fala denunciada no jogo: Xingador');
+        $this->actingAs($this->staff())->get("/admin/tickets/{$report->id}")->assertSee('Aberto pelo jogo')->assertSee('Motivo escolhido no jogo');
+    }
+
+    public function test_every_kind_of_in_game_report_keeps_its_details(): void
+    {
+        $reporterId = $this->player($this->account(), 'Denunciante');
+        $report = fn (array $data) => ServerReport::create($data + ['player_id' => $reporterId, 'player_name' => 'Denunciante', 'comment' => 'Veja isso', 'created_at' => now()->timestamp]);
+        $report(['kind' => 'player', 'target_name' => 'Nome Feio', 'report_type' => ServerReport::TYPE_NAME, 'reason' => 0]);
+        $report(['kind' => 'player', 'target_name' => 'Escritor', 'report_type' => ServerReport::TYPE_TEXT, 'reason' => 7, 'statement' => 'Compre gold em site.com', 'translation' => '']);
+        $report(['kind' => 'player', 'target_name' => 'Gringo', 'report_type' => ServerReport::TYPE_STATEMENT, 'reason' => 5, 'statement' => '', 'translation' => 'Ele me xingou']);
+        $report(['kind' => 'player', 'target_name' => 'Ajudante', 'report_type' => ServerReport::TYPE_HIRELING, 'reason' => 3]);
+        $report(['kind' => 'player', 'target_name' => 'Robo', 'report_type' => ServerReport::TYPE_BOT, 'reason' => 13]);
+        $report(['kind' => 'bug', 'bug_category' => ServerReport::BUG_TYPO, 'player_position' => '1, 2, 7', 'position' => '']);
+
+        ServerReports::import();
+        [$name, $text, $statement, $hireling, $bot, $typo] = Ticket::orderBy('id')->get()->all();
+
+        $this->assertSame(['name', 'Nome impróprio'], [$name->details['violation'], $name->details['game_reason']]);
+        $this->assertStringContainsString("Texto denunciado (carta, livro ou placa):\nCompre gold em site.com", $text->messages->first()->body);
+        $this->assertSame('Texto escrito (carta, livro ou placa)', $text->details['game_report']);
+        $this->assertStringContainsString('O servidor não encontrou mais a fala denunciada.', $statement->messages->first()->body);
+        $this->assertStringContainsString('Tradução do jogador: Ele me xingou', $statement->messages->first()->body);
+        $this->assertSame(['Hireling denunciado no jogo: Ajudante', 'name'], [$hireling->subject, $hireling->details['violation']]);
+        $this->assertSame('bot', $bot->details['violation']);
+        $this->assertSame(['bug', 'Erro de texto (digitação)'], [$typo->category, $typo->details['bug_type']]);
+        $this->assertArrayNotHasKey('location', $typo->details);
     }
 
     public function test_tutor_application_has_its_own_screen(): void
