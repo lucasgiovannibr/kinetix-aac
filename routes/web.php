@@ -7,6 +7,7 @@ use App\Http\Controllers\AccountSecurityController;
 use App\Http\Controllers\AccountServicesController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\BazaarController as AdminBazaarController;
+use App\Http\Controllers\Admin\ChangelogController as AdminChangelogController;
 use App\Http\Controllers\Admin\CoinController as AdminCoinController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\GameCodeController as AdminGameCodeController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\Auth\RecoveryKeyResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BanController;
 use App\Http\Controllers\BazaarController;
+use App\Http\Controllers\ChangelogController;
 use App\Http\Controllers\CharacterController;
 use App\Http\Controllers\CharacterLookupController;
 use App\Http\Controllers\ConnectionController;
@@ -61,6 +63,7 @@ Route::redirect('/', '/news')->name('home');
 Route::post('/login.php', [ClientLoginController::class, 'handle'])->middleware('throttle:60,1')->name('client.login');
 Route::get('/news', [NewsController::class, 'index'])->name('news');
 Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');
+Route::get('/changelog', [ChangelogController::class, 'index'])->name('changelog');
 Route::get('/events', [EventController::class, 'index'])->name('events');
 Route::get('/characters', [CharacterLookupController::class, 'show'])->name('characters');
 Route::get('/serverinfo', [InfoPageController::class, 'serverInfo'])->name('serverinfo');
@@ -220,7 +223,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // Páginas do menu ainda não implementadas: mostram "em breve" até virarem controllers reais.
-$implemented = ['/bans', '/polls', '/bazaar', '/bazaar/history', '/team', '/legal', '/support', '/killstats', '/deaths', '/guilds', '/guild-wars', '/news', '/events', '/highscores', '/characters', '/serverinfo', '/vip', '/guide', '/download', '/recover', '/register'];
+$implemented = ['/bans', '/polls', '/bazaar', '/bazaar/history', '/team', '/legal', '/support', '/killstats', '/deaths', '/guilds', '/guild-wars', '/news', '/changelog', '/events', '/highscores', '/characters', '/serverinfo', '/vip', '/guide', '/download', '/recover', '/register'];
 foreach (config('ot.menu') as $items) {
     foreach ($items as $item) {
         if (in_array($item['href'], $implemented, true) || ($item['external'] ?? false) || ($item['auth'] ?? false)) {
@@ -253,6 +256,14 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
         Route::get('/news/{news}/preview', 'preview')->whereNumber('news')->name('news.preview');
         Route::put('/news/{news}', 'update')->whereNumber('news')->name('news.update');
         Route::delete('/news/{news}', 'destroy')->whereNumber('news')->name('news.destroy');
+    });
+    Route::middleware('can:news.manage')->controller(AdminChangelogController::class)->group(function () {
+        Route::get('/changelog', 'index')->name('changelog');
+        Route::get('/changelog/create', 'create')->name('changelog.create');
+        Route::post('/changelog', 'store')->name('changelog.store');
+        Route::get('/changelog/{changelog}/edit', 'edit')->whereNumber('changelog')->name('changelog.edit');
+        Route::put('/changelog/{changelog}', 'update')->whereNumber('changelog')->name('changelog.update');
+        Route::delete('/changelog/{changelog}', 'destroy')->whereNumber('changelog')->name('changelog.destroy');
     });
     Route::middleware('can:polls.manage')->controller(AdminPollController::class)->group(function () {
         Route::get('/polls', 'index')->name('polls');

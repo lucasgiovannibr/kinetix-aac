@@ -246,4 +246,20 @@
             <x-button variant="danger" size="sm" icon="x">Recusar</x-button>
         </x-guild-war.invite>
     </x-panel>
+    <x-panel title="Changelog (x-changelog.*)" icon="scroll-text">
+        @php
+            $demoClient = new \App\Models\Changelog(['type' => 'client', 'version' => 'v1.002', 'entries' => "Primeira alteração.\nSegunda alteração.\nTerceira alteração.", 'published_at' => now()]);
+            $demoClient->id = 900001;
+            $demoServer = new \App\Models\Changelog(['type' => 'server', 'version' => 'v2.1', 'entries' => "Item um.\nItem dois.\nItem três.", 'published_at' => now()->subWeek()]);
+            $demoServer->id = 900002;
+        @endphp
+        <div class="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <x-changelog.latest type="client" :release="$demoClient" />
+            <x-changelog.latest type="server" />
+        </div>
+        <div class="space-y-3">
+            <x-changelog.release :release="$demoClient" latest />
+            <x-changelog.release :release="$demoServer" :preview="2" />
+        </div>
+    </x-panel>
 @endsection

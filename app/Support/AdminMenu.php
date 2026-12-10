@@ -35,6 +35,7 @@ class AdminMenu
         ],
         'Conteúdo' => [
             ['Notícias', 'newspaper', 'admin.news', StaffPermission::NewsManage, null],
+            ['Changelog', 'scroll-text', 'admin.changelog', StaffPermission::NewsManage, null],
             ['Enquetes', 'vote', 'admin.polls', StaffPermission::PollsManage, null],
         ],
         'Suporte' => [

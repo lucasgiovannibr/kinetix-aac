@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Changelog;
 use App\Models\News;
 use Illuminate\Database\Seeder;
 
@@ -33,5 +34,17 @@ class DatabaseSeeder extends Seeder
             'body' => "Estamos lançando o novo site oficial do servidor, construído do zero.\n\nAqui você poderá criar sua conta, acompanhar rankings, guildas, mortes recentes e todas as novidades.\n\nAtenciosamente, equipe do servidor.",
             'published_at' => now()->subDay(),
         ]);
+
+        $releases = [
+            ['client', 'v1.002', 1, ['A janela de configurações agora lembra a última aba aberta.', 'Corrigimos a contagem de tempo das poções na barra de ações.', 'O minimapa passa a mostrar os marcadores de quest com cores diferentes.']],
+            ['server', 'v1.3', 1, ['Novo evento de inverno com bônus de experiência nos fins de semana.', 'Ajustamos o respawn de algumas áreas de caça de nível alto.', 'O boss diário agora pode ser enfrentado em grupo de até 5 jogadores.', 'Corrigido o bônus de loot que não era aplicado após o server save.', 'Diversos erros de mapa foram corrigidos.', 'Melhoramos o equilíbrio de dano entre as vocações no PvP.', 'As tarefas diárias passam a dar recompensas melhores.']],
+            ['server', 'v1.2', 8, ['Reduzimos o tempo de espera para trocar de mundo.', 'Corrigido o achievement que não era concedido ao completar a quest inicial.']],
+            ['client', 'v1.001', 15, ['Primeira versão do cliente próprio do servidor.', 'Suporte a temas claro e escuro.']],
+            ['server', 'v1.1', 15, ['Abertura oficial do servidor.']],
+        ];
+
+        foreach ($releases as [$type, $version, $daysAgo, $changes]) {
+            Changelog::create(['type' => $type, 'version' => $version, 'entries' => implode("\n", $changes), 'published_at' => now()->subDays($daysAgo)]);
+        }
     }
 }
