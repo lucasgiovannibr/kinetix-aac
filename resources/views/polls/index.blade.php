@@ -16,7 +16,7 @@
             <a href="{{ route('polls.show', $p) }}" class="lg-doc mb-2">
                 <span class="min-w-0 flex-1">
                     <span class="block text-xs font-bold text-link">{{ $p->title }}</span>
-                    <span class="block text-[10px] text-muted">{{ $period($p) }} • {{ $p->votes_count }} votos</span>
+                    <span class="block text-[10px] text-muted">{{ $period($p) }} • {{ $p->voters_count }} {{ $p->voters_count === 1 ? 'voto' : 'votos' }}</span>
                 </span>
                 <x-button variant="success" size="sm" as="span">Votar</x-button>
             </a>
@@ -30,7 +30,7 @@
             <a href="{{ route('polls.show', $p) }}" class="lg-doc mb-2">
                 <span class="min-w-0 flex-1">
                     <span class="block text-xs font-bold text-link">{{ $p->title }}</span>
-                    <span class="block text-[10px] text-muted">{{ $period($p) }} • {{ $p->votes_count }} votos</span>
+                    <span class="block text-[10px] text-muted">{{ $period($p) }} • {{ $p->voters_count }} {{ $p->voters_count === 1 ? 'voto' : 'votos' }}</span>
                 </span>
                 <x-icon name="chevron-right" class="w-3.5 h-3.5 shrink-0" />
             </a>

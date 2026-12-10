@@ -13,8 +13,12 @@
             @if ($ban)<x-badge variant="danger" icon="gavel">Banida</x-badge>@endif
             @if ($account['vip_days'] > 0)<x-badge variant="gold" soft icon="crown">VIP {{ $account['vip_days'] }} dias</x-badge>@endif
             @if ($account['staff'])<x-badge variant="info" soft>{{ $account['staff']->role->label() }}</x-badge>@endif
+            @if ($characters->contains('online', true))<x-badge variant="success" soft icon="wifi">Online</x-badge>@endif
         </x-slot:badges>
         <x-slot:actions>
+            @can('audit.view')
+                <x-button variant="secondary" size="sm" :href="route('admin.audit', ['target' => 'account:'.$account['id']])" icon="history">Histórico no log</x-button>
+            @endcan
             @if ($canAdjustCoins)
                 <x-button size="sm" :href="route('admin.players.show', ['account' => $account['id'], 'tab' => 'coins'])" icon="coins">Ajustar coins</x-button>
             @endif
@@ -112,7 +116,13 @@
                                     <td>{{ $c->vocation_name }}</td>
                                     <td>{{ $c->group_name }}</td>
                                     <td class="whitespace-nowrap">{{ $fmt($c->last_login) }}</td>
-                                    <td class="whitespace-nowrap text-muted">{{ $c->ip ?? '—' }}</td>
+                                    <td class="whitespace-nowrap">
+                                        @if ($c->ip)
+                                            <a href="{{ route('admin.players', ['q' => $c->ip]) }}" class="rt-link" title="Contas que entraram por este IP">{{ $c->ip }}</a>
+                                        @else
+                                            <span class="text-muted">—</span>
+                                        @endif
+                                    </td>
                                     <td class="text-right">{{ number_format($c->balance, 0, ',', '.') }}</td>
                                     <td class="whitespace-nowrap">
                                         @if ($c->deletion)<x-badge variant="danger" soft>Excluído</x-badge>

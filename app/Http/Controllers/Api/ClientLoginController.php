@@ -11,6 +11,7 @@ use App\Models\Canary\PlayerOnline;
 use App\Models\CharacterOption;
 use App\Models\TempPassword;
 use App\Support\CanaryWorld;
+use App\Support\Compendium;
 use App\Support\TwoFactor;
 use App\Support\World;
 use App\Support\Worlds;
@@ -53,8 +54,9 @@ class ClientLoginController extends Controller
                 'cacheinfo' => $this->cacheInfo(),
                 'eventschedule' => $this->eventSchedule(),
                 'boostedcreature' => $this->boostedCreature(),
-                // O client tolera este erro e apenas não exibe notícias in-game.
-                'news', 'newsviewed' => $this->error(2, 'Internal error. Please try again later or contact customer support if the problem persists.'),
+                // Compendium do client (notícias marcadas no painel). Leitura não é guardada por conta.
+                'news' => response()->json(Compendium::payload()),
+                'newsviewed' => response()->json(['success' => true]),
                 default => $this->serviceError(3002, 'UNSUPPORTED_REQUEST_TYPE'),
             };
         } catch (Throwable $e) {

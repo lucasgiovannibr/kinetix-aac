@@ -22,6 +22,7 @@ class TicketFactory extends Factory
             'category' => 'bug',
             'subject' => fake()->sentence(4),
             'status' => 'open',
+            'priority' => 'normal',
             'last_reply_at' => now(),
         ];
     }

@@ -32,7 +32,7 @@
                     <x-card as="a" compact href="{{ route('account.tickets.show', $ticket) }}" class="flex items-center justify-between gap-3">
                         <span class="min-w-0">
                             <span class="block truncate text-xs font-semibold text-link">#{{ $ticket->id }} — {{ $ticket->subject }}</span>
-                            <span class="text-[10px] text-muted">{{ $ticket->character_name ? 'Personagem: '.$ticket->character_name.' · ' : '' }}{{ $ticket->created_at->locale('pt_BR')->translatedFormat('d \d\e M. \d\e Y') }}</span>
+                            <span class="text-[10px] text-muted">{{ $ticket->reported_name ? 'Denunciado: '.$ticket->reported_name.' · ' : '' }}{{ $ticket->created_at->locale('pt_BR')->translatedFormat('d \d\e M. \d\e Y') }}</span>
                         </span>
                         <x-ticket.status :ticket="$ticket" />
                     </x-card>

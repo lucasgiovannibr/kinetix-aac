@@ -115,12 +115,13 @@ class CharacterAndTicketTest extends TestCase
 
         $this->post('/account/tickets', ['category' => 'bug', 'subject' => 'oi', 'body' => 'curto'])->assertSessionHasErrors(['subject', 'body']);
 
-        $this->get('/account/tickets/create')->assertSee('Candidatura a Tutor')->assertSee('0/3 arquivos');
+        $this->get('/account/tickets/create')->assertSee('Contestação de Punição')->assertDontSee('Autorização para Stream')->assertSee('0/3 arquivos');
         $this->post('/account/tickets', ['category' => 'bug', 'subject' => 'Erro', 'body' => 'Mensagem longa', 'character_name' => 'Alheio'])->assertSessionHasErrors('character_name');
 
         Storage::fake('local');
+        $this->player($this->account('suspeito'), 'Fulano');
         $this->post('/account/tickets', [
-            'category' => 'report', 'subject' => 'Jogador usando bot',
+            'category' => 'report', 'reported_name' => 'Fulano', 'violation' => 'afk', 'occurred_at' => now()->subHour()->format('Y-m-d\TH:i'), 'subject' => 'Jogador usando bot',
             'body' => 'Vi o jogador Fulano caçando sozinho por 10 horas seguidas.',
             'attachments' => [UploadedFile::fake()->image('prova.png', 40, 40)],
         ])->assertRedirect();

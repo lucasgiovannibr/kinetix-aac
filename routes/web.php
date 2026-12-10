@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\ChangelogController as AdminChangelogController;
 use App\Http\Controllers\Admin\CoinController as AdminCoinController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\GameCodeController as AdminGameCodeController;
+use App\Http\Controllers\Admin\KnownIssueController as AdminKnownIssueController;
 use App\Http\Controllers\Admin\NewsController as AdminNewsController;
 use App\Http\Controllers\Admin\PartnerController as AdminPartnerController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\Admin\PlayerController as AdminPlayerController;
 use App\Http\Controllers\Admin\PollController as AdminPollController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\TicketController as AdminTicketController;
+use App\Http\Controllers\Admin\TutorController as AdminTutorController;
 use App\Http\Controllers\Api\ClientLoginController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -48,8 +50,10 @@ use App\Http\Controllers\LegalController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PollController;
 use App\Http\Controllers\ShopController;
+use App\Http\Controllers\SupportRecoveryController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TicketController;
+use App\Http\Controllers\TutorController;
 use App\Http\Controllers\TwitchController;
 use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\WorldController;
@@ -127,6 +131,7 @@ Route::middleware('auth')->group(function () {
 Route::get('/bans', [BanController::class, 'index'])->name('bans');
 Route::get('/polls', [PollController::class, 'index'])->name('polls');
 Route::get('/polls/{poll}', [PollController::class, 'show'])->whereNumber('poll')->name('polls.show');
+Route::get('/polls/options/{option}/image', [PollController::class, 'optionImage'])->whereNumber('option')->name('polls.option-image');
 Route::post('/polls/{poll}', [PollController::class, 'vote'])->whereNumber('poll')->middleware(['auth', 'throttle:10,1'])->name('polls.vote');
 Route::get('/worlds', [WorldController::class, 'index'])->name('worlds');
 Route::get('/worlds/{name}', [WorldController::class, 'show'])->name('worlds.show');
@@ -157,6 +162,16 @@ Route::middleware('guest')->group(function () {
     Route::post('/recover/key', [RecoveryKeyResetController::class, 'store'])->middleware('throttle:5,1')->name('password.recovery-key');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'form'])->name('password.reset');
     Route::post('/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:5,1')->name('password.update');
+});
+
+// Recuperação de conta sem login: o visitante acompanha o pedido pelo link secreto (token).
+Route::controller(SupportRecoveryController::class)->group(function () {
+    Route::get('/support/recover', 'create')->name('support.recovery');
+    Route::post('/support/recover', 'store')->middleware('throttle:3,60')->name('support.recovery.store');
+    Route::get('/support/ticket/{ticket}/{token}', 'show')->whereNumber('ticket')->middleware('throttle:30,1')->name('support.guest.show');
+    Route::post('/support/ticket/{ticket}/{token}/reply', 'reply')->whereNumber('ticket')->middleware('throttle:10,1')->name('support.guest.reply');
+    Route::post('/support/ticket/{ticket}/{token}/rate', 'rate')->whereNumber('ticket')->middleware('throttle:10,1')->name('support.guest.rate');
+    Route::get('/support/ticket/{ticket}/{token}/attachments/{attachment}', 'attachment')->whereNumber(['ticket', 'attachment'])->middleware('throttle:30,1')->name('support.guest.attachment');
 });
 
 // Área da conta (logados)
@@ -195,6 +210,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/account/temp-password', [AccountSecurityController::class, 'revokeTempPassword'])->name('account.temp-password.revoke');
     Route::get('/account/twitch', [TwitchController::class, 'index'])->name('account.twitch');
     Route::post('/account/twitch/apply', [TwitchController::class, 'apply'])->middleware('throttle:5,1')->name('account.twitch.apply');
+    Route::get('/account/tutor', [TutorController::class, 'index'])->name('account.tutor');
+    Route::post('/account/tutor', [TutorController::class, 'apply'])->middleware('throttle:5,1')->name('account.tutor.apply');
     Route::get('/account/connections', [ConnectionController::class, 'index'])->name('account.connections');
     Route::delete('/account/connections/{provider}', [ConnectionController::class, 'destroy'])->name('account.connections.destroy');
     // Oculto e principal: aparecem na lista "Select Character" do client.
@@ -219,6 +236,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/account/tickets/{ticket}/reply', [TicketController::class, 'reply'])->whereNumber('ticket')->middleware('throttle:10,1')->name('account.tickets.reply');
     Route::get('/account/tickets/{ticket}/attachments/{attachment}', [TicketController::class, 'attachment'])->whereNumber(['ticket', 'attachment'])->name('account.tickets.attachment');
     Route::post('/account/tickets/{ticket}/close', [TicketController::class, 'close'])->whereNumber('ticket')->name('account.tickets.close');
+    Route::post('/account/tickets/{ticket}/rate', [TicketController::class, 'rate'])->whereNumber('ticket')->name('account.tickets.rate');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 });
 
@@ -277,10 +295,18 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
     });
     Route::middleware('can:tickets.reply')->controller(AdminTicketController::class)->group(function () {
         Route::get('/tickets', 'index')->name('tickets');
-        Route::get('/tickets/{ticket}', 'show')->whereNumber('ticket')->name('tickets.show');
-        Route::post('/tickets/{ticket}/reply', 'reply')->whereNumber('ticket')->name('tickets.reply');
-        Route::post('/tickets/{ticket}/status', 'status')->whereNumber('ticket')->name('tickets.status');
-        Route::get('/tickets/{ticket}/attachments/{attachment}', 'attachment')->whereNumber(['ticket', 'attachment'])->name('tickets.attachment');
+        // Cada ticket também passa pela TicketPolicy (Doações e Contestações pedem permissão a mais).
+        Route::middleware('can:manage,ticket')->group(function () {
+            Route::get('/tickets/{ticket}', 'show')->whereNumber('ticket')->name('tickets.show');
+            Route::post('/tickets/{ticket}/reply', 'reply')->whereNumber('ticket')->name('tickets.reply');
+            Route::post('/tickets/{ticket}/status', 'status')->whereNumber('ticket')->name('tickets.status');
+            Route::post('/tickets/{ticket}/assign', 'assign')->whereNumber('ticket')->name('tickets.assign');
+            Route::post('/tickets/{ticket}/category', 'category')->whereNumber('ticket')->name('tickets.category');
+            Route::post('/tickets/{ticket}/priority', 'priority')->whereNumber('ticket')->name('tickets.priority');
+            Route::post('/tickets/{ticket}/merge', 'merge')->whereNumber('ticket')->name('tickets.merge');
+            Route::post('/tickets/{ticket}/issue', 'issue')->whereNumber('ticket')->name('tickets.issue');
+            Route::get('/tickets/{ticket}/attachments/{attachment}', 'attachment')->whereNumber(['ticket', 'attachment'])->name('tickets.attachment');
+        });
     });
     Route::middleware('can:staff.manage')->controller(StaffController::class)->group(function () {
         Route::get('/staff', 'index')->name('staff');
@@ -291,26 +317,44 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
     });
     Route::middleware('can:payments.view')->group(function () {
         Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments');
+        Route::get('/payments/export', [AdminPaymentController::class, 'export'])->name('payments.export');
         Route::get('/payments/{order}', [AdminPaymentController::class, 'show'])->whereNumber('order')->name('payments.show');
         Route::post('/payments/{order}/credit', [AdminPaymentController::class, 'credit'])->whereNumber('order')->middleware('can:coins.manage')->name('payments.credit');
         Route::get('/coins', [AdminCoinController::class, 'index'])->name('coins');
+        Route::get('/coins/export', [AdminCoinController::class, 'export'])->name('coins.export');
+        Route::get('/coins/lookup', [AdminCoinController::class, 'lookup'])->middleware('can:coins.manage')->name('coins.lookup');
         Route::post('/coins/adjust', [AdminCoinController::class, 'adjust'])->middleware('can:coins.manage')->name('coins.adjust');
     });
     Route::middleware('can:codes.manage')->controller(AdminGameCodeController::class)->group(function () {
         Route::get('/codes', 'index')->name('codes');
         Route::post('/codes', 'store')->name('codes.store');
+        Route::get('/codes/export', 'export')->name('codes.export');
+        Route::post('/codes/{code}', 'update')->whereNumber('code')->name('codes.update');
         Route::get('/codes/{code}', 'show')->whereNumber('code')->name('codes.show');
         Route::post('/codes/{code}/disable', 'disable')->whereNumber('code')->name('codes.disable');
     });
     Route::middleware('can:bazaar.view')->controller(AdminBazaarController::class)->group(function () {
         Route::get('/bazaar', 'index')->name('bazaar');
+        Route::get('/bazaar/export', 'export')->name('bazaar.export');
         Route::get('/bazaar/{auction}', 'show')->whereNumber('auction')->name('bazaar.show');
     });
     Route::middleware('can:partners.manage')->controller(AdminPartnerController::class)->group(function () {
         Route::get('/partners', 'index')->name('partners');
         Route::post('/partners/{application}', 'decide')->whereNumber('application')->name('partners.decide');
     });
+    Route::middleware('can:partners.manage')->controller(AdminTutorController::class)->group(function () {
+        Route::get('/tutors', 'index')->name('tutors');
+        Route::post('/tutors/{application}', 'decide')->whereNumber('application')->name('tutors.decide');
+    });
+    Route::middleware('can:tickets.reply')->controller(AdminKnownIssueController::class)->group(function () {
+        Route::get('/known-issues', 'index')->name('known-issues');
+        Route::post('/known-issues', 'store')->name('known-issues.store');
+        Route::put('/known-issues/{issue}', 'update')->whereNumber('issue')->name('known-issues.update');
+        Route::post('/known-issues/{issue}/resolve', 'resolve')->whereNumber('issue')->name('known-issues.resolve');
+        Route::delete('/known-issues/{issue}', 'destroy')->whereNumber('issue')->name('known-issues.destroy');
+    });
     Route::get('/audit', [AuditLogController::class, 'index'])->middleware('can:audit.view')->name('audit');
+    Route::get('/audit/export', [AuditLogController::class, 'export'])->middleware('can:audit.view')->name('audit.export');
 });
 
 // Catálogo de componentes de interface: só em desenvolvimento (APP_ENV=local).

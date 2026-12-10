@@ -12,6 +12,8 @@ use App\Models\StaffMember;
 use App\Support\Worlds;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
@@ -20,19 +22,52 @@ use Illuminate\View\View;
  */
 class StaffController extends Controller
 {
+    /** Sem nenhuma ação no painel por tantos dias, o membro aparece como inativo. */
+    private const INACTIVE_DAYS = 30;
+
     public function index(Request $request): View
     {
         $members = StaffMember::orderByRaw($this->roleOrder())->oldest()->get();
-        $accounts = Account::whereIn('id', $members->pluck('account_id')->merge($members->pluck('added_by'))->filter()->unique())
+        $ids = $members->pluck('account_id');
+        $accounts = Account::whereIn('id', $ids->merge($members->pluck('added_by'))->filter()->unique())
             ->pluck('name', 'id');
+
+        // Atividade de cada membro: última ação registrada e quantas nos últimos 30 dias.
+        $lastAction = StaffAuditLog::whereIn('account_id', $ids)->groupBy('account_id')->selectRaw('account_id, max(created_at) as last_at')->pluck('last_at', 'account_id');
+        $recentCount = StaffAuditLog::whereIn('account_id', $ids)->where('created_at', '>=', now()->subDays(30))
+            ->groupBy('account_id')->selectRaw('account_id, count(*) as total')->pluck('total', 'account_id');
+        $twoFactor = DB::table('account_two_factor')->whereIn('account_id', $ids)->pluck('method', 'account_id');
+
+        $activity = $members->mapWithKeys(function (StaffMember $m) use ($lastAction, $recentCount, $twoFactor) {
+            $last = isset($lastAction[$m->account_id]) ? Carbon::parse($lastAction[$m->account_id]) : null;
+
+            return [$m->account_id => [
+                'last' => $last,
+                'actions30' => (int) ($recentCount[$m->account_id] ?? 0),
+                'twoFactor' => $twoFactor[$m->account_id] ?? null,
+                'inactive' => ($last ?? $m->created_at)?->lt(now()->subDays(self::INACTIVE_DAYS)) ?? false,
+            ]];
+        });
 
         return view('admin.staff.index', [
             'members' => $members,
             'accounts' => $accounts,
+            'activity' => $activity,
             'selfId' => $request->user()->id,
             'roles' => $this->roleOptions(),
             'worlds' => Worlds::all(),
             'multiWorld' => Worlds::isMultiWorld(),
+            'requireTwoFactor' => (bool) config('ot.admin.require_two_factor'),
+            'inactiveDays' => self::INACTIVE_DAYS,
+            'stats' => [
+                'members' => $members->count(),
+                'admins' => $members->where('role', StaffRole::Admin)->count(),
+                'byRole' => $members->countBy(fn (StaffMember $m) => $m->role->label())->all(),
+                'withoutTwoFactor' => $activity->whereNull('twoFactor')->count(),
+                'inactive' => $activity->where('inactive', true)->count(),
+                'actions30' => $activity->sum('actions30'),
+            ],
+            'changes' => StaffAuditLog::with('actor:id,name')->where('action', 'like', 'staff.%')->latest('created_at')->latest('id')->limit(8)->get(),
             // Tabela "o que cada cargo pode": uma linha por permissão, uma coluna por cargo.
             'matrix' => collect(StaffPermission::cases())->map(fn (StaffPermission $p) => [
                 'label' => $p->label(),
@@ -63,6 +98,13 @@ class StaffController extends Controller
         return view('admin.staff.edit', [
             'member' => $member,
             'accountName' => Account::whereKey($member->account_id)->value('name') ?? "#{$member->account_id}",
+            'addedBy' => $member->added_by ? Account::whereKey($member->added_by)->value('name') : null,
+            'twoFactor' => DB::table('account_two_factor')->where('account_id', $member->account_id)->value('method'),
+            'recent' => StaffAuditLog::with('actor:id,name')->where('account_id', $member->account_id)->latest('created_at')->latest('id')->limit(10)->get(),
+            'actions30' => StaffAuditLog::where('account_id', $member->account_id)->where('created_at', '>=', now()->subDays(30))->count(),
+            'history' => StaffAuditLog::with('actor:id,name')->where('action', 'like', 'staff.%')->where('target_type', 'account')
+                ->where('target_id', $member->account_id)->latest('created_at')->latest('id')->limit(10)->get(),
+            'permissions' => collect(StaffPermission::cases())->filter(fn (StaffPermission $p) => $member->role->grants($p))->map->label()->values(),
             'roles' => $this->roleOptions(),
             'worlds' => Worlds::all(),
             'multiWorld' => Worlds::isMultiWorld(),

@@ -131,6 +131,15 @@
                 <x-form.label>Código 2FA (x-code-input)</x-form.label>
                 <x-code-input name="demo_code" />
             </div>
+            <x-form.option-list name="demo_options" label="Opções (x-form.option-list)" :values="['Sim', 'Não']" :max="5" mark="required" hint="Enter cria a próxima; colar várias linhas cria uma opção por linha." class="mb-4" />
+            <fieldset class="sm:col-span-2">
+                <x-form.label>Tipo (x-form.choice)</x-form.label>
+                <div class="grid gap-2 sm:grid-cols-3">
+                    <x-form.choice name="demo_type" value="a" icon="newspaper" title="Notícia" description="Página própria no site." checked />
+                    <x-form.choice name="demo_type" value="b" icon="zap" title="Atualização rápida" description="Uma linha na lista da página inicial." />
+                    <x-form.choice name="demo_type" value="c" icon="lightbulb" title="Dica do client" description="Aparece dentro do client." />
+                </div>
+            </fieldset>
         </div>
     </x-panel>
 
@@ -152,7 +161,7 @@
         <x-admin.audit-table :logs="collect([(new \App\Models\StaffAuditLog)->forceFill(['action' => 'staff.grant', 'world' => 'auroria', 'target_label' => 'Fulano', 'reason' => 'Novo GM', 'ip' => '127.0.0.1', 'created_at' => now()])])" />
     </x-panel>
     <x-panel title="Resultado de enquete (x-poll.results)" icon="chart-bar">
-        <x-poll.results :options="collect([(object) ['id' => 1, 'text' => 'Sim, quero o merge'], (object) ['id' => 2, 'text' => 'Não, manter os mundos'], (object) ['id' => 3, 'text' => 'Tanto faz']])" :counts="[1 => 42, 2 => 17, 3 => 5]" :my-vote="2" />
+        <x-poll.results :options="collect([(new \App\Models\PollOption)->forceFill(['id' => 1, 'text' => 'Sim, quero o merge']), (new \App\Models\PollOption)->forceFill(['id' => 2, 'text' => 'Não, manter os mundos']), (new \App\Models\PollOption)->forceFill(['id' => 3, 'text' => 'Tanto faz'])])" :counts="[1 => 42, 2 => 17, 3 => 5]" :my-vote="2" />
     </x-panel>
 
     <x-panel title="Conversa de ticket (x-ticket.thread)" icon="life-buoy">
@@ -160,6 +169,26 @@
             (new \App\Models\TicketMessage)->forceFill(['from_staff' => false, 'author' => 'Jogador', 'body' => 'Meu personagem ficou preso na parede do depot.', 'created_at' => now()->subHour()])->setRelation('attachments', collect()),
             (new \App\Models\TicketMessage)->forceFill(['from_staff' => true, 'author' => 'god', 'body' => 'Já foi movido para o templo. Obrigado pelo aviso!', 'created_at' => now()])->setRelation('attachments', collect()),
         ]))" />
+    </x-panel>
+
+    <x-panel title="Anexos de ticket (x-ticket.attach)" icon="image-plus">
+        <x-ticket.attach />
+    </x-panel>
+
+    <x-panel title="Problemas conhecidos (x-support.known-issues)" icon="triangle-alert">
+        <x-support.known-issues :issues="collect([
+            (new \App\Models\KnownIssue)->forceFill(['title' => 'Coins do PIX demorando', 'body' => 'Pagamentos via PIX estão levando até 1 hora.', 'updated_at' => now()]),
+            (new \App\Models\KnownIssue)->forceFill(['title' => 'Queda do servidor às 14h', 'body' => 'Itens perdidos foram devolvidos.', 'resolved_at' => now(), 'updated_at' => now()]),
+        ])" />
+    </x-panel>
+
+    <x-panel title="Prazo, nota e avaliação de ticket (x-ticket.deadline, x-ticket.stars, x-ticket.rating)" icon="star">
+        <div class="flex flex-wrap items-center gap-4">
+            <x-ticket.deadline :ticket="(new \App\Models\Ticket)->forceFill(['status' => 'open', 'priority' => 'high', 'last_reply_at' => now()->subHours(14)])" />
+            <x-ticket.deadline :ticket="(new \App\Models\Ticket)->forceFill(['status' => 'open', 'priority' => 'low', 'last_reply_at' => now()])" />
+            <x-ticket.stars :value="4" />
+        </div>
+        <x-ticket.rating class="mt-3" action="#" :ticket="(new \App\Models\Ticket)->forceFill(['status' => 'closed', 'rating' => 5])" />
     </x-panel>
 
     <x-panel title="Cargo da equipe (x-admin.staff-role-fields)" icon="shield-user">

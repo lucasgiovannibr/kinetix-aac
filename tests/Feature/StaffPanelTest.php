@@ -7,6 +7,7 @@ use App\Enums\StaffRole;
 use App\Models\Canary\Account;
 use App\Models\StaffAuditLog;
 use App\Models\StaffMember;
+use App\Models\Ticket;
 use App\Support\TwoFactor;
 use App\Support\Worlds;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -86,11 +87,30 @@ class StaffPanelTest extends TestCase
             ->assertDontSee('Enquetes');
     }
 
+    public function test_dashboard_shows_shortcuts_by_role_my_tickets_and_who_is_online(): void
+    {
+        $gm = $this->staff(StaffRole::GameMaster);
+        Ticket::create(['account_id' => $gm->id, 'subject' => 'Ajuda', 'category' => 'other', 'status' => 'open', 'assigned_to' => $gm->id]);
+        $player = DB::connection('canary')->table('players')->insertGetId(['name' => 'Online Hero', 'account_id' => $gm->id, 'level' => 321, 'vocation' => 4, 'conditions' => '']);
+        DB::connection('canary')->table('players_online')->insert(['player_id' => $player]);
+
+        $this->actingAs($gm)->get('/admin')->assertOk()
+            ->assertSee('Responder tickets')->assertDontSee('Nova notícia')->assertDontSee('Ajustar coins')
+            ->assertSee('ticket aberto com você')->assertSee('Tickets abertos sem responsável')
+            ->assertSee('No jogo agora')->assertSee('Online Hero')->assertSee('Level 321')
+            ->assertSee('Contas criadas por dia')->assertDontSee('Receita por dia');
+
+        $gm->staffMember->update(['role' => StaffRole::Admin]);
+        $this->actingAs($gm->fresh())->get('/admin')->assertOk()
+            ->assertSee('Nova notícia')->assertSee('Ajustar coins')->assertSee('Receita por dia');
+    }
+
     public function test_sidebar_marks_the_current_page(): void
     {
         $html = $this->actingAs($this->staff(StaffRole::Admin))->get('/admin/audit')->assertOk()->getContent();
 
-        $this->assertSame(1, substr_count($html, 'aria-current="page"'));
+        $this->assertSame(1, preg_match('#<aside.*?</aside>#s', $html, $sidebar));
+        $this->assertSame(1, substr_count($sidebar[0], 'aria-current="page"'));
         $this->assertMatchesRegularExpression('#href="'.preg_quote(route('admin.audit'), '#').'"[^>]*aria-current="page"#', $html);
     }
 
@@ -166,6 +186,29 @@ class StaffPanelTest extends TestCase
             ->assertSee('Promovido')->assertDontSee('Registro antigo');
         $this->get('/admin/audit?to='.now()->subDays(5)->format('Y-m-d').'&from=lixo')->assertOk()
             ->assertSee('Registro antigo')->assertDontSee('Promovido');
+    }
+
+    public function test_audit_log_filters_by_group_target_and_views_links_targets_and_exports(): void
+    {
+        $admin = $this->staff(StaffRole::Admin);
+        StaffAuditLog::record('account.view', ['type' => 'account', 'id' => 3, 'label' => 'Conta espiada'], actor: $admin);
+        StaffAuditLog::record('coins.adjust', ['type' => 'account', 'id' => 3, 'label' => 'Conta espiada'], 'Reembolso', ['amount' => 50], actor: $admin);
+        StaffAuditLog::record('ticket.reply', ['type' => 'ticket', 'id' => 8, 'label' => 'Ticket #8'], actor: $admin);
+        $this->actingAs($admin);
+
+        $this->get('/admin/audit')->assertOk()
+            ->assertSee(route('admin.players.show', ['account' => 3]))->assertSee(route('admin.tickets.show', ['ticket' => 8]))
+            ->assertSee('Ações sensíveis em 7 dias');
+        $this->get('/admin/audit?group=ticket')->assertOk()->assertSee('Ticket #8')->assertDontSee('Conta espiada');
+        $this->get('/admin/audit?target=account:3&views=0')->assertOk()
+            ->assertSee('Mostrando só o histórico de')->assertSee('Coins ajustadas')->assertDontSee('Ficha da conta aberta</span>', false)->assertDontSee('Ticket #8');
+        $this->get('/admin/audit?search=Reembolso')->assertOk()->assertSee('Conta espiada')->assertDontSee('Ticket #8');
+
+        $csv = $this->get('/admin/audit/export?group=coins')->assertOk()->streamedContent();
+        $this->assertStringContainsString('Coins ajustadas', $csv);
+        $this->assertStringContainsString('Reembolso', $csv);
+        $this->assertStringNotContainsString('Ticket #8', $csv);
+        $this->assertDatabaseHas('staff_audit_logs', ['action' => 'audit.export', 'account_id' => $admin->id]);
     }
 
     public function test_dashboard_hides_account_sheet_views_from_recent_actions(): void

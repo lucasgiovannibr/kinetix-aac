@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\News;
+use App\Models\Poll;
 use Illuminate\Http\JsonResponse;
 
 /**
  * hints.json da tela de login do client, no formato do arquivo oficial:
  * [{title, richText, displayAfter?, displayUntil?}]. O client sorteia um item.
- * Vem das notícias do tipo `hint`: title, summary, image, published_at e expires_at.
+ * Vem das notícias do tipo `hint`: title, summary, image, published_at e expires_at; a enquete em destaque aberta
+ * entra como o primeiro aviso.
  */
 class HintsController extends Controller
 {
@@ -23,6 +25,16 @@ class HintsController extends Controller
                 'displayUntil' => $item->expires_at?->getTimestamp(),
             ], fn ($value) => $value !== null))
             ->values();
+
+        // Enquete em destaque aberta: vira um aviso no client até ela terminar.
+        if ($poll = Poll::featuredOpen()->first()) {
+            $hints->prepend([
+                'title' => 'Enquete: '.$poll->title,
+                'richText' => '<p>'.e(trim('Vote no site, em '.route('polls.show', $poll).'. '.($poll->rewardLabel() ? 'Recompensa: '.$poll->rewardLabel().'.' : ''))).'</p>',
+                'displayAfter' => $poll->starts_at->getTimestamp(),
+                'displayUntil' => $poll->ends_at->getTimestamp(),
+            ]);
+        }
 
         $response = response()->json($hints);
 

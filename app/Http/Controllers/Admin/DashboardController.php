@@ -5,10 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\StaffPermission;
 use App\Http\Controllers\Controller;
 use App\Models\Canary\Account;
+use App\Models\GameCode;
 use App\Models\ShopOrder;
 use App\Models\StaffAuditLog;
+use App\Models\StaffMember;
 use App\Models\Ticket;
 use App\Models\TwitchPartnerApplication;
+use App\Support\AccountLookup;
 use App\Support\CanaryWorld;
 use App\Support\Shop;
 use App\Support\World;
@@ -39,8 +42,25 @@ class DashboardController extends Controller
             'up' => WorldInfo::serverUp($world),
         ]);
 
+        $hour = (int) now()->setTimezone(config('app.timezone'))->format('G');
+        $currency = strtolower((string) config('ot.shop.currency'));
+
         return view('admin.dashboard', [
+            'greeting' => $hour < 12 ? 'Bom dia' : ($hour < 18 ? 'Boa tarde' : 'Boa noite'),
             'member' => $member,
+            'mine' => [
+                'today' => StaffAuditLog::where('account_id', $user->id)->where('created_at', '>=', today())->count(),
+                'month' => StaffAuditLog::where('account_id', $user->id)->where('created_at', '>=', now()->subDays(30))->count(),
+                'tickets' => $can(StaffPermission::TicketsReply) ? Ticket::where('status', 'open')->where('assigned_to', $user->id)->count() : null,
+            ],
+            'shortcuts' => $this->shortcuts($can),
+            'revenueDaily' => $can(StaffPermission::PaymentsView) ? Shop::dailyRevenue($currency) : null,
+            'currency' => $currency,
+            'accountsDaily' => $can(StaffPermission::PlayersView) ? AccountLookup::overview()['daily'] : null,
+            'onlinePlayers' => DB::connection('canary')->table('players_online')
+                ->join('players', 'players.id', '=', 'players_online.player_id')
+                ->orderByDesc('players.level')->limit(8)
+                ->get(['players.name', 'players.level', 'players.vocation', 'players.account_id']),
             'worlds' => $worlds,
             'permissions' => array_map(fn (StaffPermission $p) => $p->label(), $member->role->permissions()),
             'kpis' => $this->kpis($can),
@@ -85,9 +105,9 @@ class DashboardController extends Controller
                 'hint' => $this->n($endingSoon).' acabam em 24 h', 'href' => route('admin.bazaar'), 'alert' => false];
         }
         if ($can(StaffPermission::TicketsReply)) {
-            $late = Ticket::where('status', 'open')->late()->count();
-            $kpis[] = ['label' => 'Tickets aguardando', 'icon' => 'life-buoy', 'value' => $this->n(Ticket::where('status', 'open')->count()),
-                'hint' => $late ? $this->n($late).' há mais de 24 h' : 'Nenhum atrasado', 'href' => route('admin.tickets', $late ? ['late' => 1] : []), 'alert' => $late > 0];
+            $late = Ticket::visibleTo(auth()->user())->where('status', 'open')->late()->count();
+            $kpis[] = ['label' => 'Tickets aguardando', 'icon' => 'life-buoy', 'value' => $this->n(Ticket::visibleTo(auth()->user())->where('status', 'open')->count()),
+                'hint' => $late ? $this->n($late).' fora do prazo' : 'Nenhum atrasado', 'href' => route('admin.tickets', $late ? ['late' => 1] : []), 'alert' => $late > 0];
         }
 
         return $kpis;
@@ -107,8 +127,8 @@ class DashboardController extends Controller
                 'href' => route('admin.payments', ['status' => 'uncredited']), 'variant' => 'danger'];
         }
         if ($can(StaffPermission::TicketsReply)) {
-            $items[] = ['label' => 'Tickets esperando há mais de 24 horas', 'icon' => 'life-buoy',
-                'count' => Ticket::where('status', 'open')->late()->count(),
+            $items[] = ['label' => 'Tickets fora do prazo de resposta', 'icon' => 'life-buoy',
+                'count' => Ticket::visibleTo(auth()->user())->where('status', 'open')->late()->count(),
                 'href' => route('admin.tickets', ['late' => 1]), 'variant' => 'warning'];
         }
         if ($can(StaffPermission::BazaarView)) {
@@ -116,12 +136,46 @@ class DashboardController extends Controller
                 'count' => DB::connection('canary')->table('character_auctions')->where('status', 2)->where('end_at', '<', now()->subDay()->timestamp)->count(),
                 'href' => route('admin.bazaar', ['status' => 'processing']), 'variant' => 'warning'];
         }
+        if ($can(StaffPermission::TicketsReply)) {
+            $items[] = ['label' => 'Tickets abertos sem responsável', 'icon' => 'user-round-x',
+                'count' => Ticket::visibleTo(auth()->user())->where('status', 'open')->whereNull('assigned_to')->count(),
+                'href' => route('admin.tickets', ['owner' => 'none']), 'variant' => 'info'];
+        }
+        if ($can(StaffPermission::CodesManage)) {
+            $items[] = ['label' => 'Códigos de resgate que vencem em 7 dias', 'icon' => 'ticket',
+                'count' => GameCode::whereColumn('uses', '<', 'max_uses')->whereBetween('expires_at', [now(), now()->addDays(7)])->count(),
+                'href' => route('admin.codes'), 'variant' => 'info'];
+        }
+        if ($can(StaffPermission::StaffManage) && config('ot.admin.require_two_factor')) {
+            $items[] = ['label' => 'Membros da equipe sem verificação em 2 etapas', 'icon' => 'shield-alert',
+                'count' => StaffMember::whereNotIn('account_id', DB::table('account_two_factor')->select('account_id'))->count(),
+                'href' => route('admin.staff'), 'variant' => 'warning'];
+        }
         if ($can(StaffPermission::PartnersManage)) {
             $items[] = ['label' => 'Parceiros da Twitch para avaliar', 'icon' => 'twitch', 'count' => TwitchPartnerApplication::where('status', 'pending')->count(),
                 'href' => route('admin.partners'), 'variant' => 'info'];
         }
 
         return $items;
+    }
+
+    /**
+     * Atalhos para o que a equipe mais faz, só os que o cargo permite.
+     *
+     * @return list<array{label: string, icon: string, href: string}>
+     */
+    private function shortcuts(\Closure $can): array
+    {
+        return collect([
+            [StaffPermission::TicketsReply, 'Responder tickets', 'life-buoy', route('admin.tickets')],
+            [StaffPermission::NewsManage, 'Nova notícia', 'newspaper', route('admin.news.create')],
+            [StaffPermission::PollsManage, 'Nova enquete', 'vote', route('admin.polls.create')],
+            [StaffPermission::CodesManage, 'Criar código', 'ticket', route('admin.codes')],
+            [StaffPermission::CoinsManage, 'Ajustar coins', 'coins', route('admin.coins')],
+            [StaffPermission::PaymentsView, 'Pagamentos', 'receipt', route('admin.payments')],
+        ])->filter(fn (array $s) => $can($s[0]))
+            ->map(fn (array $s) => ['label' => $s[1], 'icon' => $s[2], 'href' => $s[3]])
+            ->values()->all();
     }
 
     private function n(int $value): string

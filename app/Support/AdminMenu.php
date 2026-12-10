@@ -4,8 +4,10 @@ namespace App\Support;
 
 use App\Enums\StaffPermission;
 use App\Models\Canary\Account;
+use App\Models\KnownIssue;
 use App\Models\ShopOrder;
 use App\Models\Ticket;
+use App\Models\TutorApplication;
 use App\Models\TwitchPartnerApplication;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +42,8 @@ class AdminMenu
         ],
         'Suporte' => [
             ['Tickets', 'life-buoy', 'admin.tickets', StaffPermission::TicketsReply, 'tickets'],
+            ['Problemas conhecidos', 'triangle-alert', 'admin.known-issues', StaffPermission::TicketsReply, 'issues'],
+            ['Tutores', 'graduation-cap', 'admin.tutors', StaffPermission::PartnersManage, 'tutors'],
             ['Parceiros Twitch', 'twitch', 'admin.partners', StaffPermission::PartnersManage, 'partners'],
         ],
         'Sistema' => [
@@ -82,6 +86,8 @@ class AdminMenu
             'tickets' => Ticket::where('status', 'open')->count(),
             'uncredited' => ShopOrder::uncredited()->count(),
             'partners' => TwitchPartnerApplication::where('status', 'pending')->count(),
+            'tutors' => TutorApplication::where('status', 'pending')->count(),
+            'issues' => KnownIssue::open()->count(),
             default => 0,
         };
     }

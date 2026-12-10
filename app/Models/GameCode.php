@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use App\Models\Canary\Account;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class GameCode extends Model
 {
@@ -13,18 +16,46 @@ class GameCode extends Model
         return ['expires_at' => 'datetime'];
     }
 
-    /** Código no formato XXXX-XXXX-XXXX (sem caracteres que se confundem). */
-    public static function newCode(): string
+    /**
+     * Código no formato XXXX-XXXX-XXXX (sem caracteres que se confundem).
+     * Com prefixo: PREFIXO-XXXX-XXXX (ex.: NATAL-7K2P-QW9M), bom para lotes de evento.
+     */
+    public static function newCode(?string $prefix = null): string
     {
+        $prefix = self::key((string) $prefix);
         do {
             $raw = '';
-            for ($i = 0; $i < 12; $i++) {
+            for ($i = 0; $i < ($prefix === '' ? 12 : 8); $i++) {
                 $raw .= 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[random_int(0, 31)];
             }
-            $code = implode('-', str_split($raw, 4));
-        } while (static::where('code', $code)->exists());
+            $code = ltrim($prefix.'-'.implode('-', str_split($raw, 4)), '-');
+        } while (static::matching($code)->exists());
 
         return $code;
+    }
+
+    /** Só letras e números, em maiúsculas: é assim que dois códigos são comparados (hífens e caixa não importam). */
+    public static function key(string $code): string
+    {
+        return strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $code));
+    }
+
+    /** Código digitado pelo jogador: acha tanto XXXX-XXXX-XXXX quanto códigos personalizados (NATAL2026, NATAL-2026...). */
+    public function scopeMatching(Builder $query, string $input): Builder
+    {
+        return $query->where(fn ($q) => $q->where('code', self::normalize($input))
+            ->orWhereRaw("replace(code, '-', '') = ?", [self::key($input)]));
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(Account::class, 'created_by');
+    }
+
+    /** Quantos códigos foram criados junto com este (1 quando não é de um lote). */
+    public function batchSize(): int
+    {
+        return $this->batch ? static::where('batch', $this->batch)->count() : 1;
     }
 
     public static function normalize(string $code): string

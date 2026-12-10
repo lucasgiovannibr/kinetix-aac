@@ -142,6 +142,16 @@ return [
         'max_bid' => 999_999_999,
     ],
 
+    // Tickets de suporte (/support).
+    'tickets' => [
+        // Quantos tickets não fechados uma conta pode ter ao mesmo tempo.
+        'max_open' => (int) env('OT_TICKETS_MAX_OPEN', 3),
+        // Ticket respondido pela equipe fecha sozinho após estes dias sem resposta do jogador (0 desliga).
+        'auto_close_days' => (int) env('OT_TICKETS_AUTO_CLOSE_DAYS', 7),
+        // Prazo da equipe para responder, em horas, por prioridade (Ticket::PRIORITIES). Passou disso: "fora do prazo".
+        'deadline_hours' => ['urgent' => 4, 'high' => 12, 'normal' => 24, 'low' => 72],
+    ],
+
     // Loja (/shop). Preços em centavos, na moeda de 'currency'. Os valores abaixo são exemplos: ajuste antes de vender.
     'shop' => [
         'currency' => env('OT_SHOP_CURRENCY', 'brl'),

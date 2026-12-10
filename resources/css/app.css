@@ -166,6 +166,7 @@ body {
 .tk-filter.is-active { color: #fff; border-color: var(--btn-primary-border); background: linear-gradient(to bottom, var(--btn-primary-from), var(--btn-primary-to)); }
 .tk-msg { padding: .6rem .75rem; background: var(--color-parchment); border: 1px solid var(--box-inner-border); border-left: 3px solid var(--box-bg); border-radius: .25rem; }
 .tk-msg-staff { background: #e3ecf6; border-left-color: var(--btn-primary-via); }
+.tk-msg-note { background: color-mix(in srgb, var(--color-accent) 16%, var(--color-parchment)); border-style: dashed; border-left: 3px solid var(--color-warning); }
 
 .conn-logo { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 8px; border: 1px solid var(--box-inner-border); }
 .conn-logo-google { background: #fff; }

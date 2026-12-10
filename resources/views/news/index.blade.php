@@ -5,6 +5,10 @@
 @section('content')
     <h1 class="sr-only">{{ config('ot.name') }} — Últimas Notícias e Atualizações do Servidor</h1>
 
+    @if ($featuredPoll)
+        <x-poll.featured :poll="$featuredPoll" :voted="$featuredVoted" />
+    @endif
+
     {{-- Últimas Atualizações --}}
     <x-panel title="Últimas Atualizações" icon="radio" body-class="tk-tickerBody">
         <div class="overflow-x-auto tk-tickerList">

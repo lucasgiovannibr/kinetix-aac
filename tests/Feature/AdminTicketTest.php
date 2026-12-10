@@ -145,4 +145,51 @@ class AdminTicketTest extends TestCase
         $this->get("/admin/tickets/{$ticket->id}/attachments/{$file->id}")->assertOk()->assertHeader('Content-Type', 'image/png');
         $this->get("/admin/tickets/{$other->id}/attachments/{$file->id}")->assertNotFound();
     }
+
+    public function test_internal_note_stays_hidden_from_the_player_and_keeps_the_status(): void
+    {
+        $player = $this->account('player');
+        $ticket = Ticket::factory()->create(['account_id' => $player->id]);
+        $staff = $this->staff();
+
+        $this->actingAs($staff)->post("/admin/tickets/{$ticket->id}/reply", ['body' => 'Conferir o log do pagamento.', 'then' => 'note'])
+            ->assertSessionHas('status', 'Nota interna salva. O jogador não vê.');
+
+        $this->assertSame('open', $ticket->refresh()->status);
+        $this->assertNull($ticket->assigned_to);
+        $this->assertDatabaseHas('staff_audit_logs', ['action' => 'ticket.note', 'target_id' => $ticket->id]);
+        $this->get("/admin/tickets/{$ticket->id}")->assertSee('Conferir o log do pagamento.')->assertSee('Nota interna');
+        $this->get('/admin/tickets')->assertDontSee('Conferir o log do pagamento.');
+
+        $this->actingAs($player)->get("/account/tickets/{$ticket->id}")->assertOk()->assertDontSee('Conferir o log do pagamento.');
+    }
+
+    public function test_assign_and_mine_filter_and_reply_takes_unassigned_ticket(): void
+    {
+        $mine = Ticket::factory()->create(['subject' => 'Comigo agora']);
+        $other = Ticket::factory()->create(['subject' => 'Ainda solto']);
+        $staff = $this->staff();
+
+        $this->actingAs($staff)->post("/admin/tickets/{$mine->id}/assign", ['to' => 'me'])->assertSessionHas('status', 'Você assumiu este ticket.');
+        $this->assertSame($staff->id, $mine->refresh()->assigned_to);
+        $this->assertDatabaseHas('staff_audit_logs', ['action' => 'ticket.assign', 'target_id' => $mine->id]);
+
+        $this->get('/admin/tickets?owner=mine')->assertSee('Comigo agora')->assertDontSee('Ainda solto');
+        $this->get('/admin/tickets?owner=none')->assertSee('Ainda solto')->assertDontSee('Comigo agora');
+
+        $this->post("/admin/tickets/{$other->id}/reply", ['body' => 'Resolvido.', 'then' => 'answered']);
+        $this->assertSame($staff->id, $other->refresh()->assigned_to);
+
+        $this->post("/admin/tickets/{$mine->id}/assign", ['to' => 'none']);
+        $this->assertNull($mine->refresh()->assigned_to);
+    }
+
+    public function test_detail_offers_canned_replies_with_the_player_name(): void
+    {
+        $player = $this->account('Bobzinho');
+        $ticket = Ticket::factory()->create(['account_id' => $player->id]);
+
+        $this->actingAs($this->staff())->get("/admin/tickets/{$ticket->id}")->assertOk()
+            ->assertSee('Respostas prontas')->assertSee('Olá, Bobzinho!', false);
+    }
 }

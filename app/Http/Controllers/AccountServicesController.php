@@ -40,10 +40,9 @@ class AccountServicesController extends Controller
     {
         $request->validate(['code' => ['required', 'string', 'max:40']], ['code.required' => 'Digite o código.']);
         $account = $request->user();
-        $code = GameCode::normalize($request->input('code'));
 
-        $result = DB::transaction(function () use ($code, $account) {
-            $game = GameCode::where('code', $code)->lockForUpdate()->first();
+        $result = DB::transaction(function () use ($request, $account) {
+            $game = GameCode::matching($request->input('code'))->lockForUpdate()->first();
             if (! $game) {
                 return 'Código inválido.';
             }

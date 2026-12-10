@@ -29,8 +29,8 @@ class AccountController extends Controller
         $online = PlayerOnline::whereIn('player_id', $players->pluck('id'))->pluck('player_id')->all();
         $options = CharacterOption::whereIn('player_id', $players->pluck('id'))->get()->keyBy('player_id');
 
-        $reports = Ticket::of($account->id)->where('category', 'report')->latest()->limit(5)->get();
-        $openTickets = Ticket::of($account->id)->where('status', '!=', 'closed')->count();
+        $reports = Ticket::ownedBy($account->id)->where('category', 'report')->latest()->limit(5)->get();
+        $openTickets = Ticket::ownedBy($account->id)->where('status', '!=', 'closed')->count();
 
         $deletions = CharacterDeletion::where('account_id', $account->id)->get()->keyBy('player_id');
 

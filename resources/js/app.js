@@ -143,10 +143,19 @@ document.querySelectorAll('form[data-autosubmit]').forEach((form) => {
     form.addEventListener('change', () => form.submit());
 });
 
-// Criar ticket: descrição da categoria, contador do título e prévia dos anexos.
+// Criar ticket: campos que só valem para algumas categorias (data-show-for="report appeal") e contador do título.
 document.querySelectorAll('[data-ticket-form]').forEach((form) => {
-    const desc = form.querySelector('[data-cat-desc]');
-    form.querySelectorAll('input[name="category"]').forEach((r) => r.addEventListener('change', () => { desc.textContent = r.dataset.desc; }));
+    const radios = [...form.querySelectorAll('input[name="category"]')];
+    const sync = () => {
+        const category = radios.find((r) => r.checked)?.value;
+        form.querySelectorAll('[data-show-for]').forEach((box) => {
+            const show = box.dataset.showFor.split(' ').includes(category);
+            box.hidden = !show;
+            box.querySelectorAll('input, select, textarea').forEach((el) => { el.disabled = !show; });
+        });
+    };
+    radios.forEach((r) => r.addEventListener('change', sync));
+    sync();
 
     form.querySelectorAll('[data-count]').forEach((input) => {
         const out = form.querySelector(input.dataset.count);
@@ -154,24 +163,28 @@ document.querySelectorAll('[data-ticket-form]').forEach((form) => {
         input.addEventListener('input', update);
         update();
     });
+});
 
-    const file = form.querySelector('[data-attach]');
-    const count = form.querySelector('[data-attach-count]');
-    const preview = form.querySelector('[data-attach-preview]');
-    file?.addEventListener('change', () => {
+// Anexos de ticket (<x-ticket.attach>): até N imagens de 2MB, com contador e miniaturas.
+document.querySelectorAll('[data-attach-box]').forEach((box) => {
+    const max = Number(box.dataset.attachMax);
+    const file = box.querySelector('[data-attach]');
+    const count = box.querySelector('[data-attach-count]');
+    const preview = box.querySelector('[data-attach-preview]');
+    file.addEventListener('change', () => {
         const dt = new DataTransfer();
-        [...file.files].filter((f) => f.type.startsWith('image/') && f.size <= 2 * 1024 * 1024).slice(0, 3).forEach((f) => dt.items.add(f));
-        if (dt.files.length < file.files.length) alert('Só são aceitas até 3 imagens de no máximo 2MB cada.');
+        [...file.files].filter((f) => f.type.startsWith('image/') && f.size <= 2 * 1024 * 1024).slice(0, max).forEach((f) => dt.items.add(f));
+        if (dt.files.length < file.files.length) alert(`Só são aceitas até ${max} imagens de no máximo 2MB cada.`);
         file.files = dt.files;
-        count.textContent = `${file.files.length}/3 arquivos`;
+        count.textContent = `${file.files.length}/${max} arquivos`;
         preview.replaceChildren(...[...file.files].map((f) => {
-            const box = document.createElement('span');
-            box.className = 'tk-thumb';
+            const thumb = document.createElement('span');
+            thumb.className = 'tk-thumb';
             const img = document.createElement('img');
             img.src = URL.createObjectURL(f);
             img.alt = f.name;
-            box.append(img);
-            return box;
+            thumb.append(img);
+            return thumb;
         }));
     });
 });
@@ -222,6 +235,192 @@ if (qrBoxes.length) {
     });
 }
 
+// Campos condicionais: <div data-show-if="type=article,ticker"> só aparece quando o campo "type" do mesmo
+// formulário (rádio ou select) vale um desses valores. Os campos escondidos são desativados para não irem no envio.
+document.querySelectorAll('form').forEach((form) => {
+    if (!form.querySelector('[data-show-if]')) return;
+    // Busca os blocos a cada vez: linhas novas (ex.: opções adicionadas) também têm data-show-if.
+    const update = () => form.querySelectorAll('[data-show-if]').forEach((block) => {
+        const [name, values] = block.dataset.showIf.split('=');
+        const show = values.split(',').includes(form.elements[name]?.value ?? '');
+        block.hidden = !show;
+        block.querySelectorAll('input, select, textarea').forEach((field) => { field.disabled = !show; });
+    });
+    form.addEventListener('change', update);
+    update();
+});
+
+// Lista editável de opções (<x-form.option-list>): adicionar, remover, subir/descer, Enter cria a próxima
+// e colar várias linhas numa caixa cria uma opção por linha.
+document.querySelectorAll('[data-option-list]').forEach((list) => {
+    const items = list.querySelector('[data-option-items]');
+    const template = list.querySelector('[data-option-template]');
+    const addButton = list.querySelector('[data-option-add]');
+    const counter = list.querySelector('[data-option-count]');
+    const min = Number(list.dataset.min || 0);
+    const max = Number(list.dataset.max || 100);
+    const placeholder = list.dataset.placeholder || 'Opção';
+    const rows = () => [...items.querySelectorAll('[data-option-row]')];
+
+    const refresh = () => {
+        const all = rows();
+        all.forEach((row, i) => {
+            const input = row.querySelector('[data-option-input]');
+            row.querySelector('[data-option-number]').textContent = i + 1;
+            input.placeholder = `${placeholder} ${i + 1}`;
+            input.setAttribute('aria-label', `${placeholder} ${i + 1}`);
+            row.querySelector('[data-option-up]').disabled = i === 0;
+            row.querySelector('[data-option-down]').disabled = i === all.length - 1;
+            row.querySelector('[data-option-remove]').disabled = all.length <= min;
+        });
+        addButton.disabled = all.length >= max;
+        if (counter) counter.textContent = all.length;
+    };
+
+    const addRow = (after = null, value = '') => {
+        if (rows().length >= max) return null;
+        const row = template.content.firstElementChild.cloneNode(true);
+        const index = `n${Date.now()}${Math.floor(Math.random() * 1000)}`;
+        row.querySelectorAll('[name]').forEach((field) => {
+            field.name = field.name.replace('__i__', index);
+            if (field.value === '__i__') field.value = index;
+        });
+        row.querySelector('[data-option-input]').value = value;
+        after ? after.after(row) : items.append(row);
+        refresh();
+        list.closest('form')?.dispatchEvent(new Event('change'));
+        return row;
+    };
+
+    addButton.addEventListener('click', () => addRow()?.querySelector('input').focus());
+
+    items.addEventListener('click', (e) => {
+        const row = e.target.closest('[data-option-row]');
+        if (!row) return;
+        if (e.target.closest('[data-option-remove]') && rows().length > min) {
+            const next = row.nextElementSibling || row.previousElementSibling;
+            row.remove();
+            next?.querySelector('input').focus();
+        } else if (e.target.closest('[data-option-up]') && row.previousElementSibling) {
+            row.previousElementSibling.before(row);
+        } else if (e.target.closest('[data-option-down]') && row.nextElementSibling) {
+            row.nextElementSibling.after(row);
+        } else {
+            return;
+        }
+        refresh();
+    });
+
+    // Imagem da opção: pré-visualiza o arquivo escolhido; "tirar a imagem" limpa o arquivo e a imagem que já existia.
+    const showImage = (row, url) => {
+        const preview = row.querySelector('[data-option-preview]');
+        if (!preview) return;
+        preview.hidden = !url;
+        if (url) preview.src = url; else preview.removeAttribute('src');
+        row.querySelector('[data-option-placeholder]')?.classList.toggle('hidden', !!url);
+        row.querySelector('[data-option-clear-image]')?.classList.toggle('invisible', !url);
+    };
+    items.addEventListener('change', (e) => {
+        if (!e.target.matches('[data-option-file]')) return;
+        const row = e.target.closest('[data-option-row]');
+        const file = e.target.files[0];
+        showImage(row, file ? URL.createObjectURL(file) : null);
+        if (file) row.querySelector('[data-option-remove-image]').value = '0';
+    });
+    items.addEventListener('click', (e) => {
+        if (!e.target.closest('[data-option-clear-image]')) return;
+        const row = e.target.closest('[data-option-row]');
+        row.querySelector('[data-option-file]').value = '';
+        row.querySelector('[data-option-image-from]').value = '';
+        row.querySelector('[data-option-remove-image]').value = '1';
+        showImage(row, null);
+    });
+
+    items.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' || !e.target.matches('[data-option-input]')) return;
+        e.preventDefault();
+        const row = e.target.closest('[data-option-row]');
+        const next = row.nextElementSibling;
+        (next && next.querySelector('input').value === '' ? next : addRow(row))?.querySelector('input').focus();
+    });
+
+    items.addEventListener('paste', (e) => {
+        if (!e.target.matches('[data-option-input]')) return;
+        const lines = (e.clipboardData?.getData('text') || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        if (lines.length < 2) return;
+        e.preventDefault();
+        let row = e.target.closest('[data-option-row]');
+        e.target.value = lines.shift();
+        for (const line of lines) {
+            const next = row.nextElementSibling;
+            if (next && next.querySelector('input').value === '') {
+                next.querySelector('input').value = line;
+                row = next;
+            } else {
+                const added = addRow(row, line);
+                if (!added) break;
+                row = added;
+            }
+        }
+        refresh();
+    });
+
+    refresh();
+});
+
+// Enquete de ranking: subir/descer muda a ordem dos <li data-rank-row> (os inputs ranking[] vão na ordem da tela).
+document.querySelectorAll('[data-rank-list]').forEach((list) => {
+    const refresh = () => {
+        const rows = [...list.querySelectorAll('[data-rank-row]')];
+        rows.forEach((row, i) => {
+            row.querySelector('[data-rank-number]').textContent = i + 1;
+            row.querySelector('[data-rank-up]').disabled = i === 0;
+            row.querySelector('[data-rank-down]').disabled = i === rows.length - 1;
+        });
+    };
+    list.addEventListener('click', (e) => {
+        const row = e.target.closest('[data-rank-row]');
+        const button = e.target.closest('[data-rank-up], [data-rank-down]');
+        if (!row || !button) return;
+        if (button.matches('[data-rank-up]') && row.previousElementSibling) row.previousElementSibling.before(row);
+        if (button.matches('[data-rank-down]') && row.nextElementSibling) row.nextElementSibling.after(row);
+        refresh();
+        button.focus();
+    });
+    refresh();
+});
+
+// Limite de caixas marcadas: <div data-max-checked="3"> desativa as outras ao chegar no limite (0 = sem limite).
+document.querySelectorAll('[data-max-checked]').forEach((group) => {
+    const max = Number(group.dataset.maxChecked);
+    if (!max) return;
+    const boxes = [...group.querySelectorAll('input[type=checkbox]')];
+    const update = () => {
+        const full = boxes.filter((box) => box.checked).length >= max;
+        boxes.forEach((box) => { box.disabled = full && !box.checked; });
+    };
+    group.addEventListener('change', update);
+    update();
+});
+
+// Atalho de duração: <button data-date-add="7" data-date-from="inicio" data-date-to="fim"> preenche o campo "fim"
+// (datetime-local) com o "inicio" + 7 dias. Com o início vazio, conta a partir de data-date-now (o "agora" no fuso do
+// site, que é como o servidor lê esses campos), ou do relógio do navegador se ele faltar.
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-date-add]');
+    if (!btn) return;
+    const form = btn.closest('form');
+    const from = form?.elements[btn.dataset.dateFrom];
+    const to = form?.elements[btn.dataset.dateTo];
+    if (!to) return;
+    const base = from?.value || btn.dataset.dateNow;
+    const start = base ? new Date(base) : new Date();
+    start.setDate(start.getDate() + Number(btn.dataset.dateAdd));
+    const pad = (n) => String(n).padStart(2, '0');
+    to.value = `${start.getFullYear()}-${pad(start.getMonth() + 1)}-${pad(start.getDate())}T${pad(start.getHours())}:${pad(start.getMinutes())}`;
+    to.dispatchEvent(new Event('change', { bubbles: true }));
+});
+
 // Pedir confirmação antes de enviar: <form data-confirm="Tem certeza?"> ou <button data-confirm="...">
 document.addEventListener('submit', (e) => {
     const form = e.target.closest('form[data-confirm]');
@@ -231,6 +430,20 @@ document.addEventListener('click', (e) => {
     const confirmable = e.target.closest('button[data-confirm], a[data-confirm]');
     if (confirmable && !window.confirm(confirmable.dataset.confirm)) {
         e.preventDefault();
+        return;
+    }
+
+    // Preencher campo: <button data-fill-target="#campo" data-fill-text="..."> põe o texto no campo
+    // (pede confirmação se já houver algo escrito) e deixa o cursor no fim para editar.
+    const fill = e.target.closest('[data-fill-target]');
+    if (fill) {
+        const field = document.querySelector(fill.dataset.fillTarget);
+        if (field && (field.value.trim() === '' || window.confirm('Substituir o texto que já está escrito?'))) {
+            field.value = fill.dataset.fillText;
+            field.focus();
+            field.setSelectionRange(field.value.length, field.value.length);
+            field.dispatchEvent(new Event('input', { bubbles: true }));
+        }
         return;
     }
 
@@ -332,3 +545,30 @@ document.querySelectorAll('select[data-enables]').forEach((select) => {
     sync();
 });
 
+// Conferir conta no ajuste de coins: <input data-coin-lookup="url" data-coin-lookup-target="#saida">.
+// Ao sair do campo, busca a conta e mostra o nome e o saldo (ou avisa que não existe).
+document.addEventListener('change', async (e) => {
+    const input = e.target.closest('[data-coin-lookup]');
+    if (!input) return;
+    const out = document.querySelector(input.dataset.coinLookupTarget);
+    if (!out) return;
+    const key = input.value.trim();
+    if (key === '') { out.hidden = true; return; }
+    out.hidden = false;
+    out.className = '-mt-2 text-[11px] text-muted';
+    out.textContent = 'Procurando a conta...';
+    try {
+        const res = await fetch(`${input.dataset.coinLookup}?account=${encodeURIComponent(key)}`, { headers: { Accept: 'application/json' } });
+        const data = await res.json();
+        const n = (v) => Number(v).toLocaleString('pt-BR');
+        if (data.found) {
+            out.className = '-mt-2 text-[11px] text-success';
+            out.textContent = `Conta ${data.name}: ${n(data.coins_transferable)} transferíveis e ${n(data.coins)} não transferíveis.`;
+        } else {
+            out.className = '-mt-2 text-[11px] text-danger';
+            out.textContent = 'Nenhuma conta com esse número, nome ou e-mail.';
+        }
+    } catch {
+        out.hidden = true;
+    }
+});

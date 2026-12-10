@@ -62,7 +62,19 @@ class AdminNewsTest extends TestCase
         $this->get('/admin/news')->assertOk()->assertSee('Artigo Publicado')->assertSee('Aviso Rapido')->assertSee('Rascunho')->assertSee('Agendada');
         $this->get('/admin/news?status=draft')->assertOk()->assertSee('Artigo Rascunho')->assertDontSee('Artigo Publicado');
         $this->get('/admin/news?status=scheduled')->assertOk()->assertSee('Artigo Futuro')->assertDontSee('Artigo Rascunho');
-        $this->get('/admin/news?type=ticker')->assertOk()->assertSee('Aviso Rapido')->assertDontSee('Artigo Publicado');
+        $this->get('/admin/news?type=ticker')->assertOk()->assertSee('Aviso Rapido')->assertDontSee('Artigo Publicado')
+            ->assertSee('Nova atualização');
+    }
+
+    public function test_compendium_tab_and_summary_search(): void
+    {
+        News::factory()->create(['title' => 'No Compendium', 'compendium' => 'SUPPORT']);
+        News::factory()->ticker()->create(['title' => 'Aviso', 'summary' => 'Servidor reinicia às 6h.']);
+        $this->actingAs($this->staff());
+
+        $this->get('/admin/news?type=compendium')->assertOk()->assertSee('No Compendium')->assertDontSee('Aviso');
+        $this->get('/admin/news?search=reinicia')->assertOk()->assertSee('Aviso')->assertDontSee('No Compendium');
+        $this->get('/admin/news/create?type=hint')->assertOk()->assertSee('value="hint" class="sr-only" checked', false);
     }
 
     public function test_create_publishes_now_generates_slug_and_audits(): void
@@ -123,6 +135,35 @@ class AdminNewsTest extends TestCase
         $this->assertSame('Novo Título', $news->fresh()->title);
         $log = StaffAuditLog::where('action', 'news.update')->sole();
         $this->assertSame(['title'], $log->data['changed']);
+    }
+
+    public function test_compendium_group_sets_the_category_of_the_news_inside_it(): void
+    {
+        $guide = News::factory()->create(['compendium' => 'PLAYER GUIDE']);
+        $outside = News::factory()->create();
+
+        $this->actingAs($this->staff())
+            ->post(route('admin.news.store'), $this->payload(['compendium' => 'SUPPORT', 'compendium_parent_id' => $guide->id]))
+            ->assertSessionHasNoErrors();
+        $chapter = News::latest('id')->first();
+        $this->assertSame([$guide->id, 'PLAYER GUIDE'], [$chapter->compendium_parent_id, $chapter->compendium]);
+
+        $this->post(route('admin.news.store'), $this->payload(['title' => 'Outra', 'compendium' => 'SUPPORT', 'compendium_parent_id' => $outside->id]))
+            ->assertSessionHasErrors('compendium_parent_id');
+
+        $guide->update(['compendium' => 'USEFUL INFO']);
+        $this->assertSame('USEFUL INFO', $chapter->fresh()->compendium);
+    }
+
+    public function test_hint_needs_no_category_and_saves_its_image(): void
+    {
+        $this->actingAs($this->staff());
+        $hint = ['type' => 'hint', 'title' => 'Montaria', 'summary' => 'Use a sela.', 'status' => 'published'];
+
+        $this->post(route('admin.news.store'), $hint + ['image' => 'montaria.png'])->assertSessionHasErrors('image');
+        $this->post(route('admin.news.store'), $hint + ['image' => '/images/hints/montaria.png'])->assertSessionHasNoErrors();
+
+        $this->assertSame('/images/hints/montaria.png', News::sole()->image);
     }
 
     public function test_delete_removes_and_audits(): void

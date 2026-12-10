@@ -7,6 +7,7 @@ use App\Models\Canary\Account;
 use App\Models\StaffAuditLog;
 use App\Models\StaffMember;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class AdminStaffTest extends TestCase
@@ -118,6 +119,32 @@ class AdminStaffTest extends TestCase
         $this->assertModelMissing($gm);
         $this->assertDatabaseHas('staff_audit_logs', ['action' => 'staff.revoke', 'target_id' => $gm->account_id, 'reason' => 'Saiu do projeto']);
         $this->actingAs(Account::find($gm->account_id))->get('/admin')->assertForbidden();
+    }
+
+    public function test_list_flags_missing_two_factor_and_inactive_members_and_edit_shows_their_actions(): void
+    {
+        config(['ot.admin.require_two_factor' => true]);
+        $admin = $this->admin();
+        DB::table('account_two_factor')->insert(['account_id' => $admin->id, 'method' => 'app', 'secret' => 'X', 'created_at' => now(), 'updated_at' => now()]);
+        $gm = $this->member('gm', StaffRole::GameMaster);
+        $gm->forceFill(['created_at' => now()->subDays(60)])->save();
+        StaffAuditLog::record('ticket.reply', ['type' => 'ticket', 'id' => 7, 'label' => 'Ticket #7'], actor: Account::find($gm->account_id));
+        $this->actingAs($admin);
+
+        $this->get('/admin/staff')->assertOk()
+            ->assertSee('Sem verificação em 2 etapas')->assertSee('Desligada')->assertSee('1 ação em 30 dias')
+            ->assertSee('Últimas mudanças na equipe');
+        $this->get("/admin/staff/{$gm->id}/edit")->assertOk()
+            ->assertSee('Últimas ações no painel')->assertSee('Ticket #7')->assertSee('desligada')->assertSee('Banir e desbanir');
+    }
+
+    public function test_member_without_recent_actions_is_marked_inactive(): void
+    {
+        $gm = $this->member('gm', StaffRole::GameMaster);
+        $gm->forceFill(['created_at' => now()->subDays(60)])->save();
+        $this->actingAs($this->admin());
+
+        $this->get('/admin/staff')->assertOk()->assertSeeInOrder(['gm', 'Nunca', 'Inativo']);
     }
 
     public function test_nobody_changes_or_removes_themselves(): void

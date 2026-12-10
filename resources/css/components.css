@@ -117,6 +117,26 @@
     .rt-input-error { border-color: var(--color-danger); }
     .rt-input:disabled { cursor: not-allowed; color: var(--text-muted); background: color-mix(in oklab, var(--box-inner-bg) 70%, black 6%); }
     .rt-hint { margin-top: .25rem; font-size: 10px; color: var(--text-muted); }
+
+    /* Opção em cartão (<x-form.choice>): rádio escondido, cartão inteiro clicável. */
+    .rt-choice {
+        display: flex; align-items: flex-start; gap: .6rem; padding: .6rem .7rem; cursor: pointer;
+        background: var(--color-parchment); border: 1px solid var(--color-line); border-radius: .375rem;
+        transition: background-color .15s, border-color .15s, box-shadow .15s;
+    }
+    .rt-choice:hover { background: color-mix(in oklab, var(--color-surface) 35%, var(--color-parchment)); }
+    .rt-choice:has(input:focus-visible) { outline: 2px solid var(--color-link); outline-offset: 1px; }
+    .rt-choice:has(input:checked) {
+        background: color-mix(in oklab, var(--color-secondary) 8%, var(--color-parchment));
+        border-color: var(--color-secondary); box-shadow: 0 0 0 1px var(--color-secondary);
+    }
+    .rt-choice-icon {
+        display: grid; flex-shrink: 0; place-items: center; width: 28px; height: 28px; color: var(--color-muted);
+        background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 999px;
+    }
+    .rt-choice:has(input:checked) .rt-choice-icon { color: var(--color-on-dark); background: var(--color-secondary); border-color: var(--color-secondary-dark); }
+    .rt-choice-title { display: block; font-size: 12px; font-weight: 700; }
+    .rt-choice-desc { display: block; margin-top: .1rem; font-size: 11px; line-height: 1.35; color: var(--color-muted); }
     .rt-error { margin-top: .25rem; font-size: 11px; font-weight: 500; color: var(--color-danger); }
 
     /* Controle compacto de filtros (selects e inputs das listas: rankings, bazar, guildas...) */
@@ -348,6 +368,63 @@
     .rt-admin-chip.is-alert:not([aria-current]) { color: var(--color-danger); border-color: color-mix(in srgb, var(--color-danger) 45%, transparent); }
 
     /* Números do painel (<x-admin.kpi>). */
+    /* Lista editável de opções (<x-form.option-list>). */
+    .rt-option-list-items { display: grid; gap: .375rem; }
+    .rt-option-row { display: flex; align-items: center; gap: .375rem; }
+    .rt-option-row-number {
+        flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; font-size: 11px; font-weight: 700;
+        color: var(--color-secondary); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 999px;
+    }
+    .rt-option-row-actions { flex: none; display: flex; gap: .25rem; }
+    .rt-option-row-details { align-items: flex-start; }
+    .rt-option-row-details .rt-option-row-number { margin-top: .4rem; }
+    .rt-option-image {
+        flex: none; display: grid; place-items: center; width: 4rem; height: 4rem; overflow: hidden; cursor: pointer;
+        color: var(--color-muted); background: var(--color-surface); border: 1px dashed var(--color-line); border-radius: .25rem;
+    }
+    .rt-option-image:hover, .rt-option-image:focus-within { border-color: var(--color-secondary); color: var(--color-secondary); }
+    .rt-option-image img { width: 100%; height: 100%; object-fit: cover; }
+    .rt-input-sm { padding: .3rem .6rem; font-size: 11px; }
+    @media (max-width: 640px) {
+        .rt-option-row-details { flex-wrap: wrap; }
+        .rt-option-row-details .rt-option-row-actions { width: 100%; justify-content: flex-end; }
+    }
+    .rt-option-row-actions .rt-btn:disabled { opacity: .35; cursor: default; }
+
+    /* Enquete com imagens: opções em cartões (imagem em cima, texto embaixo). */
+    .rt-poll-cards { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
+    .rt-poll-card { flex-direction: column; padding: .4rem; }
+    .rt-poll-card-image {
+        position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; overflow: hidden;
+        background: var(--color-surface); border: 1px solid var(--color-line); border-radius: .2rem;
+    }
+    .rt-poll-card-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+    /* Barra de andamento (período de uma enquete etc.). */
+    .rt-admin-progress { display: block; height: 6px; overflow: hidden; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 999px; }
+    .rt-admin-progress > span { display: block; height: 100%; background: linear-gradient(to right, var(--color-secondary), var(--color-secondary-light)); }
+    /* Mini gráfico de colunas (votos por dia): cada <span> é um dia, com altura em %. */
+    .rt-admin-daybars { display: flex; align-items: flex-end; gap: 2px; height: 56px; padding: 2px; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: .25rem; }
+    .rt-admin-daybars > span { flex: 1; min-width: 2px; background: var(--color-secondary); border-radius: 2px 2px 0 0; }
+    .rt-admin-daybars > span.is-empty { background: color-mix(in oklab, var(--color-secondary) 20%, transparent); }
+    /* Barras duplas por dia (entradas em verde, saídas em vermelho), ex.: fluxo de coins. */
+    .rt-admin-flowbars { display: flex; align-items: flex-end; gap: 2px; height: 7rem; padding: 2px; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: .25rem; }
+    .rt-admin-flowbars > span { flex: 1; display: flex; align-items: flex-end; gap: 1px; height: 100%; min-width: 3px; }
+    .rt-admin-flowbars > span > i { flex: 1; min-height: 1px; border-radius: 2px 2px 0 0; }
+    .rt-admin-flowbars .is-in, .rt-admin-flowbars-key.is-in { background: var(--color-success); }
+    .rt-admin-flowbars .is-out, .rt-admin-flowbars-key.is-out { background: var(--color-danger); }
+    .rt-admin-flowbars-key { display: inline-block; width: .6rem; height: .6rem; border-radius: 2px; }
+    /* Linha do tempo horizontal (ex.: andamento do pedido): bolinha + rótulo + data; vira coluna no celular. */
+    .rt-admin-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; }
+    .rt-admin-steps > li { position: relative; display: flex; flex-direction: column; gap: .15rem; padding-top: 2rem; color: var(--color-muted); }
+    .rt-admin-steps > li::before { content: ''; position: absolute; top: .8rem; left: 1.75rem; right: -.75rem; height: 2px; background: var(--color-line); }
+    .rt-admin-steps > li:last-child::before { display: none; }
+    .rt-admin-steps > li.is-done { color: var(--color-ink); }
+    .rt-admin-steps > li.is-done::before { background: var(--color-success); }
+    .rt-admin-steps-dot { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 999px; background: var(--color-surface); border: 1px solid var(--color-line); color: var(--color-muted); }
+    .rt-admin-steps > li.is-done .rt-admin-steps-dot { background: var(--color-success); border-color: var(--color-success); color: var(--color-on-dark); }
+    .rt-admin-steps > li.is-bad .rt-admin-steps-dot { background: var(--color-danger); border-color: var(--color-danger); color: var(--color-on-dark); }
+
     /* Cartão de número: mesma moldura de bronze dos cards; ícone num medalhão azul como a faixa de título. */
     .rt-admin-kpi {
         position: relative; display: flex; flex-direction: column; gap: .15rem; min-width: 0; min-height: 6.25rem;
@@ -373,6 +450,8 @@
     a.rt-admin-kpi:hover .rt-admin-kpi-go { color: var(--color-link); opacity: 1; transform: translate(1px, -1px); }
     .rt-admin-kpi.is-alert .rt-admin-kpi-icon { background: radial-gradient(circle at 35% 30%, var(--color-danger), var(--color-blood)); }
     .rt-admin-kpi.is-alert .rt-admin-kpi-hint { font-weight: 600; color: var(--color-danger); }
+    /* Linha de tabela que pede atenção (ex.: ticket esperando há mais de 24 h): faixa vermelha à esquerda. */
+    .rt-admin-row-alert > td:first-child { box-shadow: inset 3px 0 0 var(--color-danger); }
 
     /* Lista "Precisa de atenção" (<x-admin.attention>). */
     .rt-admin-attention > li + li { border-top: 1px solid var(--color-line); }

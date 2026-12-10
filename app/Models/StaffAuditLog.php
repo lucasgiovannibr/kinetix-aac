@@ -36,12 +36,30 @@ class StaffAuditLog extends Model
         'ticket.reply' => 'Ticket respondido',
         'ticket.close' => 'Ticket fechado',
         'ticket.reopen' => 'Ticket reaberto',
+        'ticket.note' => 'Nota interna no ticket',
+        'ticket.assign' => 'Ticket atribuído',
+        'ticket.category' => 'Categoria do ticket alterada',
+        'ticket.priority' => 'Prioridade do ticket alterada',
+        'ticket.unassign' => 'Ticket largado',
+        'ticket.merge' => 'Tickets mesclados',
+        'ticket.issue' => 'Ticket ligado a problema conhecido',
+        'issue.create' => 'Problema conhecido publicado',
+        'issue.update' => 'Problema conhecido editado',
+        'issue.resolve' => 'Problema conhecido resolvido',
+        'issue.delete' => 'Problema conhecido excluído',
         'coins.adjust' => 'Coins ajustadas',
+        'coins.export' => 'Extrato de coins exportado (CSV)',
         'order.credit' => 'Pedido creditado pela equipe',
+        'order.export' => 'Pedidos exportados (CSV)',
         'code.create' => 'Código de resgate criado',
         'code.disable' => 'Código de resgate desativado',
+        'code.update' => 'Código de resgate editado',
+        'code.export' => 'Códigos exportados (CSV)',
         'partner.approve' => 'Parceiro da Twitch aprovado',
         'partner.reject' => 'Parceiro da Twitch recusado',
+        'tutor.approve' => 'Tutor aprovado',
+        'tutor.reject' => 'Candidatura a tutor recusada',
+        'audit.export' => 'Log de auditoria exportado (CSV)',
     ];
 
     protected $guarded = [];
@@ -80,6 +98,46 @@ class StaffAuditLog extends Model
             'ip' => $request?->ip(),
             'user_agent' => $request ? mb_substr((string) $request->userAgent(), 0, 255) : null,
         ]);
+    }
+
+    /** Grupos de ações (prefixo do código da ação → nome), para os filtros rápidos do log. */
+    public const GROUPS = [
+        'staff' => 'Equipe', 'account' => 'Contas', 'players' => 'Jogadores', 'coins' => 'Coins', 'order' => 'Pagamentos', 'audit' => 'Auditoria',
+        'code' => 'Códigos', 'ticket' => 'Tickets', 'news' => 'Notícias', 'changelog' => 'Changelog', 'poll' => 'Enquetes',
+        'partner' => 'Parceiros',
+    ];
+
+    /** Ações que mexem em dinheiro, acesso ou punição: aparecem destacadas no log. */
+    public const SENSITIVE = ['staff.grant', 'staff.revoke', 'staff.update', 'coins.adjust', 'order.credit', 'players.ban', 'players.unban'];
+
+    /** Páginas do painel de cada tipo de alvo: [rota, parâmetro, permissão]. */
+    private const TARGET_PAGES = [
+        'account' => ['admin.players.show', 'account', 'players.view'],
+        'ticket' => ['admin.tickets.show', 'ticket', 'tickets.reply'],
+        'order' => ['admin.payments.show', 'order', 'payments.view'],
+        'game_code' => ['admin.codes.show', 'code', 'codes.manage'],
+        'poll' => ['admin.polls.show', 'poll', 'polls.manage'],
+        'news' => ['admin.news.edit', 'news', 'news.manage'],
+        'changelog' => ['admin.changelog.edit', 'changelog', 'news.manage'],
+    ];
+
+    public function isSensitive(): bool
+    {
+        return in_array($this->action, self::SENSITIVE, true);
+    }
+
+    /**
+     * Link para a página do alvo no painel, se existir e se a conta puder abrir.
+     * Ações de exclusão não têm link: o alvo não existe mais.
+     */
+    public function targetUrl(?Account $viewer): ?string
+    {
+        $page = self::TARGET_PAGES[$this->target_type] ?? null;
+        if (! $page || ! $this->target_id || str_ends_with($this->action, '.delete') || ! $viewer?->can($page[2])) {
+            return null;
+        }
+
+        return route($page[0], [$page[1] => $this->target_id]);
     }
 
     public function actionLabel(): string
@@ -123,7 +181,7 @@ class StaffAuditLog extends Model
         'options' => 'Opções', 'votes' => 'Votos', 'results' => 'Resultado',
         'status' => 'Situação', 'type' => 'Tipo', 'published_at' => 'Publicada em', 'amount' => 'Quantidade',
         'coin_type' => 'Tipo de coin', 'balance' => 'Saldo', 'count' => 'Códigos criados', 'max_uses' => 'Usos por código',
-        'codes' => 'Códigos', 'coins' => 'Coins creditadas', 'vip' => 'VIP creditado',
+        'codes' => 'Códigos', 'coins' => 'Coins creditadas', 'vip' => 'VIP creditado', 'filters' => 'Filtros',
     ];
 
     private static function formatValue(string $key, mixed $value): string

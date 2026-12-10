@@ -81,6 +81,68 @@ class AdminFinanceTest extends TestCase
             ->assertSee('R$ 10,00 + 25,00 USD');
     }
 
+    public function test_period_filter_and_csv_export_follow_the_list_filters(): void
+    {
+        $buyer = $this->account('buyer');
+        $this->order($buyer, ['product_name' => 'Compra antiga', 'created_at' => now()->subDays(40), 'coins_credited_at' => now()]);
+        $this->order($buyer, ['product_name' => 'Compra recente', 'amount' => 1990, 'coins_credited_at' => now()]);
+        $staff = $this->staff();
+        $from = now()->subDays(7)->format('Y-m-d');
+
+        $this->actingAs($staff)->get("/admin/payments?from={$from}")->assertOk()
+            ->assertSee('Compra recente')->assertDontSee('Compra antiga')->assertSee('Receita por dia')->assertSee('O que vendeu no mês');
+
+        $csv = $this->get("/admin/payments/export?from={$from}")->assertOk()->streamedContent();
+        $this->assertStringContainsString('buyer;"Compra recente";Coins;19,90;BRL;Pago;250;0;Sim', $csv);
+        $this->assertStringNotContainsString('Compra antiga', $csv);
+        $this->assertDatabaseHas('staff_audit_logs', ['action' => 'order.export', 'account_id' => $staff->id]);
+    }
+
+    public function test_order_page_shows_progress_and_the_account_other_orders(): void
+    {
+        $buyer = $this->account('buyer');
+        $first = $this->order($buyer, ['product_name' => 'Primeira compra', 'coins_credited_at' => now()]);
+        $order = $this->order($buyer, ['product_name' => 'VIP 30 dias', 'coins' => 0, 'vip_days' => 30, 'amount' => 2500]);
+
+        $this->actingAs($this->staff())->get("/admin/payments/{$order->id}")->assertOk()
+            ->assertSeeInOrder(['Pedido criado', 'Pagamento confirmado', '30 dias de VIP creditados', 'Pendente'])
+            ->assertSee("#{$first->id}")->assertSee('Primeira compra')->assertSee('R$ 35,00');
+    }
+
+    public function test_coin_page_summarises_sources_and_filters_large_and_other_movements(): void
+    {
+        $player = $this->account('player', ['coins_transferable' => 300, 'coins' => 50]);
+        $tx = fn (int $type, int $amount, string $description, string $when = 'now') => DB::connection('canary')->table('coins_transactions')->insert([
+            'account_id' => $player->id, 'type' => $type, 'coin_type' => 3, 'amount' => $amount, 'description' => $description, 'timestamp' => now()->modify($when),
+        ]);
+        $tx(1, 250, 'Loja do site: pedido #1');
+        $tx(1, 9000, 'Ajuste da equipe: evento');
+        $tx(2, 40, 'Comprou no Store do jogo');
+        $tx(1, 70, 'Loja do site: pedido antigo', '-60 days');
+        $this->actingAs($this->staff());
+
+        $this->get('/admin/coins')->assertOk()
+            ->assertSee('Em circulação')->assertSee('350')->assertSee('De onde vieram neste mês')->assertSee('Outros (jogo, servidor)');
+        $this->get('/admin/coins?large=1')->assertSee('Ajuste da equipe: evento')->assertDontSee('Loja do site: pedido #1');
+        $this->get('/admin/coins?source=other')->assertSee('Comprou no Store do jogo')->assertDontSee('Ajuste da equipe: evento');
+        $this->get('/admin/coins?from='.now()->subDays(7)->format('Y-m-d'))->assertSee('Loja do site: pedido #1')->assertDontSee('pedido antigo');
+
+        $csv = $this->get('/admin/coins/export?source=shop')->assertOk()->streamedContent();
+        $this->assertStringContainsString('player;"Loja do site: pedido #1";Transferíveis;250;', $csv);
+        $this->assertStringNotContainsString('Ajuste da equipe', $csv);
+    }
+
+    public function test_adjust_form_lookup_shows_the_account_balance_to_coin_managers_only(): void
+    {
+        $this->account('player', ['coins_transferable' => 1200, 'coins' => 30]);
+
+        $this->actingAs($this->staff())->getJson('/admin/coins/lookup?account=player')
+            ->assertExactJson(['found' => true, 'name' => 'player', 'coins_transferable' => 1200, 'coins' => 30]);
+        $this->getJson('/admin/coins/lookup?account=ninguem')->assertExactJson(['found' => false]);
+
+        $this->actingAs($this->staff(StaffRole::CommunityManager))->getJson('/admin/coins/lookup?account=player')->assertForbidden();
+    }
+
     public function test_staff_can_credit_a_paid_order_again(): void
     {
         $buyer = $this->account('buyer', ['coins_transferable' => 10]);

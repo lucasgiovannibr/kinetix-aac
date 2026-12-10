@@ -6,6 +6,7 @@ use App\Models\Canary\PlayerOnline;
 use App\Models\ShopOrder;
 use App\Models\ShopSubscription;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -65,6 +66,27 @@ class Shop
         $value = number_format($cents / 100, 2, ',', '.');
 
         return $currency === 'BRL' ? "R$ {$value}" : "{$value} {$currency}";
+    }
+
+    /**
+     * Receita paga por dia nos últimos 30 dias, só numa moeda (centavos).
+     *
+     * @return list<array{date: Carbon, cents: int}>
+     */
+    public static function dailyRevenue(string $currency): array
+    {
+        $tz = config('app.timezone');
+        $start = now()->setTimezone($tz)->subDays(29)->startOfDay();
+        $sums = ShopOrder::where('status', 'paid')->where('currency', $currency)->where('paid_at', '>=', $start)
+            ->get(['paid_at', 'amount'])
+            ->groupBy(fn ($o) => $o->paid_at->setTimezone($tz)->format('Y-m-d'))
+            ->map->sum('amount');
+
+        return collect(range(0, 29))->map(function (int $i) use ($start, $sums) {
+            $date = $start->copy()->addDays($i);
+
+            return ['date' => $date, 'cents' => (int) ($sums[$date->format('Y-m-d')] ?? 0)];
+        })->all();
     }
 
     /**

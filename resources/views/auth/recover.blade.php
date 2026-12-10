@@ -27,4 +27,9 @@
             </div>
         </form>
     </x-panel>
+
+    <x-panel title="Sem e-mail e sem Recovery Key" icon="shield-question">
+        <p class="text-xs mb-3">Perdeu o acesso ao e-mail e não tem a Recovery Key? Abra um pedido de recuperação: a equipe confere as provas de que a conta é sua e responde no e-mail que você informar.</p>
+        <x-button :href="route('support.recovery')" variant="secondary" icon="life-buoy">Pedir recuperação à equipe</x-button>
+    </x-panel>
 @endsection

@@ -35,10 +35,18 @@ class PlayerController extends Controller
     {
         $this->authorizeView();
         $search = mb_substr(trim((string) $request->query('q')), 0, 60);
+        $filter = array_key_exists($f = (string) $request->query('filter'), AccountLookup::FILTERS) ? $f : 'all';
+        $sort = array_key_exists($o = (string) $request->query('sort'), AccountLookup::SORTS) ? $o : 'recent';
 
         return view('admin.players.index', [
             'search' => $search,
-            'accounts' => AccountLookup::search($search),
+            'filter' => $filter,
+            'sort' => $sort,
+            'filters' => AccountLookup::FILTERS,
+            'sorts' => AccountLookup::SORTS,
+            'accounts' => AccountLookup::search($search, $filter, $sort),
+            'overview' => AccountLookup::overview(),
+            'isIp' => (bool) filter_var($search, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4),
         ]);
     }
 

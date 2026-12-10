@@ -32,7 +32,7 @@ enum StaffPermission: string
             self::CoinsManage => 'Dar e tirar coins',
             self::CodesManage => 'Criar códigos de resgate',
             self::BazaarView => 'Consultar o Char Bazaar',
-            self::PartnersManage => 'Avaliar parceiros da Twitch',
+            self::PartnersManage => 'Avaliar parceiros da Twitch e tutores',
             self::AuditView => 'Ver o log de auditoria',
             self::StaffManage => 'Gerenciar a equipe',
         };

@@ -1,6 +1,7 @@
 @props(['account' => null])
 {{--
     Formulário de ajuste manual de coins (POST admin.coins.adjust). Com uma conta, o campo Conta some.
+    Sem conta, ao sair do campo Conta o saldo dela aparece embaixo (admin.coins.lookup), para conferir antes de aplicar.
     Só para quem tem a permissão coins.manage.
 
     Props:
@@ -15,7 +16,9 @@
     @if ($account)
         <input type="hidden" name="account" value="{{ $account->id }}">
     @else
-        <x-field name="account" label="Conta" icon="user" maxlength="255" mark="required" required hint="Número, nome ou e-mail exatos da conta." />
+        <x-field name="account" label="Conta" icon="user" maxlength="255" mark="required" required hint="Número, nome ou e-mail exatos da conta."
+            data-coin-lookup="{{ route('admin.coins.lookup') }}" data-coin-lookup-target="#coin-lookup-result" autocomplete="off" />
+        <p id="coin-lookup-result" class="-mt-2 text-[11px]" aria-live="polite" hidden></p>
     @endif
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <x-form-select name="operation" label="Operação" :options="['add' => 'Dar coins', 'remove' => 'Tirar coins']" selected="add" />

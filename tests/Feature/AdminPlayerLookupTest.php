@@ -72,6 +72,24 @@ class AdminPlayerLookupTest extends TestCase
         $this->get('/admin/players?q=%25')->assertOk()->assertSee('Nenhuma conta encontrada.');
     }
 
+    public function test_list_filters_by_online_banned_and_new_and_searches_by_ip(): void
+    {
+        $online = $this->account('onlineacc');
+        DB::connection('canary')->table('players_online')->insert(['player_id' => $this->character($online, 'Mr Online', ['lastip' => self::IP])]);
+        $banned = $this->account('bannedacc');
+        DB::connection('canary')->table('account_bans')->insert(['account_id' => $banned->id, 'reason' => 'Bot', 'banned_at' => time(), 'expires_at' => 0, 'banned_by' => 0]);
+        $fresh = $this->account('freshacc', ['creation' => time() - 3600]);
+        $this->character($fresh, 'Big Level', ['level' => 900]);
+        $this->actingAs($this->staff());
+
+        $this->get('/admin/players')->assertOk()->assertSee('Contas criadas por dia')->assertSee('Online agora');
+        $this->get('/admin/players?filter=online')->assertOk()->assertSee('onlineacc')->assertDontSee('bannedacc')->assertDontSee('freshacc');
+        $this->get('/admin/players?filter=banned')->assertOk()->assertSee('bannedacc')->assertDontSee('onlineacc');
+        $this->get('/admin/players?filter=new')->assertOk()->assertSee('freshacc')->assertDontSee('bannedacc');
+        $this->get('/admin/players?q=10.0.0.5')->assertOk()->assertSee('onlineacc')->assertSee('entrou por último no jogo pelo IP')->assertDontSee('freshacc');
+        $this->get('/admin/players?sort=level')->assertOk()->assertSeeInOrder(['freshacc', 'onlineacc']);
+    }
+
     public function test_account_page_tabs_show_characters_bans_ips_orders_and_tickets(): void
     {
         $target = $this->account('targetacc', ['premdays' => 12, 'coins' => 50, 'coins_transferable' => 300]);

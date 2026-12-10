@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Canary\Account;
+use App\Models\News;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -96,10 +97,44 @@ class ClientLoginTest extends TestCase
         $this->login([], '/login.php')->assertOk()->assertJsonPath('playdata.characters.0.name', 'Sir Test');
     }
 
-    public function test_unsupported_type_and_news(): void
+    public function test_unsupported_type_is_rejected(): void
     {
         $this->postJson('/api/login', ['type' => 'whatever'])->assertOk()->assertJsonPath('errorCode', 3002);
-        $this->postJson('/api/login', ['type' => 'news'])->assertOk()->assertJsonPath('errorCode', 2);
+    }
+
+    public function test_news_lists_published_compendium_entries_with_groups(): void
+    {
+        $guide = News::factory()->create(['title' => 'Guia', 'compendium' => 'PLAYER GUIDE', 'body' => '<p><img src="/images/a.png"></p>']);
+        News::factory()->create(['title' => 'Capítulo 1', 'compendium' => 'PLAYER GUIDE', 'compendium_parent_id' => $guide->id]);
+        News::factory()->ticker()->create(['title' => 'Novo boss', 'summary' => 'Chegou.', 'compendium' => 'MAJOR UPDATES']);
+        News::factory()->create(['title' => 'Só no site']);
+        News::factory()->draft()->create(['title' => 'Rascunho', 'compendium' => 'SUPPORT']);
+
+        $response = $this->postJson('/api/login', ['type' => 'news'])->assertOk();
+        $entries = collect($response->json('gamenews'))->keyBy('headline');
+
+        $this->assertSame(['Capítulo 1', 'Guia', 'Novo boss'], $entries->keys()->sort()->values()->all());
+        $this->assertSame('GROUP HEADER', $entries['Guia']['type']);
+        $this->assertSame($guide->id, $entries['Capítulo 1']['groupheaderid']);
+        $this->assertSame('REGULAR', $entries['Novo boss']['type']);
+        $this->assertSame('<p>Chegou.</p>', $entries['Novo boss']['message']);
+        $this->assertStringContainsString('src="'.url('/images/a.png').'"', $entries['Guia']['message']);
+        $this->assertGreaterThan(0, $response->json('lastupdatetimestamp'));
+        $this->postJson('/api/login', ['type' => 'newsviewed'])->assertOk()->assertJsonPath('success', true);
+    }
+
+    public function test_news_timestamp_advances_when_an_entry_leaves_the_compendium(): void
+    {
+        $this->travelTo(now()->subHour());
+        $news = News::factory()->create(['compendium' => 'USEFUL INFO']);
+        News::factory()->create(['compendium' => 'USEFUL INFO']);
+        $before = $this->postJson('/api/login', ['type' => 'news'])->json('lastupdatetimestamp');
+        $this->travelBack();
+
+        $news->update(['compendium' => null]);
+
+        $after = $this->postJson('/api/login', ['type' => 'news'])->json('lastupdatetimestamp');
+        $this->assertGreaterThan($before, $after);
     }
 
     public function test_cacheinfo_and_boostedcreature(): void

@@ -29,7 +29,7 @@ class TwitchPartner extends Command
 
             return self::FAILURE;
         }
-        $app->update(['status' => $this->option('reject') ? 'rejected' : 'approved', 'note' => $this->option('note')]);
+        $app->update(['status' => $this->option('reject') ? 'rejected' : 'approved', 'note' => $this->option('note'), 'decided_by' => null, 'decided_at' => now()]);
         $this->info("{$app->channel}: ".TwitchPartnerApplication::STATUSES[$app->status]);
 
         return self::SUCCESS;

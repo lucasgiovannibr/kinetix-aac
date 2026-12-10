@@ -5,6 +5,12 @@
 @section('content')
     <x-status />
 
+    @if ($knownIssues->isNotEmpty())
+        <x-panel title="Problemas Conhecidos" icon="triangle-alert">
+            <x-support.known-issues :issues="$knownIssues" />
+        </x-panel>
+    @endif
+
     <x-panel title="Tickets de Suporte" icon="ticket">
         <x-card as="form" method="GET" action="{{ route('support') }}" class="mb-3 grid grid-cols-2 sm:grid-cols-[1fr_1fr_1fr_1fr_auto] gap-2 items-end">
             <div>
@@ -49,19 +55,13 @@
                                 <td class="text-muted">#{{ $ticket->id }}</td>
                                 <td><a href="{{ route('account.tickets.show', $ticket) }}" class="rt-link font-semibold">{{ $ticket->subject }}</a></td>
                                 <td>{{ $ticket->categoryLabel() }}</td>
-                                <td class="whitespace-nowrap text-[11px]">{{ $ticket->updated_at->locale('pt_BR')->translatedFormat('d \d\e M. \d\e Y, H:i') }}</td>
+                                <td class="whitespace-nowrap text-[11px]">{{ ($ticket->last_reply_at ?? $ticket->created_at)->locale('pt_BR')->translatedFormat('d \d\e M. \d\e Y, H:i') }}</td>
                                 <td class="text-right"><x-ticket.status :ticket="$ticket" /></td>
                             </tr>
                         @endforeach
                     </tbody>
                 </x-table>
-            @if ($tickets->hasPages())
-                <nav class="mt-3 flex items-center justify-between border-t border-line pt-3">
-                    <x-button :href="$tickets->previousPageUrl()" :disabled="$tickets->onFirstPage()" type="button">Anterior</x-button>
-                    <span class="text-xs text-muted">{{ $tickets->currentPage() }} / {{ $tickets->lastPage() }}</span>
-                    <x-button :href="$tickets->nextPageUrl()" :disabled="! $tickets->hasMorePages()" type="button">Próxima</x-button>
-                </nav>
-            @endif
+            <x-pagination :paginator="$tickets" label="tickets" />
         @endif
     </x-panel>
 @endsection

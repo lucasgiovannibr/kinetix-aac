@@ -57,6 +57,8 @@ return [
             'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
             'prefix' => '',
             'prefix_indexes' => true,
+            // Fuso da sessão do MySQL, igual ao do site (colunas TIMESTAMP e NOW() em horário de Brasília).
+            'timezone' => env('DB_TIMEZONE', '-03:00'),
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
@@ -75,6 +77,8 @@ return [
             'charset' => 'utf8mb4',
             'collation' => 'utf8mb4_unicode_ci',
             'prefix' => '',
+            // Fuso da sessão do MySQL, igual ao do site (colunas TIMESTAMP e NOW() em horário de Brasília).
+            'timezone' => env('DB_TIMEZONE', '-03:00'),
             'strict' => false,
             'engine' => null,
         ],
@@ -92,6 +96,8 @@ return [
             'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
             'prefix' => '',
             'prefix_indexes' => true,
+            // Fuso da sessão do MySQL, igual ao do site (colunas TIMESTAMP e NOW() em horário de Brasília).
+            'timezone' => env('DB_TIMEZONE', '-03:00'),
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
