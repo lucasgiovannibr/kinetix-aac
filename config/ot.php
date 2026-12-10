@@ -234,6 +234,8 @@ return [
     // OT_ADMIN_REQUIRE_2FA=false só para desenvolvimento.
     'admin' => [
         'require_two_factor' => (bool) env('OT_ADMIN_REQUIRE_2FA', true),
+        // Ajuste manual de coins a partir deste valor (dar ou tirar) só vale depois que outra pessoa com coins.manage aprova. 0 = desligado.
+        'coins_approval_threshold' => (int) env('OT_ADMIN_COINS_APPROVAL', 1000),
     ],
 
     // Equipe (/team): nomes de staff que não aparecem na página.

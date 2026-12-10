@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\CoinApproval;
 use App\Models\DiscordAlert;
 use App\Models\FraudAlert;
 use App\Models\ShopOrder;
@@ -49,6 +50,8 @@ class DiscordAlerts
                 'O jogador pagou e não recebeu. Confira se a tarefa ot:shop-credit está rodando.')
             + self::batch('late_ticket', self::lateTickets(), 'Tickets fora do prazo', 'warning', route('admin.tickets'))
             + self::batch('fraud', self::fraudAlerts(), 'Alertas graves de fraude', 'danger', route('admin.fraud'))
+            + self::batch('coin_approval', self::coinApprovals(), 'Ajustes de coins esperando aprovação', 'warning', route('admin.coins.approvals'),
+                'Outra pessoa com permissão de dar coins precisa aprovar ou recusar.')
             + self::batch('reports', self::hotReports(), 'Denúncias acumuladas', 'warning', route('admin.reports'));
 
         DiscordAlert::where('sent_at', '<', now()->subDays(self::KEEP_DAYS))
@@ -148,6 +151,14 @@ class DiscordAlerts
     {
         return FraudAlert::open()->where('severity', 'danger')->oldest('id')->get()
             ->mapWithKeys(fn (FraudAlert $a) => ["fraud:{$a->id}" => "{$a->title} ({$a->ruleLabel()})"]);
+    }
+
+    /** @return Collection<string, string> */
+    private static function coinApprovals(): Collection
+    {
+        return CoinApproval::with('requester')->pending()->oldest('id')->get()
+            ->mapWithKeys(fn (CoinApproval $a) => ["coin_approval:{$a->id}" => ($a->amount > 0 ? 'Dar ' : 'Tirar ').number_format(abs($a->amount), 0, ',', '.')
+                ." coins · {$a->account_name} · pedido por ".($a->requester?->name ?? 'equipe')]);
     }
 
     /** @return Collection<string, string> */

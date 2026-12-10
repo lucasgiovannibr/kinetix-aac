@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AccountFreeze;
 use App\Models\AccountRequirement;
 use App\Models\Canary\Account;
+use App\Models\CoinApproval;
 use App\Models\FraudAlert;
 use App\Models\GameCode;
 use App\Models\ShopOrder;
@@ -130,6 +131,10 @@ class DashboardController extends Controller
         foreach (WorldHealth::down() as $down) {
             $items[] = ['label' => "{$down['world']->name} fora do ar desde ".$down['since']->format('d/m H:i'), 'icon' => 'server-crash', 'count' => 1,
                 'href' => route('admin.worlds', ['world' => $down['world']->slug]), 'variant' => 'danger'];
+        }
+        if ($can(StaffPermission::CoinsManage)) {
+            $items[] = ['label' => 'Ajustes de coins esperando aprovação', 'icon' => 'badge-check', 'count' => CoinApproval::pending()->count(),
+                'href' => route('admin.coins.approvals'), 'variant' => 'warning'];
         }
         if ($can(StaffPermission::PaymentsView)) {
             $items[] = ['label' => 'Alertas de fraude em aberto', 'icon' => 'shield-alert', 'count' => FraudAlert::open()->count(),

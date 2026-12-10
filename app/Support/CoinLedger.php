@@ -79,9 +79,11 @@ class CoinLedger
     /**
      * Dá (amount > 0) ou tira (amount < 0) coins de uma conta, registra no extrato do jogo e no log de auditoria.
      *
+     * @param  array<string, mixed>  $auditData  dados a mais no log (ex.: quem pediu, num ajuste aprovado por outra pessoa)
+     *
      * @throws ValidationException quando a conta não tem saldo para a retirada
      */
-    public static function adjust(Account $account, int $amount, string $column, string $reason): void
+    public static function adjust(Account $account, int $amount, string $column, string $reason, array $auditData = []): void
     {
         $coinType = self::COLUMNS[$column];
         $db = DB::connection('canary');
@@ -103,7 +105,7 @@ class CoinLedger
         });
 
         StaffAuditLog::record('coins.adjust', ['type' => 'account', 'id' => $account->id, 'label' => $account->name], $reason, [
-            'amount' => $amount, 'coin_type' => self::COIN_TYPES[$coinType], 'from' => $before, 'to' => $after,
+            'amount' => $amount, 'coin_type' => self::COIN_TYPES[$coinType], 'from' => $before, 'to' => $after, ...$auditData,
         ]);
     }
 

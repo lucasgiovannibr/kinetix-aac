@@ -90,7 +90,13 @@
         <div class="space-y-4">
             @if ($canAdjust)
                 <x-admin.card title="Ajustar coins" icon="coins">
-                    <x-admin.coin-adjust-form />
+                    @if ($pendingApprovals)
+                        <x-alert type="warning" class="mb-3">
+                            <x-number :value="$pendingApprovals" /> {{ $pendingApprovals === 1 ? 'ajuste esperando' : 'ajustes esperando' }} aprovação.
+                            <a href="{{ route('admin.coins.approvals') }}" class="font-semibold text-link underline">Ver pedidos</a>
+                        </x-alert>
+                    @endif
+                    <x-admin.coin-adjust-form :threshold="$approvalThreshold" />
                 </x-admin.card>
             @endif
 

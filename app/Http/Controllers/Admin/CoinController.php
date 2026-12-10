@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\StaffPermission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AdjustCoinsRequest;
+use App\Models\CoinApproval;
 use App\Models\StaffAuditLog;
 use App\Support\AccountLookup;
 use App\Support\CoinLedger;
@@ -50,6 +51,8 @@ class CoinController extends Controller
             'richest' => (clone $accounts)->selectRaw('id, name, coins, coins_transferable, coins + coins_transferable as total')->orderByDesc('total')->limit(8)->get(),
             'adjustments' => StaffAuditLog::with('actor')->where('action', 'coins.adjust')->latest('id')->limit(6)->get(),
             'canAdjust' => $request->user()->can(StaffPermission::CoinsManage->value),
+            'pendingApprovals' => CoinApproval::pending()->count(),
+            'approvalThreshold' => CoinApproval::threshold(),
         ]);
     }
 
@@ -108,9 +111,22 @@ class CoinController extends Controller
     {
         $account = $request->target();
         $amount = $request->signedAmount();
-        CoinLedger::adjust($account, $amount, $request->input('column'), $request->input('reason'));
-
         $what = number_format(abs($amount), 0, ',', '.').' coins';
+
+        if (CoinApproval::needsApproval($amount)) {
+            $approval = CoinApproval::create([
+                'account_id' => $account->id, 'account_name' => $account->name, 'amount' => $amount,
+                'column' => $request->input('column'), 'reason' => $request->input('reason'), 'requested_by' => $request->user()->id,
+            ]);
+            StaffAuditLog::record('coins.request', ['type' => 'account', 'id' => $account->id, 'label' => $account->name], $approval->reason, [
+                'approval' => $approval->id, 'amount' => $amount, 'coin_type' => $approval->coinTypeLabel(),
+            ]);
+
+            return back()->with('status', "Pedido de {$what} para {$account->name} enviado. Ajustes a partir de "
+                .number_format(CoinApproval::threshold(), 0, ',', '.').' coins só valem depois que outra pessoa da equipe aprova, em Aprovações de coins.');
+        }
+
+        CoinLedger::adjust($account, $amount, $request->input('column'), $request->input('reason'));
 
         return back()->with('status', $amount > 0 ? "{$what} dadas para {$account->name}." : "{$what} tiradas de {$account->name}.");
     }

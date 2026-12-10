@@ -446,6 +446,13 @@
         </div>
     </x-panel>
 
+    <x-panel title="Mudança de saldo de coins (x-admin.coin-change)" icon="coins">
+        <div class="flex flex-wrap gap-4 text-sm">
+            <x-admin.coin-change :amount="1500" type="Transferíveis" />
+            <x-admin.coin-change :amount="-300" />
+        </div>
+    </x-panel>
+
     <x-panel title="Extrato e ajuste de coins (x-admin.coin-ledger, x-admin.coin-adjust-form)" icon="coins">
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-[2fr_1fr]">
             <x-admin.coin-ledger :rows="collect([

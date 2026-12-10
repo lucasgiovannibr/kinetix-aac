@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\AccountRequirementController as AdminAccountRequi
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\BazaarController as AdminBazaarController;
 use App\Http\Controllers\Admin\ChangelogController as AdminChangelogController;
+use App\Http\Controllers\Admin\CoinApprovalController as AdminCoinApprovalController;
 use App\Http\Controllers\Admin\CoinController as AdminCoinController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DiscordAlertController as AdminDiscordAlertController;
@@ -385,6 +386,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
         Route::get('/coins/export', [AdminCoinController::class, 'export'])->name('coins.export');
         Route::get('/coins/lookup', [AdminCoinController::class, 'lookup'])->middleware('can:coins.manage')->name('coins.lookup');
         Route::post('/coins/adjust', [AdminCoinController::class, 'adjust'])->middleware('can:coins.manage')->name('coins.adjust');
+        Route::get('/coins/approvals', [AdminCoinApprovalController::class, 'index'])->name('coins.approvals');
+        Route::post('/coins/approvals/{approval}/approve', [AdminCoinApprovalController::class, 'approve'])->whereNumber('approval')->name('coins.approvals.approve');
+        Route::post('/coins/approvals/{approval}/reject', [AdminCoinApprovalController::class, 'reject'])->whereNumber('approval')->name('coins.approvals.reject');
+        Route::post('/coins/approvals/{approval}/cancel', [AdminCoinApprovalController::class, 'cancel'])->whereNumber('approval')->name('coins.approvals.cancel');
     });
     Route::middleware('can:codes.manage')->controller(AdminGameCodeController::class)->group(function () {
         Route::get('/codes', 'index')->name('codes');

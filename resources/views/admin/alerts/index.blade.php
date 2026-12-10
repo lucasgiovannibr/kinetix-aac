@@ -35,6 +35,7 @@
                     <tr><th>Pedido pago sem crédito</th><td>Pago há mais de {{ config('ot.alerts.uncredited_minutes') }} min e as coins ou o VIP ainda não entraram.</td></tr>
                     <tr><th>Ticket fora do prazo</th><td>Prioridade urgente ou alta sem resposta da equipe no prazo.</td></tr>
                     <tr><th>Fraude grave</th><td>Alerta novo de gravidade "Grave" no Antifraude.</td></tr>
+                    <tr><th>Aprovação de coins</th><td>Pedido novo de ajuste de coins esperando outra pessoa da equipe aprovar.</td></tr>
                     <tr><th>Denúncias acumuladas</th><td>Personagem com {{ config('ot.tickets.report_hot') }} ou mais denúncias em aberto.</td></tr>
                 </tbody>
             </x-table>

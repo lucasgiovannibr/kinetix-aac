@@ -73,6 +73,10 @@ class StaffAuditLog extends Model
         'issue.delete' => 'Problema conhecido excluído',
         'coins.adjust' => 'Coins ajustadas',
         'coins.export' => 'Extrato de coins exportado (CSV)',
+        'coins.request' => 'Ajuste de coins pedido (aguarda aprovação)',
+        'coins.approve' => 'Ajuste de coins aprovado',
+        'coins.reject' => 'Ajuste de coins recusado',
+        'coins.cancel' => 'Pedido de ajuste de coins cancelado',
         'order.credit' => 'Pedido creditado pela equipe',
         'order.export' => 'Pedidos exportados (CSV)',
         'code.create' => 'Código de resgate criado',
@@ -132,7 +136,7 @@ class StaffAuditLog extends Model
     ];
 
     /** Ações que mexem em dinheiro, acesso ou punição: aparecem destacadas no log. */
-    public const SENSITIVE = ['staff.grant', 'staff.revoke', 'staff.update', 'coins.adjust', 'order.credit', 'players.ban', 'players.unban', 'players.ipban', 'players.ipunban', 'players.namelock', 'players.unnamelock', 'account.freeze', 'account.unfreeze', 'account.2fa_disable', 'account.email_change', 'account.password_reset'];
+    public const SENSITIVE = ['staff.grant', 'staff.revoke', 'staff.update', 'coins.adjust', 'coins.approve', 'order.credit', 'players.ban', 'players.unban', 'players.ipban', 'players.ipunban', 'players.namelock', 'players.unnamelock', 'account.freeze', 'account.unfreeze', 'account.2fa_disable', 'account.email_change', 'account.password_reset'];
 
     /** Páginas do painel de cada tipo de alvo: [rota, parâmetro, permissão]. */
     private const TARGET_PAGES = [

@@ -16,6 +16,7 @@ class DiscordAlert extends Model
         'uncredited' => 'Pedido pago sem crédito',
         'late_ticket' => 'Ticket fora do prazo',
         'fraud' => 'Alerta grave de fraude',
+        'coin_approval' => 'Ajuste de coins esperando aprovação',
         'reports' => 'Denúncias acumuladas',
         'test' => 'Mensagem de teste',
     ];

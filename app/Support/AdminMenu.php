@@ -6,6 +6,7 @@ use App\Enums\StaffPermission;
 use App\Models\AccountFreeze;
 use App\Models\AccountRequirement;
 use App\Models\Canary\Account;
+use App\Models\CoinApproval;
 use App\Models\FraudAlert;
 use App\Models\KnownIssue;
 use App\Models\ShopOrder;
@@ -37,6 +38,7 @@ class AdminMenu
         'Financeiro' => [
             ['Pagamentos', 'receipt', 'admin.payments', StaffPermission::PaymentsView, 'uncredited'],
             ['Coins', 'coins', 'admin.coins', StaffPermission::PaymentsView, null],
+            ['Aprovações de coins', 'badge-check', 'admin.coins.approvals', StaffPermission::PaymentsView, 'coinApprovals'],
             ['Economia', 'chart-line', 'admin.economy', StaffPermission::PaymentsView, null],
             ['Antifraude', 'shield-alert', 'admin.fraud', StaffPermission::PaymentsView, 'fraud'],
             ['Códigos', 'ticket', 'admin.codes', StaffPermission::CodesManage, null],
@@ -71,6 +73,7 @@ class AdminMenu
     {
         $current = (string) Route::currentRouteName();
         $groups = [];
+        $activeRoute = self::activeRoute($current);
 
         foreach (self::ITEMS as $group => $items) {
             foreach ($items as [$label, $icon, $route, $permission, $counter]) {
@@ -82,13 +85,26 @@ class AdminMenu
                     'label' => $label,
                     'icon' => $icon,
                     'href' => $exists ? route($route) : null,
-                    'active' => $exists && ($current === $route || str_starts_with($current, $route.'.')),
+                    'active' => $exists && $route === $activeRoute,
                     'count' => $exists && $counter !== null ? (self::count($counter) ?: null) : null,
                 ];
             }
         }
 
         return $groups;
+    }
+
+    /**
+     * Item do menu da tela atual: a rota igual, ou a mais longa de que ela é filha (admin.coins.approvals marca
+     * "Aprovações de coins", não "Coins"; admin.players.show marca "Contas").
+     */
+    private static function activeRoute(string $current): ?string
+    {
+        $routes = array_merge(...array_map(fn (array $items) => array_column($items, 2), array_values(self::ITEMS)));
+        $matches = array_filter($routes, fn (string $route) => $current === $route || str_starts_with($current, $route.'.'));
+        usort($matches, fn (string $a, string $b) => strlen($b) <=> strlen($a));
+
+        return $matches[0] ?? null;
     }
 
     /** O que está esperando a equipe em cada item com contador. */
@@ -105,6 +121,7 @@ class AdminMenu
             'requirements' => AccountRequirement::overdue()->count(),
             'fraud' => FraudAlert::open()->count(),
             'worlds' => WorldHealth::down()->count(),
+            'coinApprovals' => CoinApproval::pending()->count(),
             default => 0,
         };
     }
