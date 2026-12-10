@@ -255,6 +255,7 @@ return [
         'player_id' => 'personagem',
         'due_days' => 'prazo',
         'note' => 'observação',
+        'outcome' => 'desfecho',
         'ip' => 'IP',
         'details' => 'detalhe',
         'unban_reason' => 'motivo',

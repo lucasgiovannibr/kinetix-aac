@@ -94,6 +94,10 @@
                     <tr><th>Citado no ticket</th><td>{{ $ticket->character_name ?: '—' }} @if (in_array($ticket->character_name, $online, true))<x-badge variant="success" soft>Online</x-badge>@endif</td></tr>
                     @if ($ticket->reported_name)
                         <tr><th>Denunciado</th><td><a href="{{ route('characters', ['name' => $ticket->reported_name]) }}" target="_blank" rel="noopener" class="rt-link font-semibold">{{ $ticket->reported_name }}</a> @if (in_array($ticket->reported_name, $online, true))<x-badge variant="success" soft>Online agora</x-badge>@endif
+                            @if ($reportCount > 0)
+                                <x-button variant="secondary" size="sm" icon="flag" class="mt-1"
+                                    :href="route('admin.reports.show', ['name' => $ticket->reported_name])">Ver {{ $reportCount }} {{ $reportCount === 1 ? 'denúncia' : 'denúncias' }} na fila</x-button>
+                            @endif
                             @if ($reportedPlayer)
                                 @can('players.ban')
                                     <x-button variant="secondary" size="sm" icon="pencil-line" class="mt-1"

@@ -23,6 +23,7 @@ use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\PlayerController as AdminPlayerController;
 use App\Http\Controllers\Admin\PollController as AdminPollController;
 use App\Http\Controllers\Admin\PunishmentController as AdminPunishmentController;
+use App\Http\Controllers\Admin\ReportQueueController as AdminReportQueueController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\TicketController as AdminTicketController;
 use App\Http\Controllers\Admin\TutorController as AdminTutorController;
@@ -282,6 +283,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
     Route::post('/players/{account}/freeze', [AdminAccountFreezeController::class, 'store'])->whereNumber('account')->name('players.freeze');
     Route::get('/freezes', [AdminAccountFreezeController::class, 'index'])->name('freezes');
     Route::get('/bans', [AdminPunishmentController::class, 'index'])->name('bans');
+    Route::get('/reports', [AdminReportQueueController::class, 'index'])->name('reports');
+    Route::get('/reports/case', [AdminReportQueueController::class, 'show'])->name('reports.show');
+    Route::post('/reports/resolve', [AdminReportQueueController::class, 'resolve'])->name('reports.resolve');
     Route::post('/bans/ip', [AdminPunishmentController::class, 'banIp'])->name('bans.ip');
     Route::post('/bans/ip/{ip}/remove', [AdminPunishmentController::class, 'unbanIp'])->whereNumber('ip')->name('bans.ip.remove');
     Route::post('/players/{account}/ban', [AdminPunishmentController::class, 'banAccount'])->whereNumber('account')->name('players.ban');

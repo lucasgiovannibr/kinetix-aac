@@ -150,6 +150,8 @@ return [
         'auto_close_days' => (int) env('OT_TICKETS_AUTO_CLOSE_DAYS', 7),
         // Prazo da equipe para responder, em horas, por prioridade (Ticket::PRIORITIES). Passou disso: "fora do prazo".
         'deadline_hours' => ['urgent' => 4, 'high' => 12, 'normal' => 24, 'low' => 72],
+        // Fila de denúncias (/admin/reports): personagem com pelo menos N denúncias em aberto aparece em destaque e no dashboard.
+        'report_hot' => (int) env('OT_TICKETS_REPORT_HOT', 3),
     ],
 
     // Loja (/shop). Preços em centavos, na moeda de 'currency'. Os valores abaixo são exemplos: ajuste antes de vender.

@@ -49,6 +49,7 @@ class AdminMenu
         ],
         'Suporte' => [
             ['Tickets', 'life-buoy', 'admin.tickets', StaffPermission::TicketsReply, 'tickets'],
+            ['Fila de denúncias', 'flag', 'admin.reports', StaffPermission::TicketsReply, 'reports'],
             ['Problemas conhecidos', 'triangle-alert', 'admin.known-issues', StaffPermission::TicketsReply, 'issues'],
             ['Tutores', 'graduation-cap', 'admin.tutors', StaffPermission::PartnersManage, 'tutors'],
             ['Parceiros Twitch', 'twitch', 'admin.partners', StaffPermission::PartnersManage, 'partners'],
@@ -95,6 +96,7 @@ class AdminMenu
             'partners' => TwitchPartnerApplication::where('status', 'pending')->count(),
             'tutors' => TutorApplication::where('status', 'pending')->count(),
             'issues' => KnownIssue::open()->count(),
+            'reports' => ReportQueue::hotCount((int) config('ot.tickets.report_hot')),
             'freezes' => AccountFreeze::dueForReview()->count(),
             'requirements' => AccountRequirement::overdue()->count(),
             'fraud' => FraudAlert::open()->count(),

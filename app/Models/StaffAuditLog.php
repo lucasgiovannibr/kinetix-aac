@@ -55,6 +55,7 @@ class StaffAuditLog extends Model
         'ticket.unassign' => 'Ticket largado',
         'ticket.merge' => 'Tickets mesclados',
         'ticket.issue' => 'Ticket ligado a problema conhecido',
+        'report.resolve' => 'Caso de denúncias encerrado',
         'issue.create' => 'Problema conhecido publicado',
         'issue.update' => 'Problema conhecido editado',
         'issue.resolve' => 'Problema conhecido resolvido',
@@ -116,7 +117,7 @@ class StaffAuditLog extends Model
     public const GROUPS = [
         'staff' => 'Equipe', 'account' => 'Contas', 'players' => 'Jogadores', 'coins' => 'Coins', 'order' => 'Pagamentos', 'audit' => 'Auditoria',
         'code' => 'Códigos', 'ticket' => 'Tickets', 'news' => 'Notícias', 'changelog' => 'Changelog', 'poll' => 'Enquetes',
-        'partner' => 'Parceiros', 'requirement' => 'Pendências', 'fraud' => 'Antifraude',
+        'partner' => 'Parceiros', 'requirement' => 'Pendências', 'fraud' => 'Antifraude', 'report' => 'Denúncias',
     ];
 
     /** Ações que mexem em dinheiro, acesso ou punição: aparecem destacadas no log. */

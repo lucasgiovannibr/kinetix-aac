@@ -16,6 +16,7 @@ use App\Models\Ticket;
 use App\Models\TwitchPartnerApplication;
 use App\Support\AccountLookup;
 use App\Support\CanaryWorld;
+use App\Support\ReportQueue;
 use App\Support\Shop;
 use App\Support\World;
 use App\Support\WorldInfo;
@@ -132,6 +133,11 @@ class DashboardController extends Controller
         if ($can(StaffPermission::PaymentsView)) {
             $items[] = ['label' => 'Pedidos pagos sem crédito', 'icon' => 'receipt', 'count' => ShopOrder::uncredited()->count(),
                 'href' => route('admin.payments', ['status' => 'uncredited']), 'variant' => 'danger'];
+        }
+        if ($can(StaffPermission::TicketsReply)) {
+            $hot = (int) config('ot.tickets.report_hot');
+            $items[] = ['label' => "Personagens com {$hot} ou mais denúncias em aberto", 'icon' => 'flag',
+                'count' => ReportQueue::hotCount($hot), 'href' => route('admin.reports'), 'variant' => 'danger'];
         }
         if ($can(StaffPermission::TicketsReply)) {
             $items[] = ['label' => 'Tickets fora do prazo de resposta', 'icon' => 'life-buoy',
