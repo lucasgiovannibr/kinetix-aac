@@ -58,6 +58,7 @@ class AdminMenu
         'Sistema' => [
             ['Equipe', 'shield-user', 'admin.staff', StaffPermission::StaffManage, null],
             ['Log de auditoria', 'scroll-text', 'admin.audit', StaffPermission::AuditView, null],
+            ['Alertas no Discord', 'bell-ring', 'admin.alerts', StaffPermission::StaffManage, null],
         ],
     ];
 

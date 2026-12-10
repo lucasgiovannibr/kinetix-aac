@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\BazaarController as AdminBazaarController;
 use App\Http\Controllers\Admin\ChangelogController as AdminChangelogController;
 use App\Http\Controllers\Admin\CoinController as AdminCoinController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DiscordAlertController as AdminDiscordAlertController;
 use App\Http\Controllers\Admin\EconomyController as AdminEconomyController;
 use App\Http\Controllers\Admin\FraudAlertController as AdminFraudAlertController;
 use App\Http\Controllers\Admin\GameCodeController as AdminGameCodeController;
@@ -300,6 +301,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
     Route::post('/notes/{note}/pin', [AdminAccountNoteController::class, 'pin'])->whereNumber('note')->name('notes.pin');
     Route::delete('/notes/{note}', [AdminAccountNoteController::class, 'destroy'])->whereNumber('note')->name('notes.destroy');
     Route::get('/worlds/health', [AdminWorldHealthController::class, 'index'])->name('worlds');
+    Route::middleware('can:staff.manage')->group(function () {
+        Route::get('/alerts', [AdminDiscordAlertController::class, 'index'])->name('alerts');
+        Route::post('/alerts/test', [AdminDiscordAlertController::class, 'test'])->middleware('throttle:5,1')->name('alerts.test');
+    });
     Route::get('/reports', [AdminReportQueueController::class, 'index'])->name('reports');
     Route::get('/reports/case', [AdminReportQueueController::class, 'show'])->name('reports.show');
     Route::post('/reports/resolve', [AdminReportQueueController::class, 'resolve'])->name('reports.resolve');

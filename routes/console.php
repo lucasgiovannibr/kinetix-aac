@@ -20,3 +20,5 @@ Schedule::command('ot:expire-requirements')->everyFiveMinutes()->withoutOverlapp
 Schedule::command('ot:detect-fraud')->everyFifteenMinutes()->withoutOverlapping();
 // Saúde dos mundos: online e se o servidor responde, para os gráficos e as quedas no painel.
 Schedule::command('ot:snapshot-worlds')->everyFiveMinutes()->withoutOverlapping();
+// Alertas da equipe no Discord (depois do retrato, para já ver o mundo que caiu).
+Schedule::command('ot:discord-alerts')->everyFiveMinutes()->withoutOverlapping();

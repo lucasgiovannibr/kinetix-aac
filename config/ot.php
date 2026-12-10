@@ -154,6 +154,18 @@ return [
         'report_hot' => (int) env('OT_TICKETS_REPORT_HOT', 3),
     ],
 
+    // Alertas da equipe num canal do Discord (ot:discord-alerts, a cada 5 minutos). Sem webhook, nada é enviado.
+    'alerts' => [
+        // Discord: Configurações do canal > Integrações > Webhooks > Novo webhook > Copiar URL. Use um canal só da equipe.
+        'discord_webhook' => env('OT_ALERTS_DISCORD_WEBHOOK'),
+        // ID de um cargo do Discord para marcar (@cargo) quando um mundo cair. Vazio = não marca ninguém.
+        'discord_role' => env('OT_ALERTS_DISCORD_ROLE'),
+        // Pedido pago e ainda sem crédito depois de tantos minutos vira alerta (o crédito normal leva menos de 1 minuto).
+        'uncredited_minutes' => (int) env('OT_ALERTS_UNCREDITED_MINUTES', 10),
+        // Prioridades de ticket que geram alerta quando passam do prazo (Ticket::PRIORITIES).
+        'late_ticket_priorities' => ['urgent', 'high'],
+    ],
+
     // Loja (/shop). Preços em centavos, na moeda de 'currency'. Os valores abaixo são exemplos: ajuste antes de vender.
     'shop' => [
         'currency' => env('OT_SHOP_CURRENCY', 'brl'),

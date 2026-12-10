@@ -25,6 +25,7 @@ class StaffAuditLog extends Model
         'account.view' => 'Ficha da conta aberta',
         'account.freeze' => 'Conta congelada para análise',
         'account.unfreeze' => 'Conta liberada da análise',
+        'alerts.test' => 'Mensagem de teste dos alertas no Discord',
         'note.create' => 'Nota interna escrita na conta',
         'note.delete' => 'Nota interna apagada',
         'account.sessions_end' => 'Sessões da conta encerradas',
