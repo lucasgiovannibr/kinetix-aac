@@ -34,6 +34,7 @@ class AdminMenu
             ['Pendências', 'list-checks', 'admin.requirements', StaffPermission::PlayersView, 'requirements'],
             ['Busca de itens', 'package-search', 'admin.items', StaffPermission::PlayersView, null],
             ['Banimentos', 'gavel', 'admin.bans', StaffPermission::PlayersBan, null],
+            ['Nomes proibidos', 'shield-ban', 'admin.names', StaffPermission::PlayersBan, null],
         ],
         'Financeiro' => [
             ['Pagamentos', 'receipt', 'admin.payments', StaffPermission::PaymentsView, 'uncredited'],

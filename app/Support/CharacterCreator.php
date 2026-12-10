@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Canary\Player;
+use App\Models\ForbiddenName;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -16,7 +17,8 @@ class CharacterCreator
 
     /**
      * Regras do tibia.com para nomes: 2 a 29 letras, só letras e espaço, no máximo 3 palavras, cada palavra
-     * começando com maiúscula, sem espaço no começo/fim ou duplo. Também não pode existir no banco.
+     * começando com maiúscula, sem espaço no começo/fim ou duplo. Não pode estar na lista de nomes proibidos
+     * (painel › Nomes proibidos) nem existir no banco.
      *
      * @return array{0:int,1:string}|null [errorCode do client, mensagem em inglês]
      */
@@ -45,6 +47,9 @@ class CharacterCreator
         if (count($words) > 3) {
             return [94, 'A name must not consist of more than 3 words.'];
         }
+        if (ForbiddenName::firstMatch($name) !== null) {
+            return [96, 'This name is not allowed. Please choose another name!'];
+        }
         if (Player::whereRaw('LOWER(name) = ?', [strtolower($name)])->exists()) {
             return [95, 'This name is already used. Please choose another name!'];
         }
@@ -63,6 +68,7 @@ class CharacterCreator
             99 => 'Cada palavra do nome deve começar com letra maiúscula.',
             94 => 'O nome pode ter no máximo 3 palavras.',
             95 => 'Este nome já está em uso. Escolha outro.',
+            96 => 'Este nome não é permitido. Escolha outro.',
         ];
         $error = self::nameError($name);
 

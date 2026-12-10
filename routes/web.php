@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\CoinController as AdminCoinController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DiscordAlertController as AdminDiscordAlertController;
 use App\Http\Controllers\Admin\EconomyController as AdminEconomyController;
+use App\Http\Controllers\Admin\ForbiddenNameController as AdminForbiddenNameController;
 use App\Http\Controllers\Admin\FraudAlertController as AdminFraudAlertController;
 use App\Http\Controllers\Admin\GameCodeController as AdminGameCodeController;
 use App\Http\Controllers\Admin\ItemSearchController as AdminItemSearchController;
@@ -316,6 +317,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
     Route::get('/reports/case', [AdminReportQueueController::class, 'show'])->name('reports.show');
     Route::post('/reports/resolve', [AdminReportQueueController::class, 'resolve'])->name('reports.resolve');
     Route::post('/bans/ip', [AdminPunishmentController::class, 'banIp'])->name('bans.ip');
+    Route::get('/names', [AdminForbiddenNameController::class, 'index'])->name('names');
+    Route::post('/names', [AdminForbiddenNameController::class, 'store'])->name('names.store');
+    Route::delete('/names/{name}', [AdminForbiddenNameController::class, 'destroy'])->whereNumber('name')->name('names.destroy');
     Route::post('/bans/ip/{ip}/remove', [AdminPunishmentController::class, 'unbanIp'])->whereNumber('ip')->name('bans.ip.remove');
     Route::post('/players/{account}/ban', [AdminPunishmentController::class, 'banAccount'])->whereNumber('account')->name('players.ban');
     Route::post('/players/{account}/unban', [AdminPunishmentController::class, 'unbanAccount'])->whereNumber('account')->name('players.unban');

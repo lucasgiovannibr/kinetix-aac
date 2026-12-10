@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Canary\PlayerOnline;
 use App\Models\CharacterDeletion;
+use App\Models\ForbiddenName;
 use App\Models\GuildApplication;
 use App\Models\GuildEvent;
 use App\Models\GuildMemberJoin;
@@ -206,6 +207,9 @@ class Guilds
         }
         if (! preg_match('/^[A-Za-z][A-Za-z0-9 ]*$/', $name) || str_contains($name, '  ') || str_ends_with($name, ' ')) {
             return 'O nome deve começar com uma letra e ter só letras, números e espaços simples.';
+        }
+        if (ForbiddenName::firstMatch($name) !== null) {
+            return 'Este nome não é permitido. Escolha outro.';
         }
         if (in_array(strtolower($name), ['create'], true) || static::findByName($name)) {
             return 'Já existe uma guilda com este nome.';
