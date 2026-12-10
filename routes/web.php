@@ -29,6 +29,7 @@ use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\SupportActionController as AdminSupportActionController;
 use App\Http\Controllers\Admin\TicketController as AdminTicketController;
 use App\Http\Controllers\Admin\TutorController as AdminTutorController;
+use App\Http\Controllers\Admin\WorldHealthController as AdminWorldHealthController;
 use App\Http\Controllers\Api\ClientLoginController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -298,6 +299,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
     Route::post('/players/{account}/notes', [AdminAccountNoteController::class, 'store'])->whereNumber('account')->name('players.notes.store');
     Route::post('/notes/{note}/pin', [AdminAccountNoteController::class, 'pin'])->whereNumber('note')->name('notes.pin');
     Route::delete('/notes/{note}', [AdminAccountNoteController::class, 'destroy'])->whereNumber('note')->name('notes.destroy');
+    Route::get('/worlds/health', [AdminWorldHealthController::class, 'index'])->name('worlds');
     Route::get('/reports', [AdminReportQueueController::class, 'index'])->name('reports');
     Route::get('/reports/case', [AdminReportQueueController::class, 'show'])->name('reports.show');
     Route::post('/reports/resolve', [AdminReportQueueController::class, 'resolve'])->name('reports.resolve');

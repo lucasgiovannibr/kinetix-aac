@@ -19,6 +19,7 @@ use App\Support\CanaryWorld;
 use App\Support\ReportQueue;
 use App\Support\Shop;
 use App\Support\World;
+use App\Support\WorldHealth;
 use App\Support\WorldInfo;
 use App\Support\Worlds;
 use Illuminate\Http\Request;
@@ -126,6 +127,10 @@ class DashboardController extends Controller
     {
         $items = [];
 
+        foreach (WorldHealth::down() as $down) {
+            $items[] = ['label' => "{$down['world']->name} fora do ar desde ".$down['since']->format('d/m H:i'), 'icon' => 'server-crash', 'count' => 1,
+                'href' => route('admin.worlds', ['world' => $down['world']->slug]), 'variant' => 'danger'];
+        }
         if ($can(StaffPermission::PaymentsView)) {
             $items[] = ['label' => 'Alertas de fraude em aberto', 'icon' => 'shield-alert', 'count' => FraudAlert::open()->count(),
                 'href' => route('admin.fraud'), 'variant' => 'danger'];

@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Route;
 /**
  * Menu lateral do painel da equipe, agrupado por área. Cada item só aparece para quem tem a permissão dele;
  * grupo sem item visível some. Item cuja rota ainda não existe aparece como "Em breve". Alguns itens mostram
- * um contador do que espera a equipe (tickets sem resposta, pagamentos sem crédito, parceiros para avaliar, congelamentos com a revisão vencida, pendências vencidas, alertas de fraude).
+ * um contador do que espera a equipe (mundos fora do ar, tickets sem resposta, pagamentos sem crédito, parceiros para avaliar, congelamentos com a revisão vencida, pendências vencidas, alertas de fraude).
  */
 class AdminMenu
 {
@@ -25,6 +25,7 @@ class AdminMenu
     private const ITEMS = [
         'Visão geral' => [
             ['Painel', 'layout-dashboard', 'admin.dashboard', null, null],
+            ['Saúde dos mundos', 'activity', 'admin.worlds', null, 'worlds'],
         ],
         'Jogadores' => [
             ['Contas', 'user-search', 'admin.players', StaffPermission::PlayersView, null],
@@ -100,6 +101,7 @@ class AdminMenu
             'freezes' => AccountFreeze::dueForReview()->count(),
             'requirements' => AccountRequirement::overdue()->count(),
             'fraud' => FraudAlert::open()->count(),
+            'worlds' => WorldHealth::down()->count(),
             default => 0,
         };
     }

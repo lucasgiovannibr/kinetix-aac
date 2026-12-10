@@ -242,6 +242,11 @@
         <x-ticket.rating class="mt-3" action="#" :ticket="(new \App\Models\Ticket)->forceFill(['status' => 'closed', 'rating' => 5])" />
     </x-panel>
 
+    <x-panel title="Gráfico de barras do painel (x-admin.bars)" icon="chart-column">
+        <x-admin.bars class="max-w-md" label="Online por hora" unit="online" from="10h" to="15h"
+            :bars="[['label' => '10h', 'value' => 40], ['label' => '11h', 'value' => 85], ['label' => '12h', 'value' => null], ['label' => '13h', 'value' => 120], ['label' => '14h', 'value' => 96], ['label' => '15h', 'value' => 60]]" />
+    </x-panel>
+
     <x-panel title="Nota interna e contexto da conta (x-admin.note, x-admin.account-context)" icon="notebook-pen">
         @php
             $demoNote = (new \App\Models\AccountNote)->forceFill(['body' => 'Avisado no ticket #120 sobre linguagem. Próxima vez, banimento.', 'pinned' => true, 'created_at' => now()]);

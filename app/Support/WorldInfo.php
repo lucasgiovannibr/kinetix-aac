@@ -35,15 +35,19 @@ class WorldInfo
         $world ??= Worlds::default();
         $key = $world->id === 0 ? 'world.server_up' : "world.{$world->id}.server_up";
 
-        return Cache::remember($key, 30, function () use ($world) {
-            $socket = @fsockopen($world->host, $world->port, $errno, $errstr, 1.0);
-            if ($socket) {
-                fclose($socket);
+        return Cache::remember($key, 30, fn () => self::probe($world));
+    }
 
-                return true;
-            }
+    /** Testa agora, sem cache, se a porta do jogo aceita conexão. */
+    public static function probe(World $world): bool
+    {
+        $socket = @fsockopen($world->host, $world->port, $errno, $errstr, 2.0);
+        if ($socket) {
+            fclose($socket);
 
-            return false;
-        });
+            return true;
+        }
+
+        return false;
     }
 }

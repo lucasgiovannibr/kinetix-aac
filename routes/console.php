@@ -18,3 +18,5 @@ Schedule::command('ot:import-server-reports')->everyMinute()->withoutOverlapping
 Schedule::command('ot:expire-requirements')->everyFiveMinutes()->withoutOverlapping();
 // Antifraude: regras que olham pedidos, transferências, ajustes da equipe e lances no Bazaar.
 Schedule::command('ot:detect-fraud')->everyFifteenMinutes()->withoutOverlapping();
+// Saúde dos mundos: online e se o servidor responde, para os gráficos e as quedas no painel.
+Schedule::command('ot:snapshot-worlds')->everyFiveMinutes()->withoutOverlapping();
