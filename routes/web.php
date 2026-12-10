@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\DiscordAlertController as AdminDiscordAlertContro
 use App\Http\Controllers\Admin\EconomyController as AdminEconomyController;
 use App\Http\Controllers\Admin\FraudAlertController as AdminFraudAlertController;
 use App\Http\Controllers\Admin\GameCodeController as AdminGameCodeController;
+use App\Http\Controllers\Admin\ItemSearchController as AdminItemSearchController;
 use App\Http\Controllers\Admin\KnownIssueController as AdminKnownIssueController;
 use App\Http\Controllers\Admin\NewsController as AdminNewsController;
 use App\Http\Controllers\Admin\PartnerController as AdminPartnerController;
@@ -284,6 +285,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/players', [AdminPlayerController::class, 'index'])->name('players');
     Route::get('/players/{account}', [AdminPlayerController::class, 'show'])->whereNumber('account')->name('players.show');
+    Route::get('/items', [AdminItemSearchController::class, 'index'])->name('items');
     Route::post('/players/{account}/freeze', [AdminAccountFreezeController::class, 'store'])->whereNumber('account')->name('players.freeze');
     Route::get('/freezes', [AdminAccountFreezeController::class, 'index'])->name('freezes');
     Route::get('/bans', [AdminPunishmentController::class, 'index'])->name('bans');

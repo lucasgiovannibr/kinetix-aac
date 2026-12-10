@@ -31,6 +31,7 @@ class AdminMenu
             ['Contas', 'user-search', 'admin.players', StaffPermission::PlayersView, null],
             ['Contas congeladas', 'snowflake', 'admin.freezes', StaffPermission::PlayersBan, 'freezes'],
             ['Pendências', 'list-checks', 'admin.requirements', StaffPermission::PlayersView, 'requirements'],
+            ['Busca de itens', 'package-search', 'admin.items', StaffPermission::PlayersView, null],
             ['Banimentos', 'gavel', 'admin.bans', StaffPermission::PlayersBan, null],
         ],
         'Financeiro' => [
