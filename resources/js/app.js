@@ -483,6 +483,125 @@ function alertDialog({ tone = 'warning', confirmText = 'Entendi', ...options }) 
     return openDialog({ ...options, tone, confirmText, cancelable: false });
 }
 
+// Toasts (<x-toast.stack>, já nos layouts): aviso rápido no canto que some sozinho.
+// toast('Copiado!') / toast('Falhou.', { type: 'error' }). type: success | error | warning | info; duration 0 = fica.
+const toastBox = document.querySelector('[data-toasts]');
+
+function toast(message, { type = 'success', duration = type === 'error' ? 7000 : 4500 } = {}) {
+    if (!toastBox) return;
+    const item = document.createElement('div');
+    item.className = `rt-toast rt-toast-${type}`;
+    if (type === 'error') item.setAttribute('role', 'alert');
+    const text = document.createElement('span');
+    text.className = 'rt-toast-text';
+    text.textContent = message;
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'rt-toast-x';
+    close.setAttribute('aria-label', 'Fechar aviso');
+    close.append(toastBox.querySelector('[data-toast-close]').content.cloneNode(true));
+    item.append(toastBox.querySelector(`[data-toast-icon="${type}"]`)?.content.cloneNode(true) ?? '', text, close);
+
+    let timer;
+    let remaining = duration;
+    let startedAt;
+    const dismiss = () => {
+        clearTimeout(timer);
+        item.classList.add('is-leaving');
+        setTimeout(() => item.remove(), 200);
+    };
+    const start = () => {
+        if (!duration) return;
+        startedAt = Date.now();
+        timer = setTimeout(dismiss, remaining);
+    };
+    // Parado enquanto o mouse está em cima, para dar tempo de ler.
+    item.addEventListener('mouseenter', () => {
+        clearTimeout(timer);
+        remaining -= Date.now() - startedAt;
+    });
+    item.addEventListener('mouseleave', start);
+    close.addEventListener('click', dismiss);
+
+    toastBox.append(item);
+    $$('.rt-toast:not(.is-leaving)', toastBox).slice(0, -4).forEach((old) => old.remove());
+    start();
+}
+if (toastBox?.dataset.toastFlash) {
+    const flash = JSON.parse(toastBox.dataset.toastFlash);
+    toast(flash.message, { type: flash.type });
+}
+
+// Tooltip: data-tooltip="Texto" em qualquer elemento. O title="" nativo também vira tooltip do site
+// (o atributo sai ao passar o mouse, então a caixinha do navegador nunca aparece). No celular, tocar num
+// elemento que não é link/botão mostra a tooltip por alguns segundos.
+const tooltipSelector = '[data-tooltip], [title]:not(iframe, link, style, html)';
+const tip = document.createElement('div');
+tip.className = 'rt-tooltip';
+tip.id = 'rt-tooltip';
+tip.setAttribute('role', 'tooltip');
+document.body.append(tip);
+let tipTarget = null;
+let tipTimer;
+
+function tooltipText(el) {
+    const title = el.getAttribute('title');
+    if (title !== null) {
+        el.removeAttribute('title');
+        if (title && !el.dataset.tooltip) el.dataset.tooltip = title;
+        if (title && !el.hasAttribute('aria-label') && !el.textContent.trim()) el.setAttribute('aria-label', title);
+    }
+    return el.dataset.tooltip?.trim();
+}
+
+function showTooltip(el) {
+    const text = tooltipText(el);
+    if (!text) return;
+    clearTimeout(tipTimer);
+    tipTarget = el;
+    tip.textContent = text;
+    if (el.textContent.trim() && el.getAttribute('aria-label') !== text) el.setAttribute('aria-describedby', tip.id);
+    const box = el.getBoundingClientRect();
+    const center = box.left + box.width / 2;
+    const left = Math.min(Math.max(center - tip.offsetWidth / 2, 6), window.innerWidth - tip.offsetWidth - 6);
+    const above = box.top - tip.offsetHeight - 8;
+    tip.dataset.side = above < 6 ? 'bottom' : 'top';
+    tip.style.top = `${above < 6 ? box.bottom + 8 : above}px`;
+    tip.style.left = `${left}px`;
+    tip.style.setProperty('--arrow-x', `${center - left}px`);
+    tip.classList.add('is-visible');
+}
+
+function hideTooltip() {
+    clearTimeout(tipTimer);
+    if (tipTarget?.getAttribute('aria-describedby') === tip.id) tipTarget.removeAttribute('aria-describedby');
+    tipTarget = null;
+    tip.classList.remove('is-visible');
+}
+
+document.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const el = e.target.closest(tooltipSelector);
+    if (el && el !== tipTarget) showTooltip(el);
+});
+document.addEventListener('pointerout', (e) => {
+    if (tipTarget && !tipTarget.contains(e.relatedTarget)) hideTooltip();
+});
+document.addEventListener('pointerup', (e) => {
+    if (e.pointerType === 'mouse') return;
+    const el = e.target.closest(tooltipSelector);
+    if (!el || el.closest('a, button, input, select, textarea, label, summary')) return;
+    showTooltip(el);
+    tipTimer = setTimeout(hideTooltip, 2500);
+});
+document.addEventListener('focusin', (e) => {
+    const el = e.target.closest(tooltipSelector);
+    if (el?.matches(':focus-visible')) showTooltip(el);
+});
+document.addEventListener('focusout', hideTooltip);
+document.addEventListener('keydown', (e) => e.key === 'Escape' && hideTooltip());
+window.addEventListener('scroll', hideTooltip, { passive: true, capture: true });
+
 // Opções do modal a partir de data-confirm, data-confirm-title, data-confirm-button e data-confirm-variant.
 // Sem elas, o botão do modal copia o texto e a cor do botão que disparou a ação.
 function confirmOptions(source, button) {
@@ -541,6 +660,13 @@ document.addEventListener('click', async (e) => {
         return;
     }
 
+    // Toast por atributo: <button data-toast="Mensagem" data-toast-type="error">
+    const toastTrigger = e.target.closest('[data-toast]');
+    if (toastTrigger) {
+        toast(toastTrigger.dataset.toast, { type: toastTrigger.dataset.toastType ?? 'success' });
+        return;
+    }
+
     // Copiar texto: <button data-copy="#seletor"> copia o texto do elemento indicado e vira "Copiada!";
     // <p data-copy> (sem valor) copia o próprio texto ao clicar.
     const copy = e.target.closest('[data-copy]');
@@ -549,7 +675,8 @@ document.addEventListener('click', async (e) => {
         if (source) {
             navigator.clipboard.writeText(source.textContent.trim()).then(() => {
                 if (source !== copy) copy.textContent = 'Copiada!';
-            });
+                toast('Copiado para a área de transferência.');
+            }, () => toast('Não foi possível copiar. Selecione o texto e copie manualmente.', { type: 'error' }));
         }
         return;
     }
@@ -666,3 +793,35 @@ document.addEventListener('change', async (e) => {
         out.hidden = true;
     }
 });
+
+// Botão enviando: ao enviar um formulário POST, o botão que enviou ganha um spinner e o formulário não
+// é enviado de novo (evita compra, lance ou resgate em dobro por clique duplo). Fica por último no
+// arquivo para rodar depois do data-confirm. Formulário GET (filtros) só com data-loading;
+// data-no-loading desliga.
+const sendingForms = new Set();
+
+function resetSending() {
+    sendingForms.clear();
+    $$('.rt-btn.is-loading').forEach((b) => {
+        b.classList.remove('is-loading');
+        b.removeAttribute('aria-busy');
+    });
+}
+
+document.addEventListener('submit', (e) => {
+    const form = e.target;
+    if (e.defaultPrevented || form.hasAttribute('data-no-loading') || form.target === '_blank') return;
+    if (form.method !== 'post' && !form.hasAttribute('data-loading')) return;
+    if (sendingForms.has(form)) {
+        e.preventDefault();
+        return;
+    }
+    sendingForms.add(form);
+    const button = e.submitter ?? form.querySelector('button:not([type]), [type="submit"]');
+    button?.classList.add('is-loading');
+    button?.setAttribute('aria-busy', 'true');
+    // Se a página não trocar (download, erro de rede), libera de novo depois de um tempo.
+    setTimeout(resetSending, 15000);
+});
+// Voltar com o botão "voltar" do navegador traz a página da memória ainda "enviando".
+window.addEventListener('pageshow', (e) => e.persisted && resetSending());

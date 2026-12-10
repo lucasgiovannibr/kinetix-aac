@@ -64,6 +64,28 @@
         </x-modal>
     </x-panel>
 
+    <x-panel title="Toast, tooltip e botão enviando" icon="bell-ring">
+        <p class="mb-2 text-xs">Toast: <code>->with('toast', '...')</code> no controller, <code>toast('...')</code> no JS ou <code>data-toast</code> num botão.</p>
+        <div class="mb-4 flex flex-wrap gap-2">
+            <x-button type="button" data-toast="Lance registrado com sucesso." icon="circle-check">Sucesso</x-button>
+            <x-button type="button" variant="danger" data-toast="Saldo insuficiente para este lance." data-toast-type="error" icon="circle-x">Erro</x-button>
+            <x-button type="button" variant="secondary" data-toast="O leilão termina em 5 minutos." data-toast-type="warning" icon="triangle-alert">Aviso</x-button>
+            <x-button type="button" variant="secondary" data-toast="Servidor reinicia às 06:00." data-toast-type="info" icon="info">Info</x-button>
+        </div>
+
+        <p class="mb-2 text-xs">Tooltip: <code>data-tooltip="..."</code> (o <code>title="..."</code> antigo também vira tooltip do site).</p>
+        <div class="mb-4 flex flex-wrap items-center gap-3 text-xs">
+            <x-button size="sm" variant="secondary" type="button" icon="settings" data-tooltip="Configurações da conta" aria-label="Configurações" />
+            <span class="underline decoration-dotted" data-tooltip="Experiência multiplicada até o nível 50.">Taxa 15x</span>
+            <span class="underline decoration-dotted" title="Vem de um title= comum.">Com title</span>
+        </div>
+
+        <p class="mb-2 text-xs">Botão enviando: todo formulário POST mostra o spinner no botão e não envia duas vezes (GET só com <code>data-loading</code>; <code>data-no-loading</code> desliga).</p>
+        <form method="GET" action="{{ route('dev.ui') }}" data-loading>
+            <x-button icon="gavel">Dar lance</x-button>
+        </form>
+    </x-panel>
+
     <x-panel title="Cards (x-card, x-stat)" icon="book-open">
         <div class="grid gap-2 sm:grid-cols-3">
             <x-card title="Título do card">Conteúdo de um card comum.</x-card>

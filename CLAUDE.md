@@ -7,6 +7,8 @@ Site do servidor (Laravel 13 + Blade + Tailwind v4 + JS puro, sem React). Leia `
 - Botões: `<x-button>` (variantes `primary|secondary|success|danger`, tamanhos `sm|md|lg`, `href` vira link, `icon`/`icon-right`, `disabled`, `block`, `as`). Proibido `class="rt-btn ..."` direto nas views.
 - "Voltar para ...": `<x-back-link :href="...">`.
 - Mensagens: `<x-alert type="success|error|warning|info">`; retorno de controller com `->with('status')` → `<x-status />`.
+- Aviso rápido que some sozinho (toast): `->with('toast', 'Texto')` ou `->with('toast', ['message' => ..., 'type' => 'error'])` no controller; `toast('Texto', { type })` no JS; `data-toast="Texto"` (+ `data-toast-type`) num botão. A área `<x-toast.stack>` já está nos layouts.
+- Dica ao passar o mouse: `data-tooltip="Texto"` (o `title=""` também vira a tooltip do site; prefira `data-tooltip` em código novo). Botão só com ícone: `aria-label` + `data-tooltip`.
 - Caixas internas: `<x-card>` (`as`, `title`, `compact`); número com legenda: `<x-stat label="...">`.
 - Selos/etiquetas (status, tipo, conquista): `<x-badge variant="neutral|success|danger|warning|info|gold|purple">` (`soft`, `pill`, `icon`); tipo de PvP: `<x-world.pvp-badge :type>`. Proibido `<span class="rounded bg-... text-[10px]">` montado à mão.
 - Tabelas: `<x-table>` (lista com cabeçalho) ou `<x-table variant="info">` (pares rótulo → valor); `scroll` para tabelas largas. Proibido `<table class="...">` com estilo próprio.
@@ -28,6 +30,7 @@ Site do servidor (Laravel 13 + Blade + Tailwind v4 + JS puro, sem React). Leia `
 ## 3. Blade / PHP
 - Views sem lógica de negócio: consultas e cálculos ficam no controller ou em `app/Support`. Nada de `\App\Http\Controllers\...` dentro de view; passe os dados prontos.
 - Nunca `window.confirm`/`alert`/`prompt` (janela nativa do navegador). Para confirmar uma ação: `data-confirm="Pergunta?"` no `<form>`, botão ou link (opcionais `data-confirm-title`, `data-confirm-button`, `data-confirm-variant`), que abre o modal global `<x-modal.dialogs>`; no JS, `await confirmDialog({ message })` / `alertDialog({ message })`.
+- Formulário POST já mostra spinner no botão e bloqueia envio duplo (JS). Formulário GET que demora: `data-loading`; para desligar: `data-no-loading`.
 - Sem `onclick`/`onsubmit` inline: use `data-*` + `resources/js/app.js`. Já existem: `data-confirm="Pergunta?"` (em `<form>`, botão ou link), `data-copy="#alvo"`, `data-href` (linha clicável), `data-toggle-target`.
 - Rotas: nomes em todas (`->name()`), `route('nome')` nas views (nunca URL fixa como `/shop`), controllers importados com `use`.
 - Validação em Form Request quando passar de 3 regras; autorização em Policy/Gate.

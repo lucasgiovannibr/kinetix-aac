@@ -53,5 +53,6 @@
     </div>
 </div>
 <x-modal.dialogs />
+<x-toast.stack />
 </body>
 </html>

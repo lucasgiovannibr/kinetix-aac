@@ -119,6 +119,34 @@
     @media (prefers-reduced-motion: reduce) { .rt-modal[open], .rt-modal[open]::backdrop { animation: none; } }
     @media (max-width: 480px) { .rt-modal-foot > * { flex: 1; } }
 
+    /* ---------- Toasts (<x-toast.stack>, toast() no JS) ---------- */
+    .rt-toasts { position: fixed; top: 1rem; right: 1rem; z-index: 60; display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; width: min(22rem, calc(100% - 2rem)); pointer-events: none; }
+    .rt-toast { --toast-c: var(--color-success); display: flex; align-items: flex-start; gap: .6rem; width: 100%; padding: .6rem .6rem .6rem .75rem; font-size: 12px; font-weight: 500; line-height: 1.45; color: var(--color-ink); background: var(--color-parchment); border: 1px solid var(--color-line); border-left: 4px solid var(--toast-c); border-radius: 4px; box-shadow: 0 6px 18px rgb(0 0 0 / .45); pointer-events: auto; animation: rt-toast-in .2s ease-out; }
+    .rt-toast > svg { flex-shrink: 0; margin-top: 1px; color: var(--toast-c); }
+    .rt-toast-text { flex: 1; min-width: 0; }
+    .rt-toast-error { --toast-c: var(--color-danger); }
+    .rt-toast-warning { --toast-c: var(--color-warning); }
+    .rt-toast-info { --toast-c: var(--color-info); }
+    .rt-toast-x { display: flex; flex-shrink: 0; padding: 2px; color: var(--color-muted); background: none; border: 0; border-radius: 3px; cursor: pointer; }
+    .rt-toast-x:hover { color: var(--color-ink); background: var(--color-hover); }
+    .rt-toast.is-leaving { opacity: 0; transform: translateX(1rem); transition: opacity .2s, transform .2s; }
+    @keyframes rt-toast-in { from { opacity: 0; transform: translateX(1rem); } }
+    @media (max-width: 640px) { .rt-toasts { left: 1rem; right: 1rem; width: auto; align-items: stretch; } }
+
+    /* ---------- Tooltip (data-tooltip, e title="" vira tooltip) ---------- */
+    .rt-tooltip { position: fixed; z-index: 70; max-width: 16rem; padding: .3rem .5rem; font-size: 11px; font-weight: 500; line-height: 1.4; color: var(--color-on-dark); background: var(--color-night); border: 1px solid color-mix(in srgb, var(--color-goldenrod) 55%, transparent); border-radius: 4px; box-shadow: 0 4px 12px rgb(0 0 0 / .4); pointer-events: none; opacity: 0; transition: opacity .12s; white-space: pre-line; }
+    .rt-tooltip.is-visible { opacity: 1; }
+    .rt-tooltip::after { content: ""; position: absolute; left: var(--arrow-x, 50%); width: 8px; height: 8px; margin-left: -4px; background: inherit; border: inherit; border-width: 0 1px 1px 0; transform: rotate(45deg); }
+    .rt-tooltip[data-side="top"]::after { bottom: -5px; }
+    .rt-tooltip[data-side="bottom"]::after { top: -5px; transform: rotate(225deg); }
+
+    /* ---------- Botão enviando (formulário POST em andamento) ---------- */
+    /* O spinner ocupa o lugar do ícone da esquerda (ou entra antes do texto, se não houver ícone). */
+    .rt-btn.is-loading { pointer-events: none; cursor: progress; }
+    .rt-btn.is-loading > svg:first-child { display: none; }
+    .rt-btn.is-loading::before { content: ""; width: 12px; height: 12px; flex-shrink: 0; border: 2px solid currentColor; border-right-color: transparent; border-radius: 999px; animation: rt-spin .7s linear infinite; }
+    @keyframes rt-spin { to { transform: rotate(360deg); } }
+
     /* ---------- <x-coin> ---------- */
     .rt-coin { display: inline-block; flex-shrink: 0; vertical-align: -2px; image-rendering: pixelated; }
 
