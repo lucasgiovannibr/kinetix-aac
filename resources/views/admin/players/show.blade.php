@@ -367,6 +367,71 @@
             </x-admin.card>
             @break
 
+        @case('support')
+            @unless ($canSupport)
+                <x-alert type="info">{{ $account['staff'] ? 'Contas da equipe não podem ser alteradas por aqui.' : 'Seu cargo não faz ações de suporte nas contas.' }}</x-alert>
+            @else
+                <x-admin.card title="Conta" icon="user-cog">
+                    <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                        <x-admin.support-action :action="route('admin.players.support.sessions', $account['id'])" title="Encerrar sessões" icon="log-out" button="Encerrar"
+                            description="{{ $support['gameSessions'] }} login(s) do jogo e {{ $support['siteSessions'] }} sessão(ões) no site abertos. O jogador precisa entrar de novo." />
+                        <x-admin.support-action :action="route('admin.players.support.password', $account['id'])" title="Enviar link de troca de senha" icon="key-round" button="Enviar"
+                            description="Manda para {{ $account['email'] ?: 'o e-mail da conta' }} o link para criar uma senha nova e encerra as sessões. A equipe nunca vê a senha."
+                            confirm="Enviar o link de troca de senha e encerrar as sessões da conta?" />
+                        <x-admin.support-action :action="route('admin.players.support.two-factor', $account['id'])" title="Desligar verificação em duas etapas" icon="shield-off" button="Desligar" variant="danger"
+                            description="{{ $support['twoFactor'] ? 'Ligada ('.($support['twoFactor'] === 'email' ? 'código por e-mail' : 'aplicativo').'). Use só depois de confirmar que é o dono (ex.: Recovery Key, dados da conta).' : 'Está desligada nesta conta.' }}"
+                            confirm="Desligar a verificação em duas etapas? Só faça isso depois de confirmar que é o dono da conta." />
+                        <x-admin.support-action :action="route('admin.players.support.email', $account['id'])" title="Trocar e-mail" icon="mail" button="Trocar" variant="danger"
+                            description="Atual: {{ $account['email'] ?: '—' }}. O endereço antigo e o novo recebem um aviso."
+                            confirm="Trocar o e-mail da conta? Quem tem o e-mail controla a recuperação da conta.">
+                            <x-input name="email" type="email" maxlength="255" required placeholder="novo@email.com" aria-label="Novo e-mail" :value="old('email')" />
+                            <x-form.error name="email" />
+                        </x-admin.support-action>
+                        @if ($support['accountDeletion'])
+                            <x-admin.support-action :action="route('admin.players.support.account-deletion', $account['id'])" title="Cancelar exclusão da conta" icon="undo-2" button="Cancelar exclusão"
+                                description="A conta será excluída em {{ $support['accountDeletion']->format('d/m/Y H:i') }}." />
+                        @endif
+                    </div>
+                    <x-form.error name="support_reason" class="mt-2" />
+                </x-admin.card>
+
+                <x-admin.card title="Personagens" icon="users">
+                    @if ($support['characters']->isEmpty())
+                        <x-admin.empty icon="users">A conta não tem personagens.</x-admin.empty>
+                    @else
+                        <div class="space-y-4">
+                            @foreach ($support['characters'] as $c)
+                                <div>
+                                    <p class="mb-1.5 flex flex-wrap items-center gap-1.5">
+                                        <strong>{{ $c->name }}</strong><span class="text-[11px] text-muted">nível {{ $c->level }}</span>
+                                        @if ($c->online)<x-badge variant="success" soft>Online: só dá para mexer depois que sair</x-badge>@endif
+                                        @if ($c->delete_at)<x-badge variant="danger" soft>Exclusão em {{ $c->delete_at->format('d/m/Y') }}</x-badge>@endif
+                                    </p>
+                                    <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                                        <x-admin.support-action :action="route('admin.players.support.rename', [$account['id'], $c->id])" title="Trocar nome" icon="pencil-line" button="Trocar"
+                                            description="Mesmas regras da criação de personagem. Tira o bloqueio de nome, se houver.">
+                                            <x-input name="name" maxlength="30" required placeholder="Novo nome" aria-label="Novo nome de {{ $c->name }}" />
+                                        </x-admin.support-action>
+                                        @if ($support['towns'])
+                                            <x-admin.support-action :action="route('admin.players.support.temple', [$account['id'], $c->id])" title="Levar ao templo" icon="landmark" button="Levar"
+                                                description="Para personagem preso: aparece no templo no próximo login.">
+                                                <x-select name="town_id" :options="$support['towns']" :selected="(string) $c->town_id" aria-label="Cidade de {{ $c->name }}" />
+                                            </x-admin.support-action>
+                                        @endif
+                                        @if ($c->delete_at)
+                                            <x-admin.support-action :action="route('admin.players.support.deletion', [$account['id'], $c->id])" title="Cancelar exclusão" icon="undo-2" button="Cancelar exclusão"
+                                                description="O personagem seria excluído em {{ $c->delete_at->format('d/m/Y H:i') }}." />
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                        <x-form.error name="name" class="mt-2" />
+                    @endif
+                </x-admin.card>
+            @endunless
+            @break
+
         @case('security')
             @if ($canModerate)
                 <div class="grid grid-cols-1 gap-4 xl:grid-cols-[3fr_2fr]">

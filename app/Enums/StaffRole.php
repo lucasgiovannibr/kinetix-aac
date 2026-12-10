@@ -33,8 +33,8 @@ enum StaffRole: string
                 StaffPermission::NewsManage, StaffPermission::AuditView, StaffPermission::PaymentsView,
                 StaffPermission::BazaarView, StaffPermission::PartnersManage,
             ],
-            self::GameMaster => [StaffPermission::PlayersView, StaffPermission::PlayersBan, StaffPermission::TicketsReply],
-            self::Support => [StaffPermission::PlayersView, StaffPermission::TicketsReply],
+            self::GameMaster => [StaffPermission::PlayersView, StaffPermission::PlayersBan, StaffPermission::PlayersSupport, StaffPermission::TicketsReply],
+            self::Support => [StaffPermission::PlayersView, StaffPermission::PlayersSupport, StaffPermission::TicketsReply],
         };
     }
 

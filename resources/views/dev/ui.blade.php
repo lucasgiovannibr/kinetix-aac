@@ -191,6 +191,15 @@
         <x-ticket.rating class="mt-3" action="#" :ticket="(new \App\Models\Ticket)->forceFill(['status' => 'closed', 'rating' => 5])" />
     </x-panel>
 
+    <x-panel title="Ação de suporte da ficha (x-admin.support-action)" icon="life-buoy">
+        <div class="grid max-w-2xl gap-3 md:grid-cols-2">
+            <x-admin.support-action action="#" title="Encerrar sessões" description="Derruba o login no site e no jogo." button="Encerrar" icon="log-out" />
+            <x-admin.support-action action="#" title="Trocar e-mail" button="Trocar" icon="mail" confirm="Trocar o e-mail?">
+                <x-field name="email" type="email" placeholder="novo@email.com" />
+            </x-admin.support-action>
+        </div>
+    </x-panel>
+
     <x-panel title="Cargo da equipe (x-admin.staff-role-fields)" icon="shield-user">
         <x-admin.staff-role-fields class="max-w-md" multi-world role="gamemaster" :member-worlds="['auroria']"
             :roles="['admin' => 'Administrador', 'gamemaster' => 'Gamemaster', 'support' => 'Suporte']"

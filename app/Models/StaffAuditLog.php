@@ -25,6 +25,14 @@ class StaffAuditLog extends Model
         'account.view' => 'Ficha da conta aberta',
         'account.freeze' => 'Conta congelada para análise',
         'account.unfreeze' => 'Conta liberada da análise',
+        'account.sessions_end' => 'Sessões da conta encerradas',
+        'account.password_reset' => 'Link de troca de senha enviado pela equipe',
+        'account.2fa_disable' => 'Verificação em duas etapas desligada pela equipe',
+        'account.email_change' => 'E-mail da conta trocado pela equipe',
+        'account.deletion_cancel' => 'Exclusão da conta cancelada pela equipe',
+        'players.rename' => 'Personagem renomeado pela equipe',
+        'players.temple' => 'Personagem levado ao templo',
+        'players.deletion_cancel' => 'Exclusão de personagem cancelada pela equipe',
         'players.ban' => 'Conta banida',
         'players.unban' => 'Banimento retirado',
         'players.ipban' => 'IP banido',
@@ -121,7 +129,7 @@ class StaffAuditLog extends Model
     ];
 
     /** Ações que mexem em dinheiro, acesso ou punição: aparecem destacadas no log. */
-    public const SENSITIVE = ['staff.grant', 'staff.revoke', 'staff.update', 'coins.adjust', 'order.credit', 'players.ban', 'players.unban', 'players.ipban', 'players.ipunban', 'players.namelock', 'players.unnamelock', 'account.freeze', 'account.unfreeze'];
+    public const SENSITIVE = ['staff.grant', 'staff.revoke', 'staff.update', 'coins.adjust', 'order.credit', 'players.ban', 'players.unban', 'players.ipban', 'players.ipunban', 'players.namelock', 'players.unnamelock', 'account.freeze', 'account.unfreeze', 'account.2fa_disable', 'account.email_change', 'account.password_reset'];
 
     /** Páginas do painel de cada tipo de alvo: [rota, parâmetro, permissão]. */
     private const TARGET_PAGES = [

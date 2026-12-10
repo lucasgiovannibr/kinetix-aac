@@ -126,7 +126,7 @@ class AccountLookup
         $online = $db->table('players_online')->pluck('player_id')->flip();
         $characters = $db->table('players')->where('account_id', $account->id)
             ->orderByDesc('level')
-            ->get(['id', 'name', 'level', 'vocation', 'group_id', 'lastlogin', 'lastip', 'deletion', 'balance'])
+            ->get(['id', 'name', 'level', 'vocation', 'group_id', 'lastlogin', 'lastip', 'deletion', 'balance', 'town_id'])
             ->map(function ($p) use ($online) {
                 $p->vocation_name = config('ot.vocations')[$p->vocation] ?? 'Desconhecida';
                 $p->group_name = self::GROUPS[(int) $p->group_id] ?? "Grupo {$p->group_id}";

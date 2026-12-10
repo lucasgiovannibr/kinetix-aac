@@ -9,6 +9,7 @@ enum StaffPermission: string
 {
     case PlayersView = 'players.view';
     case PlayersBan = 'players.ban';
+    case PlayersSupport = 'players.support';
     case TicketsReply = 'tickets.reply';
     case PollsManage = 'polls.manage';
     case NewsManage = 'news.manage';
@@ -25,6 +26,7 @@ enum StaffPermission: string
         return match ($this) {
             self::PlayersView => 'Consultar contas e personagens',
             self::PlayersBan => 'Banir e desbanir',
+            self::PlayersSupport => 'Ações de suporte na conta (sessões, 2FA, e-mail, personagens)',
             self::TicketsReply => 'Responder tickets',
             self::PollsManage => 'Criar e encerrar enquetes',
             self::NewsManage => 'Publicar notícias',
@@ -41,6 +43,6 @@ enum StaffPermission: string
     /** Permissão que vale por mundo: membro restrito a alguns mundos só a usa nesses mundos. */
     public function isWorldScoped(): bool
     {
-        return in_array($this, [self::PlayersView, self::PlayersBan], true);
+        return in_array($this, [self::PlayersView, self::PlayersBan, self::PlayersSupport], true);
     }
 }

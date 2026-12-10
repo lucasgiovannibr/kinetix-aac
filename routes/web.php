@@ -25,6 +25,7 @@ use App\Http\Controllers\Admin\PollController as AdminPollController;
 use App\Http\Controllers\Admin\PunishmentController as AdminPunishmentController;
 use App\Http\Controllers\Admin\ReportQueueController as AdminReportQueueController;
 use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Admin\SupportActionController as AdminSupportActionController;
 use App\Http\Controllers\Admin\TicketController as AdminTicketController;
 use App\Http\Controllers\Admin\TutorController as AdminTutorController;
 use App\Http\Controllers\Api\ClientLoginController;
@@ -283,6 +284,16 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
     Route::post('/players/{account}/freeze', [AdminAccountFreezeController::class, 'store'])->whereNumber('account')->name('players.freeze');
     Route::get('/freezes', [AdminAccountFreezeController::class, 'index'])->name('freezes');
     Route::get('/bans', [AdminPunishmentController::class, 'index'])->name('bans');
+    Route::controller(AdminSupportActionController::class)->prefix('/players/{account}/support')->whereNumber(['account', 'player'])->name('players.support.')->group(function () {
+        Route::post('/sessions', 'endSessions')->name('sessions');
+        Route::post('/password', 'passwordReset')->middleware('throttle:6,1')->name('password');
+        Route::post('/two-factor', 'disableTwoFactor')->name('two-factor');
+        Route::post('/email', 'changeEmail')->name('email');
+        Route::post('/account-deletion', 'cancelAccountDeletion')->name('account-deletion');
+        Route::post('/characters/{player}/rename', 'rename')->name('rename');
+        Route::post('/characters/{player}/temple', 'temple')->name('temple');
+        Route::post('/characters/{player}/deletion', 'cancelCharacterDeletion')->name('deletion');
+    });
     Route::get('/reports', [AdminReportQueueController::class, 'index'])->name('reports');
     Route::get('/reports/case', [AdminReportQueueController::class, 'show'])->name('reports.show');
     Route::post('/reports/resolve', [AdminReportQueueController::class, 'resolve'])->name('reports.resolve');

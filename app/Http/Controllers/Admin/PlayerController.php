@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\StaffPermission;
 use App\Http\Controllers\Controller;
+use App\Models\AccountDeletion;
 use App\Models\AccountFreeze;
 use App\Models\AccountRequirement;
 use App\Models\Canary\Account;
+use App\Models\CharacterDeletion;
 use App\Models\ShopOrder;
 use App\Models\StaffAuditLog;
 use App\Models\Ticket;
@@ -15,6 +17,7 @@ use App\Support\Bazaar;
 use App\Support\CoinLedger;
 use App\Support\Punishments;
 use App\Support\Shop;
+use App\Support\TwoFactor;
 use App\Support\Worlds;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -31,7 +34,7 @@ class PlayerController extends Controller
     /** Abas da ficha da conta. */
     private const TABS = [
         'overview' => 'Resumo', 'characters' => 'Personagens', 'payments' => 'Pagamentos', 'coins' => 'Coins',
-        'bazaar' => 'Char Bazaar', 'tickets' => 'Tickets', 'requirements' => 'Pendências', 'security' => 'Segurança',
+        'bazaar' => 'Char Bazaar', 'tickets' => 'Tickets', 'requirements' => 'Pendências', 'support' => 'Suporte', 'security' => 'Segurança',
     ];
 
     public function index(Request $request): View
@@ -70,6 +73,7 @@ class PlayerController extends Controller
             'bazaar' => $this->bazaar($account),
             'tickets' => ['allTickets' => Ticket::where('account_id', $account->id)->latest('id')->paginate(20)->withQueryString()],
             'requirements' => $this->requirements($request, $account),
+            'support' => $this->support($account, $details),
             'overview' => ['staffActions' => StaffAuditLog::with('actor')->where('target_type', 'account')->where('target_id', $account->id)
                 ->where('action', '!=', 'account.view')->latest('id')->limit(8)->get()],
             default => [],
@@ -95,6 +99,7 @@ class PlayerController extends Controller
             'paid' => Shop::total(ShopOrder::where('account_id', $account->id)->where('status', 'paid')),
             'canAdjustCoins' => $request->user()->can(StaffPermission::CoinsManage->value),
             'canSeePayments' => $request->user()->can(StaffPermission::PaymentsView->value),
+            'canSupport' => $request->user()->can(StaffPermission::PlayersSupport->value, Worlds::default()) && ! $details['account']['staff'],
             'canModerate' => $request->user()->can(StaffPermission::PlayersBan->value, Worlds::default()),
             'freeze' => AccountFreeze::with('frozenBy')->active()->where('account_id', $account->id)->latest('id')->first(),
             'freezeHistory' => $tab === 'security' ? AccountFreeze::with(['frozenBy', 'liftedBy'])->where('account_id', $account->id)
@@ -103,6 +108,30 @@ class PlayerController extends Controller
             'freezeLevels' => AccountFreeze::LEVELS,
             'reviewDays' => AccountFreeze::REVIEW_DAYS,
         ]);
+    }
+
+    /**
+     * Aba Suporte: situação de cada coisa que a equipe pode resolver pelo jogador.
+     *
+     * @param  array<string, mixed>  $details
+     * @return array<string, mixed>
+     */
+    private function support(Account $account, array $details): array
+    {
+        $deletions = CharacterDeletion::where('account_id', $account->id)->pluck('delete_at', 'player_id');
+
+        return ['support' => [
+            'twoFactor' => TwoFactor::method($account->id),
+            'gameSessions' => DB::connection('canary')->table('account_sessions')->where('account_id', $account->id)->where('expires', '>', time())->count(),
+            'siteSessions' => DB::table(config('session.table', 'sessions'))->where('user_id', $account->id)->count(),
+            'accountDeletion' => AccountDeletion::where('account_id', $account->id)->value('delete_at'),
+            'characters' => $details['characters']->where('deletion', 0)->values()->map(function ($c) use ($deletions) {
+                $c->delete_at = $deletions[$c->id] ?? null;
+
+                return $c;
+            }),
+            'towns' => DB::connection('canary')->table('towns')->where('posx', '>', 0)->orderBy('name')->pluck('name', 'id')->all(),
+        ]];
     }
 
     /**
