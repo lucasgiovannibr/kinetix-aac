@@ -40,10 +40,7 @@
                 <span class="text-xs text-muted">Tipo de Mundo:</span>
                 <div class="flex flex-wrap gap-4">
                     @foreach (Highscores::WORLD_TYPES as $key => [$label])
-                        <label class="flex items-center gap-1.5 cursor-pointer">
-                            <input type="checkbox" name="type[]" value="{{ $key }}" class="w-3 h-3 accent-link" @checked(in_array($key, $types, true))>
-                            <span class="text-xs">{{ $label }}</span>
-                        </label>
+                        <x-checkbox name="type[]" :value="$key" :checked="in_array($key, $types, true)">{{ $label }}</x-checkbox>
                     @endforeach
                 </div>
                 <noscript><x-button size="sm">Filtrar</x-button></noscript>

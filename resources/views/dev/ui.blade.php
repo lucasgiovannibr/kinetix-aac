@@ -114,7 +114,19 @@
             <div class="space-y-3">
                 <x-field name="demo_world" label="Mundo (desativado)" value="OTServBR-Global" disabled />
                 <x-checkbox name="demo_terms" hint="Segunda linha menor, opcional.">Li e aceito as <a href="#" class="rt-link">regras</a></x-checkbox>
+                <div class="flex flex-wrap gap-4">
+                    <x-checkbox name="demo_check_on" checked>Marcada</x-checkbox>
+                    <x-checkbox name="demo_check_off" disabled>Desativada</x-checkbox>
+                    <x-checkbox name="demo_check_lock" checked disabled>Marcada e desativada</x-checkbox>
+                </div>
             </div>
+            <fieldset class="space-y-1.5">
+                <x-form.label>Rádios (x-radio)</x-form.label>
+                <x-radio name="demo_plan" value="month" checked hint="Renova todo mês.">VIP mensal</x-radio>
+                <x-radio name="demo_plan" value="year">VIP anual</x-radio>
+                <x-radio name="demo_plan" value="life" disabled>Vitalício (indisponível)</x-radio>
+                <x-form.error name="demo_plan" />
+            </fieldset>
             <div>
                 <x-form.label>Código 2FA (x-code-input)</x-form.label>
                 <x-code-input name="demo_code" />

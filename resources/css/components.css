@@ -134,7 +134,31 @@
     .rt-code:focus { outline: none; border: 2px solid var(--color-primary-dark); background: var(--input-code-focus-bg); }
     .rt-code::placeholder { color: var(--input-code-placeholder); }
     .rt-code-digits { width: 10rem; letter-spacing: .3em; }
-    .rt-check { width: 1rem; height: 1rem; margin-top: .125rem; accent-color: var(--btn-primary-via); }
+    /* Caixa de seleção (<x-checkbox>) e rádio (<x-radio>): pergaminho com borda de couro; marcado = azul do tema. */
+    .rt-check, .rt-radio {
+        appearance: none; position: relative; display: inline-grid; place-items: center; flex-shrink: 0;
+        width: 1rem; height: 1rem; margin: .125rem 0 0; cursor: pointer; vertical-align: middle;
+        background: linear-gradient(to bottom, var(--color-parchment), color-mix(in oklab, var(--color-parchment) 75%, var(--color-surface)));
+        border: 1px solid var(--color-box); border-radius: 3px;
+        box-shadow: inset 0 1px 2px rgb(0 0 0 / .18);
+        transition: background-color .15s, border-color .15s, box-shadow .15s;
+    }
+    .rt-radio { border-radius: 999px; }
+    .rt-check:hover, .rt-radio:hover { border-color: var(--color-secondary-light); }
+    .rt-check:focus-visible, .rt-radio:focus-visible { outline: none; box-shadow: inset 0 1px 2px rgb(0 0 0 / .18), 0 0 0 2px var(--color-primary); }
+    .rt-check:checked, .rt-check:indeterminate, .rt-radio:checked {
+        background: linear-gradient(to bottom, var(--color-secondary-light), var(--color-secondary));
+        border-color: var(--color-secondary-dark); box-shadow: inset 0 1px 0 rgb(255 255 255 / .2);
+    }
+    /* Visto desenhado com bordas (sem imagem) */
+    .rt-check:checked::before {
+        content: ""; width: 4px; height: 8px; margin-top: -2px;
+        border: solid var(--color-on-dark); border-width: 0 2px 2px 0; transform: rotate(45deg);
+    }
+    .rt-check:indeterminate::before { content: ""; width: 8px; height: 2px; border-radius: 1px; background: var(--color-on-dark); }
+    .rt-radio:checked::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--color-on-dark); box-shadow: 0 1px 1px rgb(0 0 0 / .3); }
+    .rt-check:disabled, .rt-radio:disabled { cursor: not-allowed; opacity: .5; }
+    .rt-check-label:has(:disabled) { cursor: not-allowed; color: var(--text-muted); }
     .rt-link { color: var(--text-link); transition: color .15s; }
     .rt-link:hover { color: var(--text-link-hover); text-decoration: underline; }
 

@@ -116,9 +116,9 @@
                                 <x-button size="sm" icon="search">Buscar</x-button>
                             </div>
                             <div class="flex flex-wrap gap-4 text-link">
-                                <label class="inline-flex items-center gap-1.5"><input type="radio" name="search_by" value="name" class="rt-check mt-0" @checked($f['search_by'] === 'name')>Nome do Personagem</label>
+                                <x-radio name="search_by" value="name" :checked="$f['search_by'] === 'name'">Nome do Personagem</x-radio>
                                 @unless ($isHistory)
-                                    <label class="inline-flex items-center gap-1.5"><input type="radio" name="search_by" value="item" class="rt-check mt-0" @checked($f['search_by'] === 'item')>Nome do Item</label>
+                                    <x-radio name="search_by" value="item" :checked="$f['search_by'] === 'item'">Nome do Item</x-radio>
                                 @endunless
                             </div>
                         </div>

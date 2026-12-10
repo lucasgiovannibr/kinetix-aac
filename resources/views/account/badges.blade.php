@@ -27,9 +27,7 @@
                             <span class="block text-xs text-muted">{{ $desc }}</span>
                         </span>
                         @if ($isUnlocked)
-                            <span class="flex items-center gap-1.5 text-[11px]">
-                                <input type="checkbox" name="visible[]" value="{{ $id }}" class="rt-check" @checked(! in_array($id, $hidden, true))>Exibir
-                            </span>
+                            <x-checkbox name="visible[]" :value="$id" :checked="! in_array($id, $hidden, true)">Exibir</x-checkbox>
                         @else
                             <span class="text-[11px] text-muted">Bloqueada</span>
                         @endif
