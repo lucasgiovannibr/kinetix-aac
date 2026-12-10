@@ -9,7 +9,7 @@
         <form method="GET" action="{{ route('guilds') }}" class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
             <div>
                 <label class="block text-xs text-muted mb-1">Mundo</label>
-                <x-select disabled title="O servidor tem um único mundo"><option>{{ config('ot.client.world_name') }}</option></x-select>
+                <x-select disabled title="O servidor tem um único mundo"><option>{{ $gameWorld->name }}</option></x-select>
             </div>
             <div>
                 <label for="gname" class="block text-xs text-muted mb-1">Buscar (Nome)</label>
@@ -19,7 +19,7 @@
         </form>
     </x-panel>
 
-    <x-panel :title="$search !== '' ? 'Resultado da busca' : 'Guildas Ativas em '.config('ot.client.world_name')" icon="users">
+    <x-panel :title="$search !== '' ? 'Resultado da busca' : 'Guildas Ativas em '.$gameWorld->name" icon="users">
         <x-slot:actions>
             @auth<x-button variant="success" size="sm" :href="route('guilds.create')">Criar Guilda</x-button>@endauth
         </x-slot:actions>

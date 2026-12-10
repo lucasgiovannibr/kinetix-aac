@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
-/** Tickets de suporte do jogador. A equipe responde pelo banco (ticket_messages com from_staff = 1). */
+/** Tickets de suporte do jogador. A equipe responde pelo painel (Admin\TicketController). */
 class TicketController extends Controller
 {
     public const SORTS = ['last_reply' => 'Última resposta', 'created' => 'Data de criação', 'status' => 'Status'];

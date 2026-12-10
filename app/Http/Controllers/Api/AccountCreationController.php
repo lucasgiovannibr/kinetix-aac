@@ -8,6 +8,7 @@ use App\Models\Canary\Player;
 use App\Models\Canary\PlayerOnline;
 use App\Support\CanaryWorld;
 use App\Support\CharacterCreator;
+use App\Support\Worlds;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -257,17 +258,17 @@ class AccountCreationController extends Controller
 
     // ---------------------------------------------------------------- dados
 
-    /** O único mundo do servidor, no formato da lista `Worlds` oficial. */
+    /** O mundo principal do servidor, no formato da lista `Worlds` oficial. */
     private function world(): array
     {
-        $cfg = config('ot.account_creation');
+        $world = Worlds::default();
 
         return [
-            'Name' => config('ot.client.world_name'),
-            'Region' => $cfg['world_region'],
+            'Name' => $world->name,
+            'Region' => $world->region,
             'PlayersOnline' => PlayerOnline::count(),
-            'PvPType' => CanaryWorld::pvpTypeName(),
-            'CreationDate' => (int) $cfg['world_creation'],
+            'PvPType' => CanaryWorld::pvpTypeName($world),
+            'CreationDate' => $world->creationTimestamp,
             'PremiumOnly' => 0,
             'BattlEyeInitiallyActive' => 0,
             'BattlEyeActivationTimestamp' => 0,

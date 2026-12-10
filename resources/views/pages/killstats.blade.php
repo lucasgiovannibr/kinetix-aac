@@ -10,7 +10,7 @@
     <x-panel title="Estatísticas de Kills" icon="skull">
         <div class="max-w-xs">
             <label class="block text-xs text-muted mb-1">Mundo</label>
-            <x-select disabled title="O servidor tem um único mundo"><option>{{ config('ot.client.world_name') }}</option></x-select>
+            <x-select disabled title="O servidor tem um único mundo"><option>{{ $gameWorld->name }}</option></x-select>
         </div>
         <p class="mt-2 text-[10px] text-muted">Jogadores mortos por criaturas nas últimas 24 horas e nos últimos 7 dias.</p>
     </x-panel>

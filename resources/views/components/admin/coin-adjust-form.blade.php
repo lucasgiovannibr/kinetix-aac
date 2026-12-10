@@ -1,0 +1,27 @@
+@props(['account' => null])
+{{--
+    Formulário de ajuste manual de coins (POST admin.coins.adjust). Com uma conta, o campo Conta some.
+    Só para quem tem a permissão coins.manage.
+
+    Props:
+    account: App\Models\Canary\Account já escolhida (opcional)
+
+    <x-admin.coin-adjust-form />
+    <x-admin.coin-adjust-form :account="$account" />
+--}}
+<form method="POST" action="{{ route('admin.coins.adjust') }}" {{ $attributes->class('space-y-3') }}
+    data-confirm="Confirmar o ajuste de coins? Ele vale na hora e fica no log de auditoria.">
+    @csrf
+    @if ($account)
+        <input type="hidden" name="account" value="{{ $account->id }}">
+    @else
+        <x-field name="account" label="Conta" icon="user" maxlength="255" mark="required" required hint="Número, nome ou e-mail exatos da conta." />
+    @endif
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <x-form-select name="operation" label="Operação" :options="['add' => 'Dar coins', 'remove' => 'Tirar coins']" selected="add" />
+        <x-field name="amount" type="number" label="Quantidade" min="1" max="1000000" mark="required" required />
+    </div>
+    <x-form-select name="column" label="Tipo de coin" :options="['coins_transferable' => 'Transferíveis', 'coins' => 'Não transferíveis']" selected="coins_transferable" />
+    <x-field name="reason" label="Motivo" maxlength="200" mark="required" required hint="Fica no extrato de coins da conta e no log de auditoria." />
+    <x-button variant="success" icon="coins" block>Aplicar ajuste</x-button>
+</form>

@@ -20,29 +20,7 @@
             </p>
         </x-card>
 
-        <div class="space-y-3">
-            @foreach ($ticket->messages as $message)
-                <div class="tk-msg {{ $message->from_staff ? 'tk-msg-staff' : '' }}">
-                    <div class="mb-1 flex items-center justify-between gap-2 text-[10px]">
-                        <span class="flex items-center gap-1 font-semibold">
-                            <x-icon :name="$message->from_staff ? 'shield-check' : 'user'" class="w-3 h-3" />
-                            {{ $message->from_staff ? 'Equipe' : $message->author }}
-                        </span>
-                        <span class="text-muted">{{ $message->created_at->locale('pt_BR')->translatedFormat('d \d\e M. \d\e Y, H:i') }}</span>
-                    </div>
-                    <div class="whitespace-pre-line text-xs leading-relaxed">{{ $message->body }}</div>
-                    @if ($message->attachments->isNotEmpty())
-                        <div class="mt-2 flex flex-wrap gap-2">
-                            @foreach ($message->attachments as $file)
-                                <a href="{{ route('account.tickets.attachment', [$ticket->id, $file->id]) }}" target="_blank" rel="noopener" class="tk-thumb" title="{{ $file->original_name }}">
-                                    <img src="{{ route('account.tickets.attachment', [$ticket->id, $file->id]) }}" alt="{{ $file->original_name }}" loading="lazy">
-                                </a>
-                            @endforeach
-                        </div>
-                    @endif
-                </div>
-            @endforeach
-        </div>
+        <x-ticket.thread :ticket="$ticket" />
 
         @if ($ticket->isClosed())
             <x-card as="p" class="mt-4 text-center text-xs text-muted">Este ticket foi fechado. Abra um novo se precisar de ajuda.</x-card>

@@ -31,7 +31,7 @@
             <div class="min-w-0 flex-1">
                 <p class="text-[10px] font-semibold uppercase tracking-[.12em] text-muted">Detalhes do Leilão · #{{ $a->id }}</p>
                 <h1 class="text-[26px] font-bold leading-tight"><a href="{{ route('characters', ['name' => $a->name]) }}" class="text-link hover:underline">{{ $a->name }}</a></h1>
-                <p class="text-xs text-muted">Nível: {{ $a->level }} | Vocação: {{ $a->vocation_name }} | {{ $a->sex_name }} | Mundo: {{ config('ot.client.world_name') }}</p>
+                <p class="text-xs text-muted">Nível: {{ $a->level }} | Vocação: {{ $a->vocation_name }} | {{ $a->sex_name }} | Mundo: {{ $gameWorld->name }}</p>
             </div>
             <div @class(['bz-status', 'text-success' => $statusVariant === 'success', 'text-danger' => $statusVariant === 'danger'])>
                 <span class="block text-[9px] font-semibold uppercase tracking-[.12em] text-muted">Status</span>

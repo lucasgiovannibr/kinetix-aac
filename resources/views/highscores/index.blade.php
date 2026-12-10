@@ -87,7 +87,7 @@
                                 </td>
                                 <td><a class="text-link hover:text-link-hover hover:underline" href="{{ route('characters', ['name' => $p->name]) }}">{{ $p->name }}</a></td>
                                 <td class="text-muted">{{ $p->vocation }}</td>
-                                <td class="text-muted">{{ config('ot.client.world_name') }}</td>
+                                <td class="text-muted">{{ $gameWorld->name }}</td>
                                 <td class="text-right">{{ $p->level }}</td>
                                 <td class="text-right font-semibold tabular-nums">{{ $num($p->value) }}</td>
                             </tr>

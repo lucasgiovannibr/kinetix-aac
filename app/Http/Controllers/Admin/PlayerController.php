@@ -1,0 +1,110 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\StaffPermission;
+use App\Http\Controllers\Controller;
+use App\Models\Canary\Account;
+use App\Models\ShopOrder;
+use App\Models\StaffAuditLog;
+use App\Models\Ticket;
+use App\Support\AccountLookup;
+use App\Support\Bazaar;
+use App\Support\CoinLedger;
+use App\Support\Shop;
+use App\Support\Worlds;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
+
+/**
+ * Contas e Personagens: busca e ficha da conta. Abrir uma ficha fica no log de auditoria
+ * (no máximo um registro a cada 10 minutos por membro e conta, para não encher o log com recarregamentos).
+ */
+class PlayerController extends Controller
+{
+    /** Abas da ficha da conta. */
+    private const TABS = [
+        'overview' => 'Resumo', 'characters' => 'Personagens', 'payments' => 'Pagamentos', 'coins' => 'Coins',
+        'bazaar' => 'Char Bazaar', 'tickets' => 'Tickets', 'security' => 'Segurança',
+    ];
+
+    public function index(Request $request): View
+    {
+        $this->authorizeView();
+        $search = mb_substr(trim((string) $request->query('q')), 0, 60);
+
+        return view('admin.players.index', [
+            'search' => $search,
+            'accounts' => AccountLookup::search($search),
+        ]);
+    }
+
+    public function show(Request $request, Account $account): View
+    {
+        $this->authorizeView();
+
+        if (Cache::add("admin.viewed.{$request->user()->id}.{$account->id}", true, now()->addMinutes(10))) {
+            StaffAuditLog::record('account.view', ['type' => 'account', 'id' => $account->id, 'label' => $account->name]);
+        }
+
+        $tab = array_key_exists($t = (string) $request->query('tab'), self::TABS) ? $t : 'overview';
+        $details = AccountLookup::details($account);
+
+        $data = match ($tab) {
+            'payments' => ['payments' => ShopOrder::where('account_id', $account->id)->latest('id')->paginate(20)->withQueryString()],
+            'coins' => ['ledger' => CoinLedger::paginate(['account' => $account->id], 25)],
+            'bazaar' => $this->bazaar($account),
+            'tickets' => ['allTickets' => Ticket::where('account_id', $account->id)->latest('id')->get()],
+            'overview' => ['staffActions' => StaffAuditLog::with('actor')->where('target_type', 'account')->where('target_id', $account->id)
+                ->where('action', '!=', 'account.view')->latest('id')->limit(8)->get()],
+            default => [],
+        };
+
+        $counts = [
+            'characters' => $details['characters']->where('deletion', 0)->count(),
+            'payments' => ShopOrder::where('account_id', $account->id)->count(),
+            'tickets' => Ticket::where('account_id', $account->id)->count(),
+        ];
+        $tabs = collect(self::TABS)->map(fn (string $label, string $key) => [
+            'label' => $label,
+            'href' => route('admin.players.show', ['account' => $account->id] + ($key === 'overview' ? [] : ['tab' => $key])),
+            'count' => $counts[$key] ?? null,
+        ])->all();
+
+        return view('admin.players.show', $details + $data + [
+            'tab' => $tab,
+            'accountModel' => $account,
+            'tabs' => $tabs,
+            'counts' => $counts,
+            'paid' => Shop::money((int) ShopOrder::where('account_id', $account->id)->where('status', 'paid')->sum('amount')),
+            'canAdjustCoins' => $request->user()->can(StaffPermission::CoinsManage->value),
+            'canSeePayments' => $request->user()->can(StaffPermission::PaymentsView->value),
+        ]);
+    }
+
+    /** Leilões em que a conta vendeu um personagem e os lances que ela deu. */
+    private function bazaar(Account $account): array
+    {
+        $db = DB::connection('canary');
+
+        return [
+            'sold' => Bazaar::query()->where('character_auctions.seller_account_id', $account->id)
+                ->orderByDesc('character_auctions.id')->limit(50)->get(),
+            'bids' => $db->table('character_auction_bids')
+                ->join('character_auctions', 'character_auctions.id', '=', 'character_auction_bids.auction_id')
+                ->join('players', 'players.id', '=', 'character_auctions.player_id')
+                ->where('character_auction_bids.account_id', $account->id)
+                ->orderByDesc('character_auction_bids.id')->limit(50)
+                ->get(['character_auction_bids.*', 'players.name', 'character_auctions.status', 'character_auctions.bidder_account_id', 'character_auctions.current_bid']),
+        ];
+    }
+
+    /** Até o Canary ter `world_id`, todos os personagens estão no mundo principal. */
+    private function authorizeView(): void
+    {
+        Gate::authorize(StaffPermission::PlayersView->value, Worlds::default());
+    }
+}

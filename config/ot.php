@@ -169,9 +169,17 @@ return [
         ],
     ],
 
-    // Mundos (/worlds): data de criação do mundo (Y-m-d). Vazio = data da primeira conta criada.
+    // Mundos. Lidos sempre por App\Support\Worlds (nunca direto destas chaves).
+    // Com 'list' vazio, o servidor tem um mundo só, montado de OT_WORLD_NAME, OT_GAME_HOST, OT_GAME_PORT,
+    // OT_WORLD_LOCATION, OT_WORLD_REGION, OT_WORLD_PVP_TYPE, OT_CANARY_CONFIG e 'created_at' abaixo.
+    // Vários mundos: uma entrada por processo do Canary; 'id' é o número enviado ao client (e o futuro world_id):
+    //   ['id' => 1, 'slug' => 'auroria', 'name' => 'Auroria', 'game_host' => '10.0.0.2', 'game_port' => 7172,
+    //    'location' => 'BRA', 'region' => 'South America', 'pvp_type' => null, 'canary_config' => '/srv/auroria/config.lua',
+    //    'created_at' => '2026-12-01', 'creation_timestamp' => 0],
     'worlds' => [
+        // Data de criação do mundo único (Y-m-d). Vazio = data da primeira conta criada.
         'created_at' => env('OT_WORLD_CREATED_AT'),
+        'list' => [],
     ],
 
     // Twitch (/account/twitch): programa de parceiros para streamers.
@@ -179,6 +187,12 @@ return [
         'partner_enrollment_open' => (bool) env('OT_TWITCH_PARTNERS_OPEN', true),
         'partner_closed_reason' => env('OT_TWITCH_PARTNERS_CLOSED_REASON', 'No momento as inscrições estão encerradas. Novas vagas serão anunciadas nas notícias.'),
         'partner_requirements' => 'Webcam nas lives e lives exclusivamente do servidor. Não há mínimo de seguidores nem de viewers.',
+    ],
+
+    // Painel da equipe (/admin). Exigir verificação em duas etapas para entrar: deixe true em produção.
+    // OT_ADMIN_REQUIRE_2FA=false só para desenvolvimento.
+    'admin' => [
+        'require_two_factor' => (bool) env('OT_ADMIN_REQUIRE_2FA', true),
     ],
 
     // Equipe (/team): nomes de staff que não aparecem na página.

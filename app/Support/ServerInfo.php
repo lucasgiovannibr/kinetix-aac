@@ -14,7 +14,7 @@ class ServerInfo
     /** @return array<string, mixed> */
     public static function config(): array
     {
-        return static::parse((string) config('ot.client.canary_config'));
+        return static::parse((string) Worlds::default()->canaryConfig);
     }
 
     public static function get(string $key, mixed $default = null): mixed
@@ -85,7 +85,7 @@ class ServerInfo
 
     private static function guessStagesPath(): ?string
     {
-        $config = (string) config('ot.client.canary_config');
+        $config = (string) Worlds::default()->canaryConfig;
 
         return $config !== '' ? dirname($config).'/data/stages.lua' : null;
     }

@@ -6,6 +6,9 @@
                 @auth
                     <p class="login-loggedText"><span class="login-loggedLabel">Logado como</span> <span class="login-username">{{ auth()->user()->name }}</span></p>
                     <a href="{{ route('account') }}" class="login-btnPrimary">Minha Conta</a>
+                    @can('admin.access')
+                        <a href="{{ route('admin.dashboard') }}" class="login-btnSecondary">Painel da Equipe</a>
+                    @endcan
                     <form method="POST" action="{{ route('logout') }}" class="contents">
                         @csrf
                         <button type="submit" class="login-btnDanger"><x-icon name="log-out" class="w-3 h-3" />Sair</button>

@@ -129,6 +129,93 @@
             <x-select name="demo_status" :options="['open' => 'Aberto', 'closed' => 'Fechado']" placeholder="Todos os Status" />
         </div>
     </x-panel>
+    <x-panel title="Painel da equipe (x-admin.*, x-stat large)" icon="shield-check">
+        <div class="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-[16rem_1fr]">
+            <div class="h-80"><x-admin.sidebar :groups="['Geral' => [['label' => 'Painel', 'icon' => 'layout-dashboard', 'href' => '#', 'active' => true]], 'Jogadores' => [['label' => 'Banimentos', 'icon' => 'gavel', 'href' => null, 'active' => false]], 'Sistema' => [['label' => 'Log de Auditoria', 'icon' => 'scroll-text', 'href' => '#', 'active' => false]]]" /></div>
+            <div class="space-y-3">
+                <x-stat label="Jogadores online" icon="users" large>1.178</x-stat>
+                <x-stat label="Membros">12</x-stat>
+            </div>
+        </div>
+        <x-admin.audit-table :logs="collect([(new \App\Models\StaffAuditLog)->forceFill(['action' => 'staff.grant', 'world' => 'auroria', 'target_label' => 'Fulano', 'reason' => 'Novo GM', 'ip' => '127.0.0.1', 'created_at' => now()])])" />
+    </x-panel>
+    <x-panel title="Resultado de enquete (x-poll.results)" icon="chart-bar">
+        <x-poll.results :options="collect([(object) ['id' => 1, 'text' => 'Sim, quero o merge'], (object) ['id' => 2, 'text' => 'Não, manter os mundos'], (object) ['id' => 3, 'text' => 'Tanto faz']])" :counts="[1 => 42, 2 => 17, 3 => 5]" :my-vote="2" />
+    </x-panel>
+
+    <x-panel title="Conversa de ticket (x-ticket.thread)" icon="life-buoy">
+        <x-ticket.thread staff-names :ticket="(new \App\Models\Ticket)->forceFill(['id' => 1])->setRelation('messages', collect([
+            (new \App\Models\TicketMessage)->forceFill(['from_staff' => false, 'author' => 'Jogador', 'body' => 'Meu personagem ficou preso na parede do depot.', 'created_at' => now()->subHour()])->setRelation('attachments', collect()),
+            (new \App\Models\TicketMessage)->forceFill(['from_staff' => true, 'author' => 'god', 'body' => 'Já foi movido para o templo. Obrigado pelo aviso!', 'created_at' => now()])->setRelation('attachments', collect()),
+        ]))" />
+    </x-panel>
+
+    <x-panel title="Cargo da equipe (x-admin.staff-role-fields)" icon="shield-user">
+        <x-admin.staff-role-fields class="max-w-md" multi-world role="gamemaster" :member-worlds="['auroria']"
+            :roles="['admin' => 'Administrador', 'gamemaster' => 'Gamemaster', 'support' => 'Suporte']"
+            :worlds="collect([(object) ['slug' => 'auroria', 'name' => 'Auroria'], (object) ['slug' => 'belaria', 'name' => 'Belaria']])" />
+    </x-panel>
+
+    <x-panel title="Painel da equipe: cabeçalho, abas e blocos (x-admin.*)" icon="layout-dashboard">
+        <div class="space-y-4 rounded bg-night p-4">
+            <x-admin.page-header title="Conta exemplo" :crumbs="['Jogadores' => null, 'Contas' => '#']" description="Cabeçalho de página com selos, números, ações e abas.">
+                <x-slot:badges><x-badge variant="gold" soft icon="crown">VIP 12 dias</x-badge></x-slot:badges>
+                <x-slot:actions><x-button size="sm" icon="coins">Ajustar coins</x-button></x-slot:actions>
+                <x-slot:meta>
+                    <x-admin.meta icon="users"><strong>4</strong> personagens</x-admin.meta>
+                    <x-admin.meta><x-coin :size="14" /><strong>1.250</strong></x-admin.meta>
+                </x-slot:meta>
+                <x-slot:tabs>
+                    <x-admin.tabs current="overview" :tabs="['overview' => ['label' => 'Resumo', 'href' => '#'], 'payments' => ['label' => 'Pagamentos', 'href' => '#', 'count' => 3]]" />
+                </x-slot:tabs>
+            </x-admin.page-header>
+
+            <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+                <x-admin.kpi label="Receita do mês" icon="trending-up" href="#" hint="12 pedidos pagos">R$ 540,00</x-admin.kpi>
+                <x-admin.kpi label="Jogadores online" icon="users">87</x-admin.kpi>
+            </div>
+
+            <x-admin.card title="Pedidos" icon="receipt" flush>
+                <x-slot:actions>
+                    <div class="mr-auto flex flex-wrap gap-1.5">
+                        <x-admin.chip href="#" active :count="182">Pagos</x-admin.chip>
+                        <x-admin.chip href="#" :count="1" alert>Falta creditar</x-admin.chip>
+                    </div>
+                    <x-admin.search action="#" placeholder="Pedido ou conta" />
+                </x-slot:actions>
+                <x-admin.empty icon="receipt">Nenhum pedido encontrado com esses filtros.</x-admin.empty>
+                <x-slot:footer><span class="text-[11px] text-muted">Rodapé (paginação, botões)</span></x-slot:footer>
+            </x-admin.card>
+
+            <x-admin.card title="Precisa de atenção" icon="bell" flush>
+                <x-admin.attention :items="[
+                    ['label' => 'Pedidos pagos sem crédito', 'icon' => 'receipt', 'count' => 2, 'href' => '#', 'variant' => 'danger'],
+                    ['label' => 'Leilões travados em Processando', 'icon' => 'store', 'count' => 0, 'href' => '#', 'variant' => 'warning'],
+                ]" />
+            </x-admin.card>
+
+            <div class="rt-admin-savebar"><x-button variant="success" icon="save">Salvar alterações</x-button></div>
+        </div>
+    </x-panel>
+
+    <x-panel title="Situação de pedido e de leilão (x-shop.order-status, x-bazaar.status)" icon="tag">
+        <div class="flex flex-wrap items-center gap-2">
+            <x-shop.order-status :order="new \App\Models\ShopOrder(['status' => 'paid', 'coins' => 250])" />
+            <x-shop.order-status :order="new \App\Models\ShopOrder(['status' => 'pending'])" />
+            @foreach ([0, 1, 2, 3, 4] as $status)<x-bazaar.status :status="$status" />@endforeach
+        </div>
+    </x-panel>
+
+    <x-panel title="Extrato e ajuste de coins (x-admin.coin-ledger, x-admin.coin-adjust-form)" icon="coins">
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-[2fr_1fr]">
+            <x-admin.coin-ledger :rows="collect([
+                (object) ['timestamp' => now(), 'account_id' => 1, 'account_name' => 'tester', 'description' => 'Loja do site: pedido #12', 'coin_type' => 3, 'type' => 1, 'amount' => 250],
+                (object) ['timestamp' => now(), 'account_id' => 1, 'account_name' => 'tester', 'description' => 'Character Auction bid reserve (Sir Test)', 'coin_type' => 3, 'type' => 2, 'amount' => 900],
+            ])" />
+            <x-admin.coin-adjust-form />
+        </div>
+    </x-panel>
+
     <x-panel title="Conquistas por grau (x-account.achievement-group)" icon="trophy">
         <form data-max-checked="5">
             <x-account.achievement-group :grade="2" :selected="['Alumni']" :per-page="2" :items="[

@@ -10,7 +10,7 @@
     <x-panel title="Banimentos" icon="shield">
         <div class="max-w-xs">
             <label class="block text-xs text-muted mb-1">Mundo</label>
-            <x-select disabled title="O servidor tem um único mundo"><option>{{ config('ot.client.world_name') }}</option></x-select>
+            <x-select disabled title="O servidor tem um único mundo"><option>{{ $gameWorld->name }}</option></x-select>
         </div>
         <p class="mt-3 text-xs">Total de bans ativos: <strong>{{ number_format($total, 0, ',', '.') }}</strong></p>
         <p class="text-[10px] text-muted">Última atualização: {{ $updated->format('d/m/Y, H:i:s') }}</p>

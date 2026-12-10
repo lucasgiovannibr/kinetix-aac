@@ -20,7 +20,7 @@
             <x-guild.logo :name="$guild->name" :src="$logo" size="gd-logo-lg" />
             <div class="min-w-0 flex-1">
                 <h3 class="text-base font-bold">{{ $guild->name }}</h3>
-                <p class="text-[11px] text-muted">Mundo: {{ config('ot.client.world_name') }} | Fundada em: {{ $founded }}</p>
+                <p class="text-[11px] text-muted">Mundo: {{ $gameWorld->name }} | Fundada em: {{ $founded }}</p>
                 @if (trim($guild->motd) !== '')<p class="mt-2 text-xs italic">"{{ $guild->motd }}"</p>@endif
             </div>
         </div>

@@ -158,4 +158,21 @@ class ClientLoginTest extends TestCase
 
         $this->login()->assertOk()->assertJsonPath('errorCode', 2001);
     }
+
+    public function test_login_lists_every_configured_world(): void
+    {
+        config(['ot.worlds.list' => [
+            ['id' => 1, 'slug' => 'auroria', 'name' => 'Auroria', 'game_host' => '10.0.0.1', 'game_port' => 7172, 'pvp_type' => 'Open PvP'],
+            ['id' => 2, 'slug' => 'belaria', 'name' => 'Belaria', 'game_host' => '10.0.0.2', 'game_port' => 7173, 'pvp_type' => 'Optional PvP'],
+        ]]);
+
+        $this->login()->assertOk()
+            ->assertJsonCount(2, 'playdata.worlds')
+            ->assertJsonPath('playdata.worlds.1.id', 2)
+            ->assertJsonPath('playdata.worlds.1.name', 'Belaria')
+            ->assertJsonPath('playdata.worlds.1.externaladdressprotected', '10.0.0.2')
+            ->assertJsonPath('playdata.worlds.1.externalportprotected', 7173)
+            ->assertJsonPath('playdata.worlds.1.pvptype', 1)
+            ->assertJsonPath('playdata.characters.0.worldid', 1);
+    }
 }

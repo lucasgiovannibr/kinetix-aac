@@ -2,7 +2,9 @@
 
 namespace App\Models\Canary;
 
+use App\Models\StaffMember;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -45,6 +47,12 @@ class Account extends Authenticatable
     public function players(): HasMany
     {
         return $this->hasMany(Player::class, 'account_id');
+    }
+
+    /** Cargo da conta na equipe do site (null = não é da equipe). Fica no banco do site, não no do jogo. */
+    public function staffMember(): HasOne
+    {
+        return $this->hasOne(StaffMember::class, 'account_id');
     }
 
     /** Dias de VIP restantes (premdays do Canary). */

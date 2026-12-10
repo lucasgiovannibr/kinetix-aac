@@ -50,24 +50,7 @@
             @endif
             @if ($showResults)
                 <p class="mb-2 text-xs font-semibold">{{ $open ? 'Resultado parcial' : 'Resultado' }}</p>
-                @php $max = $counts->max() ?? 0; @endphp
-                <div class="space-y-2">
-                    @foreach ($poll->options as $o)
-                        @php
-                            $votes = (int) ($counts[$o->id] ?? 0);
-                            $pct = $total ? round($votes / $total * 100, 1) : 0;
-                        @endphp
-                        <div>
-                            <div class="flex justify-between gap-2 text-xs">
-                                <span @class(['font-semibold' => $votes === $max && $max > 0])>{{ $o->text }}@if ($myVote === $o->id) <span class="text-[10px] text-success">(seu voto)</span>@endif</span>
-                                <span class="whitespace-nowrap text-muted">{{ $votes }} ({{ number_format($pct, 1, ',', '') }}%)</span>
-                            </div>
-                            <div class="mt-0.5 h-2.5 overflow-hidden rounded border border-line bg-surface">
-                                <span class="block h-full bg-secondary-light" style="width: {{ $pct }}%"></span>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
+                <x-poll.results :options="$poll->options" :counts="$counts" :my-vote="$myVote" />
             @else
                 <p class="text-[11px] text-muted">O resultado aparece depois que você votar ou quando a enquete terminar.</p>
             @endif

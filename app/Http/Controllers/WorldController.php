@@ -3,10 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Support\WorldInfo;
+use App\Support\Worlds;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-/** Mundos: visão geral e página do mundo com os jogadores online. O servidor tem um único mundo. */
+/** Mundos: visão geral e página do mundo com os jogadores online. */
 class WorldController extends Controller
 {
     public function index()
@@ -16,8 +17,9 @@ class WorldController extends Controller
 
     public function show(Request $request, string $name)
     {
-        $world = $this->world();
-        abort_unless(mb_strtolower($name) === mb_strtolower($world['name']), 404);
+        $found = Worlds::find($name);
+        abort_unless($found !== null, 404);
+        $world = WorldInfo::get($found);
 
         $letter = strtoupper((string) $request->query('letter', ''));
         $letter = preg_match('/^[A-Z]$/', $letter) ? $letter : '';

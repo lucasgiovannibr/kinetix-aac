@@ -33,26 +33,26 @@ class CanaryWorld
         'retro-hardcore-pvp' => 4,
     ];
 
-    /** Número do tipo de PvP. OT_WORLD_PVP_TYPE (texto) tem prioridade sobre o config.lua. */
-    public static function pvpType(): int
+    /** Número do tipo de PvP do mundo (padrão: o mundo principal). O `pvp_type` do mundo (texto) tem prioridade sobre o config.lua. */
+    public static function pvpType(?World $world = null): int
     {
-        $override = config('ot.account_creation.world_pvp_type');
-        if ($override && ($number = array_search($override, self::PVP_TYPES, true)) !== false) {
+        $world ??= Worlds::default();
+        if ($world->pvpType && ($number = array_search($world->pvpType, self::PVP_TYPES, true)) !== false) {
             return $number;
         }
 
-        return self::WORLD_TYPES[self::configWorldType() ?? ''] ?? 0;
+        return self::WORLD_TYPES[self::configWorldType($world) ?? ''] ?? 0;
     }
 
-    public static function pvpTypeName(): string
+    public static function pvpTypeName(?World $world = null): string
     {
-        return self::PVP_TYPES[self::pvpType()];
+        return self::PVP_TYPES[self::pvpType($world)];
     }
 
-    /** Valor de `worldType` no config.lua, ou null se o arquivo não estiver configurado. */
-    public static function configWorldType(): ?string
+    /** Valor de `worldType` no config.lua do mundo, ou null se o arquivo não estiver configurado. */
+    public static function configWorldType(?World $world = null): ?string
     {
-        $path = config('ot.client.canary_config');
+        $path = ($world ?? Worlds::default())->canaryConfig;
         if (! $path || ! is_file($path)) {
             return null;
         }
@@ -65,10 +65,10 @@ class CanaryWorld
         return strtolower($match[1]);
     }
 
-    /** Valor cru de uma chave do config.lua (sem aspas), ou null se o arquivo ou a chave não existir. */
-    public static function configValue(string $key): ?string
+    /** Valor cru de uma chave do config.lua do mundo (sem aspas), ou null se o arquivo ou a chave não existir. */
+    public static function configValue(string $key, ?World $world = null): ?string
     {
-        $path = config('ot.client.canary_config');
+        $path = ($world ?? Worlds::default())->canaryConfig;
         if (! $path || ! is_file($path)) {
             return null;
         }

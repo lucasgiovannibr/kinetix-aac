@@ -360,7 +360,7 @@ class CanaryData
     /** Número do config.lua do servidor (ex.: wheelPointsPerLevel), ou o padrão se não houver. */
     public static function configNumber(string $name, int $default): int
     {
-        $config = (string) config('ot.client.canary_config');
+        $config = (string) Worlds::default()->canaryConfig;
         if ($config === '' || ! is_file($config)) {
             return $default;
         }
@@ -376,7 +376,7 @@ class CanaryData
     /** Pasta raiz do servidor (onde fica o config.lua), ou null. */
     private static function serverPath(): ?string
     {
-        $config = (string) config('ot.client.canary_config');
+        $config = (string) Worlds::default()->canaryConfig;
 
         return $config !== '' && is_dir(dirname($config)) ? dirname($config) : null;
     }
@@ -384,7 +384,7 @@ class CanaryData
     /** Pasta `data` do servidor, ou null se não configurada. */
     public static function dataPath(): ?string
     {
-        $config = (string) config('ot.client.canary_config');
+        $config = (string) Worlds::default()->canaryConfig;
 
         return $config !== '' && is_dir(dirname($config).'/data') ? dirname($config).'/data' : null;
     }

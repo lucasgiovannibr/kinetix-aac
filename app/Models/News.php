@@ -14,6 +14,12 @@ class News extends Model
 
     public const CATEGORIES = ['updates' => 'Updates', 'events' => 'Events', 'community' => 'Community', 'guides' => 'Guides'];
 
+    /** Tipos: notícia completa (página própria), item da lista "Últimas Atualizações" e dica do client (/hints). */
+    public const TYPES = ['article' => 'Notícia', 'ticker' => 'Atualização rápida', 'hint' => 'Dica do client'];
+
+    /** Situação no painel (ver status()). */
+    public const STATUSES = ['draft' => 'Rascunho', 'scheduled' => 'Agendada', 'published' => 'Publicada'];
+
     protected $table = 'news';
 
     protected $guarded = [];
@@ -26,6 +32,32 @@ class News extends Model
     public function scopePublished(Builder $query): Builder
     {
         return $query->whereNotNull('published_at')->where('published_at', '<=', now());
+    }
+
+    /** draft (sem data), scheduled (data futura) ou published. */
+    public function status(): string
+    {
+        return match (true) {
+            $this->published_at === null => 'draft',
+            $this->published_at->isFuture() => 'scheduled',
+            default => 'published',
+        };
+    }
+
+    public function statusLabel(): string
+    {
+        return self::STATUSES[$this->status()];
+    }
+
+    /** Variante do <x-badge> para a situação. */
+    public function statusVariant(): string
+    {
+        return ['draft' => 'neutral', 'scheduled' => 'info', 'published' => 'success'][$this->status()];
+    }
+
+    public function typeLabel(): string
+    {
+        return self::TYPES[$this->type] ?? $this->type;
     }
 
     public function categoryLabel(): string

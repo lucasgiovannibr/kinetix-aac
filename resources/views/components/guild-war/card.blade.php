@@ -19,7 +19,7 @@
         <span class="text-xs">vs</span>
         <a href="{{ route('guilds.show', $w->name2) }}" class="text-sm font-bold rt-link">{{ $w->name2 }}</a>
     </p>
-    <p>Mundo: {{ config('ot.client.world_name') ?: '—' }}</p>
+    <p>Mundo: {{ $gameWorld->name ?: '—' }}</p>
     <p>
         Começou em {{ $w->start->translatedFormat('d \d\e M. \d\e Y') }}
         @if ($w->end) · {{ (int) $w->status === 4 ? 'Terminou' : 'Termina' }} em {{ $w->end->translatedFormat('d \d\e M. \d\e Y') }}

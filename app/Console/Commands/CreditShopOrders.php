@@ -14,9 +14,7 @@ class CreditShopOrders extends Command
 
     public function handle(): int
     {
-        $pending = ShopOrder::where('status', 'paid')->where(fn ($q) => $q
-            ->where(fn ($q) => $q->where('coins', '>', 0)->whereNull('coins_credited_at'))
-            ->orWhere(fn ($q) => $q->where('vip_days', '>', 0)->whereNull('vip_credited_at')))->get();
+        $pending = ShopOrder::uncredited()->get();
         $pending->each(fn ($o) => Shop::credit($o));
         $this->info("Pedidos verificados: {$pending->count()}");
 

@@ -22,7 +22,7 @@ class PollController extends Controller
     {
         abort_if($poll->starts_at->isFuture(), 404);
         $poll->load('options');
-        $counts = PollVote::where('poll_id', $poll->id)->selectRaw('poll_option_id, count(*) as total')->groupBy('poll_option_id')->pluck('total', 'poll_option_id');
+        $counts = $poll->voteCounts();
         $account = $request->user();
         $myVote = $account ? PollVote::where('poll_id', $poll->id)->where('account_id', $account->id)->value('poll_option_id') : null;
 

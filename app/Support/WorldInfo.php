@@ -6,33 +6,37 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
-/** Dados do mundo (o servidor tem um único mundo), usados em /worlds e na criação de personagem. */
+/** Dados de um mundo (padrão: o mundo principal), usados em /worlds e na criação de personagem. */
 class WorldInfo
 {
     public const LOCATIONS = ['BRA' => 'América do Sul', 'USA' => 'América do Norte', 'EUR' => 'Europa', 'OCE' => 'Oceania'];
 
-    public static function get(): array
+    public static function get(?World $world = null): array
     {
+        $world ??= Worlds::default();
         $db = DB::connection('canary');
-        $created = config('ot.worlds.created_at') ?: (($first = $db->table('accounts')->where('creation', '>', 0)->min('creation')) ? date('Y-m-d', $first) : null);
-        $location = strtoupper((string) config('ot.client.location'));
+        $created = $world->createdAt ?: (($first = $db->table('accounts')->where('creation', '>', 0)->min('creation')) ? date('Y-m-d', $first) : null);
+        $location = $world->location;
 
         return [
-            'name' => config('ot.client.world_name'),
+            'name' => $world->name,
             'online' => $db->table('players_online')->count(),
             'record' => (int) $db->table('server_config')->where('config', 'players_record')->value('value'),
-            'pvp' => CanaryWorld::pvpTypeName(),
+            'pvp' => CanaryWorld::pvpTypeName($world),
             'location' => self::LOCATIONS[$location] ?? $location,
             'created' => $created ? Carbon::parse($created)->locale('pt_BR') : null,
-            'up' => self::serverUp(),
+            'up' => self::serverUp($world),
         ];
     }
 
     /** O servidor de jogo aceita conexões? (cache de 30s para não testar a cada visita) */
-    public static function serverUp(): bool
+    public static function serverUp(?World $world = null): bool
     {
-        return Cache::remember('world.server_up', 30, function () {
-            $socket = @fsockopen(config('ot.client.game_host'), (int) config('ot.client.game_port'), $errno, $errstr, 1.0);
+        $world ??= Worlds::default();
+        $key = $world->id === 0 ? 'world.server_up' : "world.{$world->id}.server_up";
+
+        return Cache::remember($key, 30, function () use ($world) {
+            $socket = @fsockopen($world->host, $world->port, $errno, $errstr, 1.0);
             if ($socket) {
                 fclose($socket);
 

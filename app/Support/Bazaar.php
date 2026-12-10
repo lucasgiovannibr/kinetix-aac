@@ -58,7 +58,7 @@ class Bazaar
             ->when($max, fn ($q, $v) => $q->where($column, '<=', $v));
         $charms = fn (Builder $q) => $q->whereIn('players.id', fn ($sub) => $range($sub->from('player_charms')->select('player_id'), 'max_charm_points', $f['charm_min'], $f['charm_max']));
 
-        $otherWorld = ($f['world'] !== '' && $f['world'] !== config('ot.client.world_name'))
+        $otherWorld = ($f['world'] !== '' && $f['world'] !== Worlds::default()->name)
             || ($f['pvp'] !== '' && $f['pvp'] !== CanaryWorld::pvpTypeName());
 
         return $q

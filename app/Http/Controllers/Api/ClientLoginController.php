@@ -12,6 +12,8 @@ use App\Models\CharacterOption;
 use App\Models\TempPassword;
 use App\Support\CanaryWorld;
 use App\Support\TwoFactor;
+use App\Support\World;
+use App\Support\Worlds;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -109,7 +111,8 @@ class ClientLoginController extends Controller
             ->orderBy('name')
             ->get();
 
-        $cfg = config('ot.client');
+        // Até o Canary ter `world_id` nos personagens, todos ficam no mundo principal.
+        $defaultWorldId = Worlds::default()->id;
         $options = CharacterOption::whereIn('player_id', $players->pluck('id'))->get()->keyBy('player_id');
         $rewardTaken = $this->dailyRewardTaken($players->pluck('id')->all());
 
@@ -118,7 +121,7 @@ class ClientLoginController extends Controller
             'loginemail' => $login,
             'playdata' => [
                 'characters' => $players->map(fn (Player $p) => [
-                    'worldid' => 0,
+                    'worldid' => $defaultWorldId,
                     'characterid' => $p->id,
                     // Lido pelo OTClient como 0 = recompensa já pega, 1 = disponível (characterlist.lua).
                     'dailyrewardstate' => in_array($p->id, $rewardTaken, true) ? 0 : 1,
@@ -136,18 +139,18 @@ class ClientLoginController extends Controller
                     'legscolor' => (int) $p->looklegs,
                     'torsocolor' => (int) $p->lookbody,
                 ])->values(),
-                'worlds' => [[
-                    'id' => 0,
-                    'name' => $cfg['world_name'],
-                    'externaladdressprotected' => $cfg['game_host'],
-                    'externaladdressunprotected' => $cfg['game_host'],
-                    'externalportprotected' => $cfg['game_port'],
-                    'externalportunprotected' => $cfg['game_port'],
-                    'location' => $cfg['location'],
+                'worlds' => Worlds::all()->map(fn (World $world) => [
+                    'id' => $world->id,
+                    'name' => $world->name,
+                    'externaladdressprotected' => $world->host,
+                    'externaladdressunprotected' => $world->host,
+                    'externalportprotected' => $world->port,
+                    'externalportunprotected' => $world->port,
+                    'location' => $world->location,
                     'anticheatprotection' => false,
                     'previewstate' => 0,
-                    'pvptype' => CanaryWorld::pvpType(),
-                ]],
+                    'pvptype' => CanaryWorld::pvpType($world),
+                ])->all(),
             ],
             'session' => $this->session($account, $password),
         ]);

@@ -5,7 +5,7 @@
 @php
     $a = $auction;
     $n = fn ($v) => number_format((int) $v, 0, ',', '.');
-    $world = config('ot.client.world_name');
+    $world = $gameWorld->name;
 @endphp
 
 @section('content')

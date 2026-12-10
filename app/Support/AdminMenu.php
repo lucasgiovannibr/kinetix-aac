@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\StaffPermission;
+use App\Models\Canary\Account;
+use App\Models\ShopOrder;
+use App\Models\Ticket;
+use App\Models\TwitchPartnerApplication;
+use Illuminate\Support\Facades\Route;
+
+/**
+ * Menu lateral do painel da equipe, agrupado por área. Cada item só aparece para quem tem a permissão dele;
+ * grupo sem item visível some. Item cuja rota ainda não existe aparece como "Em breve". Alguns itens mostram
+ * um contador do que espera a equipe (tickets sem resposta, pagamentos sem crédito, parceiros para avaliar).
+ */
+class AdminMenu
+{
+    /** grupo => [[rótulo, ícone, rota, permissão ou null, contador ou null]] */
+    private const ITEMS = [
+        'Visão geral' => [
+            ['Painel', 'layout-dashboard', 'admin.dashboard', null, null],
+        ],
+        'Jogadores' => [
+            ['Contas', 'user-search', 'admin.players', StaffPermission::PlayersView, null],
+            ['Banimentos', 'gavel', 'admin.bans', StaffPermission::PlayersBan, null],
+        ],
+        'Financeiro' => [
+            ['Pagamentos', 'receipt', 'admin.payments', StaffPermission::PaymentsView, 'uncredited'],
+            ['Coins', 'coins', 'admin.coins', StaffPermission::PaymentsView, null],
+            ['Códigos', 'ticket', 'admin.codes', StaffPermission::CodesManage, null],
+        ],
+        'Mercado' => [
+            ['Char Bazaar', 'store', 'admin.bazaar', StaffPermission::BazaarView, null],
+        ],
+        'Conteúdo' => [
+            ['Notícias', 'newspaper', 'admin.news', StaffPermission::NewsManage, null],
+            ['Enquetes', 'vote', 'admin.polls', StaffPermission::PollsManage, null],
+        ],
+        'Suporte' => [
+            ['Tickets', 'life-buoy', 'admin.tickets', StaffPermission::TicketsReply, 'tickets'],
+            ['Parceiros Twitch', 'twitch', 'admin.partners', StaffPermission::PartnersManage, 'partners'],
+        ],
+        'Sistema' => [
+            ['Equipe', 'shield-user', 'admin.staff', StaffPermission::StaffManage, null],
+            ['Log de auditoria', 'scroll-text', 'admin.audit', StaffPermission::AuditView, null],
+        ],
+    ];
+
+    /**
+     * @return array<string, list<array{label: string, icon: string, href: ?string, active: bool, count: ?int}>>
+     */
+    public static function for(Account $account): array
+    {
+        $current = (string) Route::currentRouteName();
+        $groups = [];
+
+        foreach (self::ITEMS as $group => $items) {
+            foreach ($items as [$label, $icon, $route, $permission, $counter]) {
+                if ($permission !== null && ! $account->staffMember?->role->grants($permission)) {
+                    continue;
+                }
+                $exists = Route::has($route);
+                $groups[$group][] = [
+                    'label' => $label,
+                    'icon' => $icon,
+                    'href' => $exists ? route($route) : null,
+                    'active' => $exists && ($current === $route || str_starts_with($current, $route.'.')),
+                    'count' => $exists && $counter !== null ? (self::count($counter) ?: null) : null,
+                ];
+            }
+        }
+
+        return $groups;
+    }
+
+    /** O que está esperando a equipe em cada item com contador. */
+    public static function count(string $counter): int
+    {
+        return match ($counter) {
+            'tickets' => Ticket::where('status', 'open')->count(),
+            'uncredited' => ShopOrder::uncredited()->count(),
+            'partners' => TwitchPartnerApplication::where('status', 'pending')->count(),
+            default => 0,
+        };
+    }
+}

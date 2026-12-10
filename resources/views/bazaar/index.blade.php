@@ -15,7 +15,7 @@
         'mine' => ['store', 'Você não tem leilões de personagens nos últimos 30 dias.', false],
         'watched' => ['star', 'Você ainda não está observando nenhum leilão.', true],
     ][$tab] ?? ['search-x', 'Nenhum leilão encontrado.', false];
-    $world = config('ot.client.world_name');
+    $world = $gameWorld->name;
     $statusLook = [3 => ['trophy', 'text-success'], 4 => ['circle-x', 'text-danger'], 5 => ['circle-x', 'text-danger'], 0 => ['calendar-clock', 'text-muted']];
 @endphp
 

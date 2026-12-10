@@ -16,7 +16,7 @@
             <div class="flex-1 min-w-0">
                 <p class="text-sm font-semibold">Cliente {{ config('ot.name') }}</p>
                 <p class="text-[10px] text-muted">Windows 10/11 · 64 bits · Versão {{ config('ot.client_version') }}@if ($size) · {{ $size }}@endif</p>
-                <p class="mt-1 text-[11px]">O cliente do jogo para o mundo {{ config('ot.client.world_name') }}.</p>
+                <p class="mt-1 text-[11px]">O cliente do jogo para o mundo {{ $gameWorld->name }}.</p>
             </div>
             @if ($url)
                 <x-button variant="success" size="lg" icon="download" :href="$url" rel="nofollow">Baixar para Windows</x-button>

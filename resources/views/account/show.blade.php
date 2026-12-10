@@ -3,7 +3,7 @@
 @section('title', 'Minha Conta')
 
 @php
-    $world = config('ot.client.world_name');
+    $world = $gameWorld->name;
     $mainId = $options->firstWhere('main', true)?->player_id;
     $dateFmt = fn ($d) => $d->locale('pt_BR')->translatedFormat('d \d\e M. \d\e Y, H:i:s');
 @endphp

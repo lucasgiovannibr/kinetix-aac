@@ -2,10 +2,15 @@
 
 namespace App\Providers;
 
+use App\Enums\StaffPermission;
+use App\Models\Canary\Account;
 use App\Models\Canary\BoostedBoss;
 use App\Models\Canary\BoostedCreature;
 use App\Models\Canary\PlayerOnline;
 use App\Policies\GuildPolicy;
+use App\Support\AdminMenu;
+use App\Support\World;
+use App\Support\Worlds;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
@@ -29,6 +34,26 @@ class AppServiceProvider extends ServiceProvider
         foreach (GuildPolicy::ABILITIES as $ability => $method) {
             Gate::define($ability, [GuildPolicy::class, $method]);
         }
+
+        // Painel da equipe: entra quem tem cargo no site; cada permissão vira um Gate (ex.: @can('players.ban', $world)).
+        Gate::define('admin.access', fn (Account $account) => $account->staffMember !== null);
+        foreach (StaffPermission::cases() as $permission) {
+            Gate::define($permission->value, fn (Account $account, ?World $world = null) => (bool) $account->staffMember?->allows($permission, $world));
+        }
+
+        // Layout do painel da equipe: menu lateral filtrado pelas permissões e o cargo de quem está logado.
+        View::composer('layouts.admin', function ($view) {
+            $account = auth()->user();
+            $view->with('adminMenu', $account ? AdminMenu::for($account) : [])
+                ->with('staffMember', $account?->staffMember?->setRelation('account', $account));
+        });
+
+        // Mundo principal para as páginas que ainda mostram um mundo só (até terem seletor de mundo).
+        View::composer([
+            'account.show', 'bazaar.bid', 'bazaar.index', 'bazaar.show', 'characters.show', 'components.guild-war.card',
+            'deaths.index', 'guilds.create', 'guilds.index', 'guilds.show', 'highscores.index', 'pages.bans',
+            'pages.download', 'pages.killstats',
+        ], fn ($view) => $view->with('gameWorld', Worlds::default()));
 
         // Dados do servidor para o layout (barra superior e widgets laterais).
         // Cache curto e tolerante a falha: se o banco do jogo estiver fora, o site continua no ar.

@@ -5,6 +5,18 @@ use App\Http\Controllers\AccountExtrasController;
 use App\Http\Controllers\AccountProfileController;
 use App\Http\Controllers\AccountSecurityController;
 use App\Http\Controllers\AccountServicesController;
+use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\BazaarController as AdminBazaarController;
+use App\Http\Controllers\Admin\CoinController as AdminCoinController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\GameCodeController as AdminGameCodeController;
+use App\Http\Controllers\Admin\NewsController as AdminNewsController;
+use App\Http\Controllers\Admin\PartnerController as AdminPartnerController;
+use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
+use App\Http\Controllers\Admin\PlayerController as AdminPlayerController;
+use App\Http\Controllers\Admin\PollController as AdminPollController;
+use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Admin\TicketController as AdminTicketController;
 use App\Http\Controllers\Api\ClientLoginController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -39,6 +51,7 @@ use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TwitchController;
 use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\WorldController;
+use App\Http\Middleware\EnsureStaffTwoFactor;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
@@ -226,6 +239,68 @@ Route::middleware('auth')->group(function () {
     Route::post('/shop/{product}', [ShopController::class, 'checkout'])->middleware('throttle:10,1')->name('shop.checkout');
 });
 Route::post('/stripe/webhook', [ShopController::class, 'webhook'])->name('stripe.webhook');
+
+// Painel da equipe: conta com cargo no site (ot:staff) e verificação em duas etapas ligada.
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', EnsureStaffTwoFactor::class, 'throttle:120,1'])->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/players', [AdminPlayerController::class, 'index'])->name('players');
+    Route::get('/players/{account}', [AdminPlayerController::class, 'show'])->whereNumber('account')->name('players.show');
+    Route::middleware('can:news.manage')->controller(AdminNewsController::class)->group(function () {
+        Route::get('/news', 'index')->name('news');
+        Route::get('/news/create', 'create')->name('news.create');
+        Route::post('/news', 'store')->name('news.store');
+        Route::get('/news/{news}/edit', 'edit')->whereNumber('news')->name('news.edit');
+        Route::get('/news/{news}/preview', 'preview')->whereNumber('news')->name('news.preview');
+        Route::put('/news/{news}', 'update')->whereNumber('news')->name('news.update');
+        Route::delete('/news/{news}', 'destroy')->whereNumber('news')->name('news.destroy');
+    });
+    Route::middleware('can:polls.manage')->controller(AdminPollController::class)->group(function () {
+        Route::get('/polls', 'index')->name('polls');
+        Route::get('/polls/create', 'create')->name('polls.create');
+        Route::post('/polls', 'store')->name('polls.store');
+        Route::get('/polls/{poll}', 'show')->whereNumber('poll')->name('polls.show');
+        Route::get('/polls/{poll}/edit', 'edit')->whereNumber('poll')->name('polls.edit');
+        Route::put('/polls/{poll}', 'update')->whereNumber('poll')->name('polls.update');
+        Route::post('/polls/{poll}/close', 'close')->whereNumber('poll')->name('polls.close');
+        Route::delete('/polls/{poll}', 'destroy')->whereNumber('poll')->name('polls.destroy');
+    });
+    Route::middleware('can:tickets.reply')->controller(AdminTicketController::class)->group(function () {
+        Route::get('/tickets', 'index')->name('tickets');
+        Route::get('/tickets/{ticket}', 'show')->whereNumber('ticket')->name('tickets.show');
+        Route::post('/tickets/{ticket}/reply', 'reply')->whereNumber('ticket')->name('tickets.reply');
+        Route::post('/tickets/{ticket}/status', 'status')->whereNumber('ticket')->name('tickets.status');
+        Route::get('/tickets/{ticket}/attachments/{attachment}', 'attachment')->whereNumber(['ticket', 'attachment'])->name('tickets.attachment');
+    });
+    Route::middleware('can:staff.manage')->controller(StaffController::class)->group(function () {
+        Route::get('/staff', 'index')->name('staff');
+        Route::post('/staff', 'store')->name('staff.store');
+        Route::get('/staff/{member}/edit', 'edit')->whereNumber('member')->name('staff.edit');
+        Route::put('/staff/{member}', 'update')->whereNumber('member')->name('staff.update');
+        Route::delete('/staff/{member}', 'destroy')->whereNumber('member')->name('staff.destroy');
+    });
+    Route::middleware('can:payments.view')->group(function () {
+        Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments');
+        Route::get('/payments/{order}', [AdminPaymentController::class, 'show'])->whereNumber('order')->name('payments.show');
+        Route::post('/payments/{order}/credit', [AdminPaymentController::class, 'credit'])->whereNumber('order')->middleware('can:coins.manage')->name('payments.credit');
+        Route::get('/coins', [AdminCoinController::class, 'index'])->name('coins');
+        Route::post('/coins/adjust', [AdminCoinController::class, 'adjust'])->middleware('can:coins.manage')->name('coins.adjust');
+    });
+    Route::middleware('can:codes.manage')->controller(AdminGameCodeController::class)->group(function () {
+        Route::get('/codes', 'index')->name('codes');
+        Route::post('/codes', 'store')->name('codes.store');
+        Route::get('/codes/{code}', 'show')->whereNumber('code')->name('codes.show');
+        Route::post('/codes/{code}/disable', 'disable')->whereNumber('code')->name('codes.disable');
+    });
+    Route::middleware('can:bazaar.view')->controller(AdminBazaarController::class)->group(function () {
+        Route::get('/bazaar', 'index')->name('bazaar');
+        Route::get('/bazaar/{auction}', 'show')->whereNumber('auction')->name('bazaar.show');
+    });
+    Route::middleware('can:partners.manage')->controller(AdminPartnerController::class)->group(function () {
+        Route::get('/partners', 'index')->name('partners');
+        Route::post('/partners/{application}', 'decide')->whereNumber('application')->name('partners.decide');
+    });
+    Route::get('/audit', [AuditLogController::class, 'index'])->middleware('can:audit.view')->name('audit');
+});
 
 // Catálogo de componentes de interface: só em desenvolvimento (APP_ENV=local).
 if (app()->environment('local')) {

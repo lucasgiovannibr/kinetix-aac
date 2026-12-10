@@ -34,6 +34,26 @@ class GameCode extends Model
         return implode('-', str_split($raw, 4));
     }
 
+    /** active (ainda pode ser usado), used_up (sem usos sobrando) ou expired. */
+    public function status(): string
+    {
+        return match (true) {
+            $this->expires_at !== null && $this->expires_at->isPast() => 'expired',
+            $this->uses >= $this->max_uses => 'used_up',
+            default => 'active',
+        };
+    }
+
+    public function statusLabel(): string
+    {
+        return ['active' => 'Ativo', 'used_up' => 'Esgotado', 'expired' => 'Expirado'][$this->status()];
+    }
+
+    public function statusVariant(): string
+    {
+        return ['active' => 'success', 'used_up' => 'neutral', 'expired' => 'danger'][$this->status()];
+    }
+
     public function describe(): string
     {
         $parts = [];

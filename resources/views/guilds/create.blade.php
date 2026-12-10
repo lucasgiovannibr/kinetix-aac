@@ -11,7 +11,7 @@
             <x-field name="name" label="Nome da Guilda" icon="shield" maxlength="29" autocomplete="off" required autofocus
                      hint="Deve começar com uma letra e ter só letras, números e espaços." />
 
-            <x-field name="world" label="Mundo" :value="config('ot.client.world_name')" disabled />
+            <x-field name="world" label="Mundo" :value="$gameWorld->name" disabled />
 
             @if ($characters->isEmpty())
                 <div>

@@ -49,7 +49,7 @@
                         @foreach ($deaths as $i => $d)
                             <tr>
                                 <td class="whitespace-nowrap text-muted">{{ \Illuminate\Support\Carbon::createFromTimestamp($d->time)->setTimezone(config('app.timezone'))->locale('pt_BR')->translatedFormat('j M Y, H:i:s') }}</td>
-                                <td class="text-muted">{{ config('ot.client.world_name') }}</td>
+                                <td class="text-muted">{{ $gameWorld->name }}</td>
                                 <td>
                                     {!! $who($d->name, true) !!} morreu no level {{ $d->level }} por {!! $who($d->killed_by, $d->is_player) !!}@if ($d->mostdamage_by && $d->mostdamage_by !== $d->killed_by) (maior dano por {!! $who($d->mostdamage_by, $d->mostdamage_is_player) !!})@endif.
                                 </td>

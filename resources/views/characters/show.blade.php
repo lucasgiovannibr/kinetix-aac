@@ -23,7 +23,7 @@
                     <tr><th>Sexo:</th><td>{{ (int) $character->sex === 0 ? 'Female' : 'Male' }}</td></tr>
                     <tr><th>Vocação:</th><td>{{ $character->vocation_name }}</td></tr>
                     <tr><th>Nível:</th><td class="font-bold">{{ $character->level }}</td></tr>
-                    <tr><th>Mundo:</th><td>{{ config('ot.client.world_name') }}</td></tr>
+                    <tr><th>Mundo:</th><td>{{ $gameWorld->name }}</td></tr>
                     @if ($town)<tr><th>Residência:</th><td>{{ $town }}</td></tr>@endif
                     @if ($house)<tr><th>Casa:</th><td>{{ $house }}</td></tr>@endif
                     @if ($guild)
@@ -118,7 +118,7 @@
                                 </td>
                                 <td>{{ $p->vocation === 0 ? 'None' : $p->vocation_name }}</td>
                                 <td class="text-center">{{ $p->level }}</td>
-                                <td>{{ config('ot.client.world_name') }}</td>
+                                <td>{{ $gameWorld->name }}</td>
                                 <td class="text-center">
                                     @if ($current)
                                         <span class="text-[10px] italic text-muted">vendo</span>
