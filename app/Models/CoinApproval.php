@@ -76,7 +76,7 @@ class CoinApproval extends Model
     public function approvers(): Collection
     {
         return StaffMember::with('account')->get()
-            ->filter(fn (StaffMember $m) => $m->account_id !== $this->requested_by && $m->role->grants(StaffPermission::CoinsManage))
+            ->filter(fn (StaffMember $m) => $m->account_id !== $this->requested_by && $m->grants(StaffPermission::CoinsManage))
             ->values();
     }
 

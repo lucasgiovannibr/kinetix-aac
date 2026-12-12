@@ -107,7 +107,7 @@ class SupportStats
         $logs = StaffAuditLog::whereIn('action', ['ticket.reply', 'ticket.close'])->where('created_at', '>=', $since)
             ->get(['account_id', 'action', 'target_id']);
         $members = StaffMember::with('account')->get()
-            ->filter(fn (StaffMember $m) => $m->account && $m->role->grants(StaffPermission::TicketsReply));
+            ->filter(fn (StaffMember $m) => $m->account && $m->grants(StaffPermission::TicketsReply));
 
         return $members->map(function (StaffMember $m) use ($logs, $timed, $rated, $lastAuthors) {
             $name = $m->account->name;

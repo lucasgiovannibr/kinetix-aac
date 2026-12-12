@@ -84,7 +84,7 @@ class AdminMenu
 
         foreach (self::ITEMS as $group => $items) {
             foreach ($items as [$label, $icon, $route, $permission, $counter]) {
-                if ($permission !== null && ! $account->staffMember?->role->grants($permission)) {
+                if ($permission !== null && ! $account->staffMember?->grants($permission)) {
                     continue;
                 }
                 $exists = Route::has($route);

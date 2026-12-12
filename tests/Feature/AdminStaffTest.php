@@ -2,12 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Enums\StaffPermission;
 use App\Enums\StaffRole;
 use App\Models\Canary\Account;
 use App\Models\StaffAuditLog;
 use App\Models\StaffMember;
+use App\Support\Worlds;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class AdminStaffTest extends TestCase
@@ -145,6 +148,91 @@ class AdminStaffTest extends TestCase
         $this->actingAs($this->admin());
 
         $this->get('/admin/staff')->assertOk()->assertSeeInOrder(['gm', 'Nunca', 'Inativo']);
+    }
+
+    /** @param  list<string>  $permissions */
+    private function savePermissions(StaffMember $member, array $permissions, ?string $currentRole = null): TestResponse
+    {
+        return $this->from("/admin/staff/{$member->id}/edit")->put("/admin/staff/{$member->id}/permissions", [
+            'current_role' => $currentRole ?? $member->role->value, 'permissions' => $permissions, 'reason' => 'Ajuste de teste',
+        ]);
+    }
+
+    public function test_permissions_are_given_and_taken_from_one_person_only(): void
+    {
+        $gm = $this->member('gm', StaffRole::GameMaster);
+        $other = $this->member('outro', StaffRole::GameMaster);
+        $this->actingAs($this->admin());
+
+        $this->savePermissions($gm, ['players.view', 'tickets.reply', 'news.manage', 'players.ban'])
+            ->assertSessionHasNoErrors()->assertRedirect(route('admin.staff.edit', $gm));
+
+        $this->assertEquals(['players.support' => false, 'news.manage' => true], $gm->fresh()->permissions);
+        $this->assertEquals(
+            ['from' => ['extra' => [], 'removed' => []], 'to' => ['extra' => ['news.manage'], 'removed' => ['players.support']]],
+            StaffAuditLog::where('action', 'staff.permissions')->sole()->data,
+        );
+        $this->get("/admin/staff/{$gm->id}/edit")->assertOk()->assertSee('Além do cargo')->assertSee('Tirada')->assertSee('— → Publicar notícias');
+
+        $account = Account::find($gm->account_id);
+        $this->actingAs($account)->get('/admin/news')->assertOk();
+        $this->get('/admin')->assertSee(route('admin.news'));
+        $this->assertFalse($account->can('players.support', Worlds::default()));
+        $this->assertTrue($account->can('players.ban', Worlds::default()));
+        $this->actingAs(Account::find($other->account_id))->get('/admin/news')->assertForbidden();
+    }
+
+    public function test_extra_permission_keeps_the_world_limit_of_the_person(): void
+    {
+        $support = $this->member('sup', StaffRole::Support, ['auroria']);
+        $support->setPermissions([StaffPermission::PlayersView, StaffPermission::PlayersBan]);
+
+        $this->assertTrue($support->allows(StaffPermission::PlayersBan, Worlds::find('auroria')));
+        $this->assertFalse($support->allows(StaffPermission::PlayersBan, Worlds::find('belaria')));
+    }
+
+    public function test_permissions_form_refuses_staff_management_missing_requirements_and_stale_role(): void
+    {
+        $gm = $this->member('gm', StaffRole::GameMaster);
+        $this->actingAs($this->admin());
+
+        $this->savePermissions($gm, ['staff.manage'])->assertSessionHasErrors('permissions.0');
+        $this->savePermissions($gm, ['players.ban'])
+            ->assertSessionHasErrors(['permissions' => '"Banir e desbanir" precisa também de "Consultar contas e personagens".']);
+        $this->savePermissions($gm, ['players.view'], 'support')->assertSessionHasErrors('current_role');
+
+        $this->assertNull($gm->fresh()->permissions);
+    }
+
+    public function test_role_change_clears_the_adjusted_permissions_and_logs_them(): void
+    {
+        $gm = $this->member('gm', StaffRole::GameMaster);
+        $gm->setPermissions([StaffPermission::PlayersView, StaffPermission::PaymentsView, StaffPermission::CoinsManage]);
+        $this->actingAs($this->admin());
+
+        // Trocar só os mundos mantém as exceções.
+        $this->put("/admin/staff/{$gm->id}", ['role' => 'gamemaster', 'all_worlds' => '0', 'worlds' => ['auroria']]);
+        $this->assertTrue($gm->fresh()->grants(StaffPermission::CoinsManage));
+
+        $this->put("/admin/staff/{$gm->id}", ['role' => 'support', 'all_worlds' => '1']);
+        $this->assertNull($gm->fresh()->permissions);
+        $this->assertFalse($gm->fresh()->grants(StaffPermission::CoinsManage));
+        $this->assertEquals(['payments.view', 'coins.manage'], StaffAuditLog::where('action', 'staff.update')->latest('id')->first()->data['from']['extra']);
+    }
+
+    public function test_permissions_of_admins_of_oneself_and_by_other_roles_cannot_be_changed(): void
+    {
+        $otherAdmin = $this->member('chefe2', StaffRole::Admin);
+        $gm = $this->member('gm', StaffRole::GameMaster);
+        $this->actingAs($admin = $this->admin());
+
+        $this->savePermissions($otherAdmin, ['players.view'])->assertForbidden();
+        $this->savePermissions($admin->staffMember, ['players.view'])->assertForbidden();
+        $this->actingAs(Account::find($gm->account_id));
+        $this->savePermissions($gm, ['players.view', 'coins.manage', 'payments.view'])->assertForbidden();
+
+        $this->assertNull($gm->fresh()->permissions);
+        $this->assertTrue($otherAdmin->fresh()->grants(StaffPermission::CoinsManage));
     }
 
     public function test_nobody_changes_or_removes_themselves(): void

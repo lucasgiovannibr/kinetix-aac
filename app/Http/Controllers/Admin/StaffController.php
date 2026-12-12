@@ -6,6 +6,7 @@ use App\Enums\StaffPermission;
 use App\Enums\StaffRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveStaffMemberRequest;
+use App\Http\Requests\Admin\SaveStaffPermissionsRequest;
 use App\Models\Canary\Account;
 use App\Models\StaffAuditLog;
 use App\Models\StaffMember;
@@ -104,7 +105,14 @@ class StaffController extends Controller
             'actions30' => StaffAuditLog::where('account_id', $member->account_id)->where('created_at', '>=', now()->subDays(30))->count(),
             'history' => StaffAuditLog::with('actor:id,name')->where('action', 'like', 'staff.%')->where('target_type', 'account')
                 ->where('target_id', $member->account_id)->latest('created_at')->latest('id')->limit(10)->get(),
-            'permissions' => collect(StaffPermission::cases())->filter(fn (StaffPermission $p) => $member->role->grants($p))->map->label()->values(),
+            'isAdmin' => $member->role === StaffRole::Admin,
+            'permissions' => collect(StaffPermission::adjustable())->map(fn (StaffPermission $p) => [
+                'value' => $p->value,
+                'label' => $p->label(),
+                'granted' => $member->grants($p),
+                'byRole' => $member->role->grants($p),
+                'requires' => $p->requires()?->label(),
+            ]),
             'roles' => $this->roleOptions(),
             'worlds' => Worlds::all(),
             'multiWorld' => Worlds::isMultiWorld(),
@@ -116,16 +124,37 @@ class StaffController extends Controller
         abort_if($member->account_id === $request->user()->id, 403, 'Você não pode mudar o seu próprio cargo.');
 
         $before = ['role' => $member->role->value, 'worlds' => $member->worlds];
+        $exceptions = $member->permissions ? $member->exceptions() : [];
         $member->update(['role' => $request->role(), 'worlds' => $request->worlds()]);
         $after = ['role' => $member->role->value, 'worlds' => $member->worlds];
 
         $name = Account::whereKey($member->account_id)->value('name') ?? "#{$member->account_id}";
         if ($before !== $after) {
+            // Trocar o cargo apaga as permissões ajustadas: o log mostra quais eram.
+            if ($exceptions && ! $member->permissions) {
+                $before += $exceptions;
+                $after += $member->exceptions();
+            }
             StaffAuditLog::record('staff.update', $this->target($member->account_id, $name), $request->input('reason'),
                 ['from' => $before, 'to' => $after]);
         }
 
         return redirect()->route('admin.staff')->with('status', "Cargo de {$name} salvo.");
+    }
+
+    /** Libera ou tira permissões só desta pessoa, sem mudar o cargo. */
+    public function updatePermissions(SaveStaffPermissionsRequest $request, StaffMember $member): RedirectResponse
+    {
+        $before = $member->exceptions();
+        $member->setPermissions($request->permissions());
+        $after = $member->exceptions();
+
+        $name = Account::whereKey($member->account_id)->value('name') ?? "#{$member->account_id}";
+        if ($before !== $after) {
+            StaffAuditLog::record('staff.permissions', $this->target($member->account_id, $name), $request->validated('reason'), ['from' => $before, 'to' => $after]);
+        }
+
+        return redirect()->route('admin.staff.edit', $member)->with('status', "Permissões de {$name} salvas. Já estão valendo.");
     }
 
     public function destroy(Request $request, StaffMember $member): RedirectResponse

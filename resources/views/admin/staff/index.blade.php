@@ -58,7 +58,9 @@
                                     </div>
                                 </div>
                             </td>
-                            <td><x-badge :variant="$member->role->value === 'admin' ? 'gold' : 'neutral'" soft>{{ $member->role->label() }}</x-badge></td>
+                            <td><x-badge :variant="$member->role->value === 'admin' ? 'gold' : 'neutral'" soft>{{ $member->role->label() }}</x-badge>
+                                @if ($member->permissions && $member->role->value !== 'admin')<span class="block text-[10px] text-muted">Permissões ajustadas</span>@endif
+                            </td>
                             @if ($multiWorld)<td>{{ $member->worldsLabel() }}</td>@endif
                             <td class="whitespace-nowrap">
                                 @if ($act['last'])
@@ -140,6 +142,6 @@
                 @endforeach
             </tbody>
         </x-table>
-        <x-slot:footer><p class="mr-auto text-[11px] text-muted">O cargo do site é separado do cargo dos personagens no jogo: ser GM no jogo não dá acesso ao painel.</p></x-slot:footer>
+        <x-slot:footer><p class="mr-auto text-[11px] text-muted">O cargo do site é separado do cargo dos personagens no jogo: ser GM no jogo não dá acesso ao painel. Para liberar ou tirar algo de uma pessoa só, use Editar na lista de membros.</p></x-slot:footer>
     </x-admin.card>
 @endsection

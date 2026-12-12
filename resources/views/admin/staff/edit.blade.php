@@ -31,12 +31,9 @@
                 <x-admin.staff-role-fields :roles="$roles" :worlds="$worlds" :multi-world="$multiWorld" :role="$member->role->value" :member-worlds="$member->worlds" />
                 <x-button variant="success" icon="save">Salvar cargo</x-button>
             </form>
-            <x-slot:footer>
-                <div class="text-[11px]">
-                    <p class="mb-1 font-semibold">Hoje, como {{ $member->role->label() }}, pode:</p>
-                    <p class="text-muted">{{ $permissions->isEmpty() ? 'Nada além de abrir o painel.' : $permissions->implode(' · ') }}</p>
-                </div>
-            </x-slot:footer>
+            @if ($member->permissions)
+                <x-slot:footer><p class="text-[11px] text-muted">Trocar o cargo apaga as permissões ajustadas desta pessoa.</p></x-slot:footer>
+            @endif
         </x-admin.card>
 
         <x-admin.card title="Retirar da equipe" icon="user-minus">
@@ -50,6 +47,33 @@
             </form>
         </x-admin.card>
     </div>
+
+    <x-admin.card title="Permissões desta pessoa" icon="key-round">
+        @if ($isAdmin)
+            <p class="text-xs">Administradores podem fazer tudo no painel. Para limitar esta pessoa, troque o cargo dela.</p>
+        @else
+            <form method="POST" action="{{ route('admin.staff.permissions', $member) }}" class="space-y-3">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="current_role" value="{{ $member->role->value }}">
+                <p class="text-xs text-muted">Marque o que {{ $accountName }} pode fazer. O cargo {{ $member->role->label() }} define o ponto de partida, e o que você mudar vale só para esta pessoa.</p>
+                <x-alert error="permissions" />
+                <x-form.error name="current_role" />
+                <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
+                    @foreach ($permissions as $permission)
+                        <x-checkbox name="permissions[]" :value="$permission['value']" :hint="$permission['requires'] ? 'Precisa de: '.$permission['requires'] : null"
+                            :checked="old('current_role') !== null ? in_array($permission['value'], (array) old('permissions'), true) : $permission['granted']">
+                            {{ $permission['label'] }}
+                            @if ($permission['granted'] && ! $permission['byRole'])<x-badge variant="success" soft>Além do cargo</x-badge>
+                            @elseif (! $permission['granted'] && $permission['byRole'])<x-badge variant="danger" soft>Tirada</x-badge>@endif
+                        </x-checkbox>
+                    @endforeach
+                </div>
+                <x-field name="reason" id="permissions-reason" label="Motivo" maxlength="255" mark="optional" hint="Fica no log de auditoria." />
+                <x-button variant="success" icon="save">Salvar permissões</x-button>
+            </form>
+        @endif
+    </x-admin.card>
 
     <x-admin.card title="Últimas ações no painel" icon="activity" flush>
         <x-admin.audit-table :logs="$recent" />

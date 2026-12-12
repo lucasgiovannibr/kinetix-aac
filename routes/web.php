@@ -408,6 +408,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
         Route::post('/staff', 'store')->name('staff.store');
         Route::get('/staff/{member}/edit', 'edit')->whereNumber('member')->name('staff.edit');
         Route::put('/staff/{member}', 'update')->whereNumber('member')->name('staff.update');
+        Route::put('/staff/{member}/permissions', 'updatePermissions')->whereNumber('member')->name('staff.permissions');
         Route::delete('/staff/{member}', 'destroy')->whereNumber('member')->name('staff.destroy');
     });
     Route::middleware('can:payments.view')->group(function () {

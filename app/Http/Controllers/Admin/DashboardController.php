@@ -68,7 +68,7 @@ class DashboardController extends Controller
                 ->orderByDesc('players.level')->limit(8)
                 ->get(['players.name', 'players.level', 'players.vocation', 'players.account_id']),
             'worlds' => $worlds,
-            'permissions' => array_map(fn (StaffPermission $p) => $p->label(), $member->role->permissions()),
+            'permissions' => array_map(fn (StaffPermission $p) => $p->label(), $member->grantedPermissions()),
             'kpis' => $this->kpis($can),
             'attention' => $this->attention($can),
             'recent' => $can(StaffPermission::AuditView) ? StaffAuditLog::with('actor')->where('action', '!=', 'account.view')->latest('id')->limit(8)->get() : null,

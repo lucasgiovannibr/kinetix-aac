@@ -40,6 +40,26 @@ enum StaffPermission: string
         };
     }
 
+    /** Permissão sem a qual esta não serve para nada: é por ela que se chega à tela. */
+    public function requires(): ?self
+    {
+        return match ($this) {
+            self::PlayersBan, self::PlayersSupport => self::PlayersView,
+            self::CoinsManage => self::PaymentsView,
+            default => null,
+        };
+    }
+
+    /**
+     * As que podem ser dadas ou tiradas de uma pessoa. Gerenciar a equipe vem só do cargo de administrador.
+     *
+     * @return list<self>
+     */
+    public static function adjustable(): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $p) => $p !== self::StaffManage));
+    }
+
     /** Permissão que vale por mundo: membro restrito a alguns mundos só a usa nesses mundos. */
     public function isWorldScoped(): bool
     {

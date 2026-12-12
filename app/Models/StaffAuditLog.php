@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StaffPermission;
 use App\Enums\StaffRole;
 use App\Models\Canary\Account;
 use App\Support\World;
@@ -22,6 +23,7 @@ class StaffAuditLog extends Model
         'staff.grant' => 'Cargo na equipe dado',
         'staff.revoke' => 'Cargo na equipe retirado',
         'staff.update' => 'Cargo na equipe alterado',
+        'staff.permissions' => 'Permissões de um membro da equipe alteradas',
         'account.view' => 'Ficha da conta aberta',
         'account.freeze' => 'Conta congelada para análise',
         'account.unfreeze' => 'Conta liberada da análise',
@@ -162,7 +164,7 @@ class StaffAuditLog extends Model
     ];
 
     /** Ações que mexem em dinheiro, acesso ou punição: aparecem destacadas no log. */
-    public const SENSITIVE = ['items.restore', 'staff.grant', 'staff.revoke', 'staff.update', 'coins.adjust', 'coins.approve', 'order.credit', 'players.ban', 'players.unban', 'players.ipban', 'players.ipunban', 'players.namelock', 'players.unnamelock', 'account.freeze', 'account.unfreeze', 'account.2fa_disable', 'account.email_change', 'account.password_reset', 'house.evict', 'house.transfer', 'guild.rename', 'guild.dissolve'];
+    public const SENSITIVE = ['items.restore', 'staff.permissions', 'staff.grant', 'staff.revoke', 'staff.update', 'coins.adjust', 'coins.approve', 'order.credit', 'players.ban', 'players.unban', 'players.ipban', 'players.ipunban', 'players.namelock', 'players.unnamelock', 'account.freeze', 'account.unfreeze', 'account.2fa_disable', 'account.email_change', 'account.password_reset', 'house.evict', 'house.transfer', 'guild.rename', 'guild.dissolve'];
 
     /** Páginas do painel de cada tipo de alvo: [rota, parâmetro, permissão]. */
     private const TARGET_PAGES = [
@@ -234,7 +236,7 @@ class StaffAuditLog extends Model
 
     /** Nome dos campos de `data` para exibir. */
     private const DATA_LABELS = [
-        'changed' => 'Campos alterados', 'role' => 'Cargo', 'worlds' => 'Mundos', 'via' => 'Feito por',
+        'changed' => 'Campos alterados', 'role' => 'Cargo', 'extra' => 'Liberadas além do cargo', 'removed' => 'Tiradas do cargo', 'worlds' => 'Mundos', 'via' => 'Feito por',
         'options' => 'Opções', 'votes' => 'Votos', 'results' => 'Resultado',
         'status' => 'Situação', 'type' => 'Tipo', 'published_at' => 'Publicada em', 'amount' => 'Quantidade',
         'coin_type' => 'Tipo de coin', 'balance' => 'Saldo', 'count' => 'Códigos criados', 'max_uses' => 'Usos por código',
@@ -250,6 +252,7 @@ class StaffAuditLog extends Model
         return match (true) {
             $key === 'worlds' && $value === null => 'Todos',
             $key === 'role' && is_string($value) => StaffRole::tryFrom($value)?->label() ?? $value,
+            in_array($key, ['extra', 'removed'], true) && is_string($value) => StaffPermission::tryFrom($value)?->label() ?? $value,
             $key === 'via' && $value === 'console' => 'Terminal',
             $key === 'status' && is_string($value) && isset(Ticket::STATUSES[$value]) => Ticket::STATUSES[$value],
             $value === null || $value === '' || $value === [] => '—',

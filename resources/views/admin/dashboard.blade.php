@@ -152,7 +152,7 @@
 
             <x-admin.card title="Seu acesso" icon="shield-check">
                 <details class="rt-admin-details text-xs" @if ($latestOrders === null) open @endif>
-                    <summary>O que o cargo {{ $member->role->label() }} pode fazer ({{ count($permissions) }})</summary>
+                    <summary>O que você pode fazer como {{ $member->role->label() }} ({{ count($permissions) }})</summary>
                     <ul class="mt-2 grid grid-cols-1 gap-1 sm:grid-cols-2">
                         @foreach ($permissions as $permission)
                             <li class="flex items-center gap-1.5"><x-icon name="check" class="h-3 w-3 shrink-0 text-success" />{{ $permission }}</li>
