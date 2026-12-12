@@ -69,6 +69,11 @@ return [
         'country_header' => env('OT_COUNTRY_HEADER'),
     ],
 
+    // Cópias dos itens dos personagens (para devolver o que se perdeu): por quantos dias guardar. 0 = não copiar.
+    'item_backups' => [
+        'days' => (int) env('OT_ITEM_BACKUP_DAYS', 14),
+    ],
+
     'links' => [
         'discord' => env('OT_DISCORD_URL', '#'),
         'instagram' => env('OT_INSTAGRAM_URL', '#'),

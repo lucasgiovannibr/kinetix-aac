@@ -39,7 +39,7 @@ class AccountTimeline
     private const AUDIT_GROUPS = [
         'security' => ['account.sessions_end', 'account.password_reset', 'account.2fa_disable', 'account.email_change', 'account.deletion_cancel'],
         'money' => ['coins.adjust', 'coins.request', 'coins.reject', 'coins.cancel'],
-        'characters' => ['players.rename', 'players.temple', 'players.deletion_cancel'],
+        'characters' => ['players.rename', 'players.temple', 'players.deletion_cancel', 'items.restore', 'items.undo'],
         'punishments' => ['players.ban', 'players.unban', 'players.namelock', 'players.unnamelock', 'account.freeze', 'account.unfreeze', 'report.resolve'],
         'support' => ['requirement.cancel', 'note.delete'],
     ];

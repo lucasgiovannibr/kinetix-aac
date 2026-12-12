@@ -23,6 +23,7 @@ use App\Http\Controllers\Admin\FraudAlertController as AdminFraudAlertController
 use App\Http\Controllers\Admin\GameCodeController as AdminGameCodeController;
 use App\Http\Controllers\Admin\GuildModerationController as AdminGuildModerationController;
 use App\Http\Controllers\Admin\HouseController as AdminHouseController;
+use App\Http\Controllers\Admin\ItemBackupController as AdminItemBackupController;
 use App\Http\Controllers\Admin\ItemSearchController as AdminItemSearchController;
 use App\Http\Controllers\Admin\KnownIssueController as AdminKnownIssueController;
 use App\Http\Controllers\Admin\NewsController as AdminNewsController;
@@ -325,6 +326,13 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
         Route::post('/characters/{player}/rename', 'rename')->name('rename');
         Route::post('/characters/{player}/temple', 'temple')->name('temple');
         Route::post('/characters/{player}/deletion', 'cancelCharacterDeletion')->name('deletion');
+    });
+    Route::controller(AdminItemBackupController::class)->prefix('/players/{account}/characters/{player}/items')->whereNumber(['account', 'player', 'copy', 'restore'])->name('players.items')->group(function () {
+        Route::get('/', 'index');
+        Route::post('/', 'store')->middleware('throttle:10,1,item-copy')->name('.copy');
+        Route::get('/{copy}', 'show')->name('.show');
+        Route::post('/{copy}/restore', 'restore')->name('.restore');
+        Route::post('/undo/{restore}', 'undo')->name('.undo');
     });
     Route::post('/players/{account}/notes', [AdminAccountNoteController::class, 'store'])->whereNumber('account')->name('players.notes.store');
     Route::post('/notes/{note}/pin', [AdminAccountNoteController::class, 'pin'])->whereNumber('note')->name('notes.pin');

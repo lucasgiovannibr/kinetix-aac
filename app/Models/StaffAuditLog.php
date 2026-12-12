@@ -36,6 +36,8 @@ class StaffAuditLog extends Model
         'players.rename' => 'Personagem renomeado pela equipe',
         'players.temple' => 'Personagem levado ao templo',
         'players.deletion_cancel' => 'Exclusão de personagem cancelada pela equipe',
+        'items.restore' => 'Itens devolvidos a personagem',
+        'items.undo' => 'Devolução de itens desfeita',
         'players.ban' => 'Conta banida',
         'players.unban' => 'Banimento retirado',
         'players.ipban' => 'IP banido',
@@ -154,13 +156,13 @@ class StaffAuditLog extends Model
 
     /** Grupos de ações (prefixo do código da ação → nome), para os filtros rápidos do log. */
     public const GROUPS = [
-        'staff' => 'Equipe', 'account' => 'Contas', 'players' => 'Jogadores', 'coins' => 'Coins', 'order' => 'Pagamentos', 'audit' => 'Auditoria',
+        'staff' => 'Equipe', 'account' => 'Contas', 'players' => 'Jogadores', 'items' => 'Itens', 'coins' => 'Coins', 'order' => 'Pagamentos', 'audit' => 'Auditoria',
         'code' => 'Códigos', 'ticket' => 'Tickets', 'news' => 'Notícias', 'changelog' => 'Changelog', 'poll' => 'Enquetes',
         'partner' => 'Parceiros', 'requirement' => 'Pendências', 'fraud' => 'Antifraude', 'report' => 'Denúncias', 'note' => 'Notas internas', 'notice' => 'Avisos do site', 'schedule' => 'Agenda', 'reply' => 'Mensagens prontas', 'names' => 'Nomes proibidos', 'house' => 'Casas', 'guild' => 'Guildas', 'business' => 'Relatórios do negócio',
     ];
 
     /** Ações que mexem em dinheiro, acesso ou punição: aparecem destacadas no log. */
-    public const SENSITIVE = ['staff.grant', 'staff.revoke', 'staff.update', 'coins.adjust', 'coins.approve', 'order.credit', 'players.ban', 'players.unban', 'players.ipban', 'players.ipunban', 'players.namelock', 'players.unnamelock', 'account.freeze', 'account.unfreeze', 'account.2fa_disable', 'account.email_change', 'account.password_reset', 'house.evict', 'house.transfer', 'guild.rename', 'guild.dissolve'];
+    public const SENSITIVE = ['items.restore', 'staff.grant', 'staff.revoke', 'staff.update', 'coins.adjust', 'coins.approve', 'order.credit', 'players.ban', 'players.unban', 'players.ipban', 'players.ipunban', 'players.namelock', 'players.unnamelock', 'account.freeze', 'account.unfreeze', 'account.2fa_disable', 'account.email_change', 'account.password_reset', 'house.evict', 'house.transfer', 'guild.rename', 'guild.dissolve'];
 
     /** Páginas do painel de cada tipo de alvo: [rota, parâmetro, permissão]. */
     private const TARGET_PAGES = [
@@ -237,7 +239,7 @@ class StaffAuditLog extends Model
         'status' => 'Situação', 'type' => 'Tipo', 'published_at' => 'Publicada em', 'amount' => 'Quantidade',
         'coin_type' => 'Tipo de coin', 'balance' => 'Saldo', 'count' => 'Códigos criados', 'max_uses' => 'Usos por código',
         'codes' => 'Códigos', 'coins' => 'Coins creditadas', 'vip' => 'VIP creditado', 'filters' => 'Filtros',
-        'value' => 'Mudança', 'character' => 'Personagem', 'town' => 'Cidade', 'method' => 'Método', 'sessions' => 'Sessões encerradas',
+        'value' => 'Mudança', 'character' => 'Personagem', 'items' => 'Itens', 'copy' => 'Cópia usada', 'town' => 'Cidade', 'method' => 'Método', 'sessions' => 'Sessões encerradas',
         'duration' => 'Duração', 'ips' => 'IPs', 'level' => 'Nível', 'review_at' => 'Revisar até', 'frozen_at' => 'Congelada em', 'due_at' => 'Prazo', 'starts_at' => 'Início', 'ends_at' => 'Fim',
         'ticket_id' => 'Ticket', 'reason' => 'Motivo original', 'body' => 'Nota apagada', 'requested_by' => 'Pedido por', 'approval' => 'Nº do pedido',
         'owner' => 'Dono', 'previous_owner' => 'Dono anterior', 'new_owner' => 'Novo dono', 'cancelled' => 'Desmarcado', 'old_name' => 'Nome anterior', 'new_name' => 'Nome novo', 'text' => 'Texto apagado', 'previous_text' => 'Texto anterior', 'members' => 'Membros', 'leader' => 'Líder', 'days' => 'Período (dias)',

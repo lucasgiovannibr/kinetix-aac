@@ -218,6 +218,7 @@
                                 <th>Último IP</th>
                                 <th class="text-right">Banco</th>
                                 <th>Situação</th>
+                                <th><span class="sr-only">Itens</span></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -240,6 +241,9 @@
                                         @if ($c->deletion)<x-badge variant="danger" soft>Excluído</x-badge>
                                         @elseif ($c->online)<x-badge variant="success" soft>Online</x-badge>
                                         @else<span class="text-muted">Offline</span>@endif
+                                    </td>
+                                    <td class="text-right">
+                                        <x-button :href="route('admin.players.items', [$account['id'], $c->id])" size="sm" variant="secondary" icon="backpack">Itens</x-button>
                                     </td>
                                 </tr>
                             @endforeach
