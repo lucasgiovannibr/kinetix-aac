@@ -53,6 +53,7 @@ class AdminMenu
         'Conteúdo' => [
             ['Notícias', 'newspaper', 'admin.news', StaffPermission::NewsManage, null],
             ['Changelog', 'scroll-text', 'admin.changelog', StaffPermission::NewsManage, null],
+            ['Agenda', 'calendar-clock', 'admin.schedule', StaffPermission::NewsManage, null],
             ['Avisos do site', 'megaphone', 'admin.notices', StaffPermission::NewsManage, null],
             ['Enquetes', 'vote', 'admin.polls', StaffPermission::PollsManage, null],
         ],

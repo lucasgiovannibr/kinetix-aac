@@ -11,6 +11,7 @@ use App\Models\Canary\BoostedCreature;
 use App\Models\Canary\Player;
 use App\Models\Canary\PlayerOnline;
 use App\Models\CharacterOption;
+use App\Models\ScheduledEvent;
 use App\Models\TempPassword;
 use App\Support\AccountLookup;
 use App\Support\CanaryWorld;
@@ -285,7 +286,7 @@ class ClientLoginController extends Controller
         ]);
     }
 
-    /** Lê o events.json do Canary e converte para o formato do client. */
+    /** Eventos do events.json do Canary e da agenda da equipe, no formato do client. */
     private function eventSchedule(): JsonResponse
     {
         $path = config('ot.client.events_json');
@@ -306,6 +307,23 @@ class ClientLoginController extends Controller
                     'specialevent' => (bool) ($e['details']['specialevent'] ?? false),
                 ];
             }
+        }
+
+        // Agenda da equipe. Sem ela (banco fora), o client ainda recebe o events.json.
+        $scheduled = rescue(fn () => ScheduledEvent::where('ends_at', '>=', now()->subMonths(2))->orderBy('starts_at')->limit(100)->get(), collect());
+        foreach ($scheduled as $event) {
+            [$dark, $light] = ScheduledEvent::CLIENT_COLORS[$event->type] ?? ScheduledEvent::CLIENT_COLORS['bonus'];
+            $events[] = [
+                'name' => $event->title.($event->worldLabel() ? " ({$event->worldLabel()})" : ''),
+                'description' => trim($event->starts_at->format('d/m H:i').' - '.$event->ends_at->format('d/m H:i').'. '.$event->description),
+                'startdate' => $event->starts_at->timestamp,
+                'enddate' => $event->ends_at->timestamp,
+                'colordark' => $dark,
+                'colorlight' => $light,
+                'displaypriority' => $event->isMaintenance() ? 10 : 5,
+                'isseasonal' => $event->type === 'seasonal',
+                'specialevent' => $event->type === 'special',
+            ];
         }
 
         return response()->json(['eventlist' => $events, 'lastupdatetimestamp' => time()]);

@@ -32,6 +32,7 @@ use App\Http\Controllers\Admin\PlayerController as AdminPlayerController;
 use App\Http\Controllers\Admin\PollController as AdminPollController;
 use App\Http\Controllers\Admin\PunishmentController as AdminPunishmentController;
 use App\Http\Controllers\Admin\ReportQueueController as AdminReportQueueController;
+use App\Http\Controllers\Admin\ScheduledEventController;
 use App\Http\Controllers\Admin\SearchController as AdminSearchController;
 use App\Http\Controllers\Admin\SiteNoticeController as AdminSiteNoticeController;
 use App\Http\Controllers\Admin\StaffController;
@@ -445,6 +446,13 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
         Route::put('/notices/{notice}', 'update')->whereNumber('notice')->name('notices.update');
         Route::post('/notices/{notice}/end', 'end')->whereNumber('notice')->name('notices.end');
         Route::delete('/notices/{notice}', 'destroy')->whereNumber('notice')->name('notices.destroy');
+    });
+    Route::middleware('can:news.manage')->controller(ScheduledEventController::class)->group(function () {
+        Route::get('/schedule', 'index')->name('schedule');
+        Route::post('/schedule', 'store')->name('schedule.store');
+        Route::put('/schedule/{event}', 'update')->whereNumber('event')->name('schedule.update');
+        Route::post('/schedule/{event}/end', 'end')->whereNumber('event')->name('schedule.end');
+        Route::delete('/schedule/{event}', 'destroy')->whereNumber('event')->name('schedule.destroy');
     });
     Route::middleware('can:tickets.reply')->controller(TicketReplyController::class)->group(function () {
         Route::get('/ticket-replies', 'index')->name('ticket-replies');

@@ -249,6 +249,8 @@ return [
         'min_level' => 'level mínimo',
         'then' => 'depois de enviar',
         'role' => 'cargo',
+        'world_id' => 'mundo',
+        'notice_hours' => 'aviso no topo do site',
         'worlds' => 'mundos',
         'worlds.*' => 'mundo',
         'reason' => 'motivo',

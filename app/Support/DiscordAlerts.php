@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\CoinApproval;
 use App\Models\DiscordAlert;
 use App\Models\FraudAlert;
+use App\Models\ScheduledEvent;
 use App\Models\ShopOrder;
 use App\Models\Ticket;
 use Illuminate\Support\Collection;
@@ -80,7 +81,8 @@ class DiscordAlerts
             $since = WorldHealth::downSince($world);
             $open = DiscordAlert::where('kind', 'world_down')->where('key', 'like', "world_down:{$world->id}:%")->whereNull('resolved_at')->first();
 
-            if ($since && ! $open) {
+            // Em manutenção marcada na agenda a queda é esperada; se passar do horário previsto, avisa.
+            if ($since && ! $open && ! ScheduledEvent::maintenanceNow($world->id)) {
                 $role = config('ot.alerts.discord_role');
                 $ok = self::send("{$world->name} está fora do ar",
                     'A porta do jogo ('.$world->host.':'.$world->port.') não responde desde '.$since->format('d/m H:i').'.',

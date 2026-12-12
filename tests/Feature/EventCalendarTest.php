@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class EventCalendarTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_calendar_shows_json_and_recurring_events(): void
     {
         config([

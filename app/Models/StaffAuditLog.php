@@ -74,6 +74,10 @@ class StaffAuditLog extends Model
         'reply.create' => 'Mensagem pronta criada',
         'reply.update' => 'Mensagem pronta editada',
         'reply.delete' => 'Mensagem pronta excluída',
+        'schedule.create' => 'Evento marcado na agenda',
+        'schedule.update' => 'Evento da agenda editado',
+        'schedule.end' => 'Evento da agenda encerrado',
+        'schedule.delete' => 'Evento da agenda excluído',
         'notice.create' => 'Aviso do site publicado',
         'notice.update' => 'Aviso do site editado',
         'notice.end' => 'Aviso do site encerrado',
@@ -152,7 +156,7 @@ class StaffAuditLog extends Model
     public const GROUPS = [
         'staff' => 'Equipe', 'account' => 'Contas', 'players' => 'Jogadores', 'coins' => 'Coins', 'order' => 'Pagamentos', 'audit' => 'Auditoria',
         'code' => 'Códigos', 'ticket' => 'Tickets', 'news' => 'Notícias', 'changelog' => 'Changelog', 'poll' => 'Enquetes',
-        'partner' => 'Parceiros', 'requirement' => 'Pendências', 'fraud' => 'Antifraude', 'report' => 'Denúncias', 'note' => 'Notas internas', 'notice' => 'Avisos do site', 'names' => 'Nomes proibidos', 'house' => 'Casas', 'guild' => 'Guildas', 'business' => 'Relatórios do negócio',
+        'partner' => 'Parceiros', 'requirement' => 'Pendências', 'fraud' => 'Antifraude', 'report' => 'Denúncias', 'note' => 'Notas internas', 'notice' => 'Avisos do site', 'schedule' => 'Agenda', 'reply' => 'Mensagens prontas', 'names' => 'Nomes proibidos', 'house' => 'Casas', 'guild' => 'Guildas', 'business' => 'Relatórios do negócio',
     ];
 
     /** Ações que mexem em dinheiro, acesso ou punição: aparecem destacadas no log. */
@@ -234,7 +238,7 @@ class StaffAuditLog extends Model
         'coin_type' => 'Tipo de coin', 'balance' => 'Saldo', 'count' => 'Códigos criados', 'max_uses' => 'Usos por código',
         'codes' => 'Códigos', 'coins' => 'Coins creditadas', 'vip' => 'VIP creditado', 'filters' => 'Filtros',
         'value' => 'Mudança', 'character' => 'Personagem', 'town' => 'Cidade', 'method' => 'Método', 'sessions' => 'Sessões encerradas',
-        'duration' => 'Duração', 'ips' => 'IPs', 'level' => 'Nível', 'review_at' => 'Revisar até', 'frozen_at' => 'Congelada em', 'due_at' => 'Prazo',
+        'duration' => 'Duração', 'ips' => 'IPs', 'level' => 'Nível', 'review_at' => 'Revisar até', 'frozen_at' => 'Congelada em', 'due_at' => 'Prazo', 'starts_at' => 'Início', 'ends_at' => 'Fim',
         'ticket_id' => 'Ticket', 'reason' => 'Motivo original', 'body' => 'Nota apagada', 'requested_by' => 'Pedido por', 'approval' => 'Nº do pedido',
         'owner' => 'Dono', 'previous_owner' => 'Dono anterior', 'new_owner' => 'Novo dono', 'cancelled' => 'Desmarcado', 'old_name' => 'Nome anterior', 'new_name' => 'Nome novo', 'text' => 'Texto apagado', 'previous_text' => 'Texto anterior', 'members' => 'Membros', 'leader' => 'Líder', 'days' => 'Período (dias)',
     ];

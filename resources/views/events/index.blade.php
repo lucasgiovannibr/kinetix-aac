@@ -8,6 +8,33 @@
 @endphp
 
 @section('content')
+    @if ($upcoming->isNotEmpty())
+        <x-panel title="Próximos eventos" icon="calendar-clock">
+            <ul class="divide-y divide-line">
+                @foreach ($upcoming as $event)
+                    <li class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 py-2 first:pt-0 last:pb-0">
+                        <div class="min-w-0 flex-1 basis-56">
+                            <p class="flex flex-wrap items-center gap-1.5 font-semibold">
+                                <span class="ev-swatch ev-{{ $event->type }}" data-tooltip="{{ $event->typeLabel() }}"></span>{{ $event->title }}
+                                @if ($event->worldLabel())<x-badge soft>{{ $event->worldLabel() }}</x-badge>@endif
+                            </p>
+                            @if ($event->description)<p class="text-[11px] text-muted">{{ $event->description }}</p>@endif
+                        </div>
+                        <div class="text-[11px] sm:text-right">
+                            @if ($event->state() === 'active')
+                                <x-badge :variant="$event->isMaintenance() ? 'warning' : 'success'" soft>{{ $event->isMaintenance() ? 'Em andamento' : 'Acontecendo agora' }}</x-badge>
+                                <span class="block text-muted">{{ $event->isMaintenance() ? 'Volta prevista em' : 'Termina em' }} <x-countdown :until="$event->ends_at" /></span>
+                            @else
+                                <span class="block font-semibold">Começa em <x-countdown :until="$event->starts_at" ended="instantes" /></span>
+                            @endif
+                            <span class="block text-muted"><x-date :value="$event->starts_at" /> até <x-date :value="$event->ends_at" /></span>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+        </x-panel>
+    @endif
+
     <x-panel title="Calendário de Eventos" icon="calendar">
         <x-slot:heading>
             <span class="flex items-center gap-1">
@@ -41,7 +68,7 @@
                 </tbody>
             </table>
         </div>
-        <p class="mt-2 text-[10px] text-muted">* Evento inicia/termina no server save deste dia.</p>
+        <p class="mt-2 text-[10px] text-muted">* Evento inicia/termina no server save deste dia. Os que têm hora marcada começam no horário mostrado (fuso do servidor).</p>
     </x-panel>
 
     <x-panel title="Tipos de Evento">

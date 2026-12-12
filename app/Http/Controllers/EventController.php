@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ScheduledEvent;
 use App\Support\EventCalendar;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -17,6 +18,7 @@ class EventController extends Controller
 
         return view('events.index', [
             'month' => $month,
+            'upcoming' => ScheduledEvent::upcoming()->limit(8)->get(),
             'weeks' => EventCalendar::month($month),
             'prev' => $month->copy()->subMonth()->format('Y-m'),
             'next' => $month->copy()->addMonth()->format('Y-m'),

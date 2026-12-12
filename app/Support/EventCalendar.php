@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\ScheduledEvent;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Throwable;
@@ -9,6 +10,7 @@ use Throwable;
 /**
  * Calendário de eventos do site. Fontes:
  *  - events.json do Canary (OT_EVENTS_JSON), o mesmo que o client mostra;
+ *  - agenda da equipe (App\Models\ScheduledEvent): eventos e manutenções com hora marcada;
  *  - eventos recorrentes de config('ot.events.recurring') (Castle, bosses globais…), que o Canary agenda por Lua.
  */
 class EventCalendar
@@ -21,6 +23,7 @@ class EventCalendar
         'global' => 'Global',
         'boss' => 'Boss',
         'pvp' => 'PvP/Castle',
+        'maintenance' => 'Manutenção',
     ];
 
     /**
@@ -38,7 +41,7 @@ class EventCalendar
             $end->addWeek();
         }
 
-        $events = static::fromJson()->concat(static::recurring($start, $end))
+        $events = static::fromJson()->concat(static::recurring($start, $end))->concat(static::scheduled($start, $end))
             ->sortBy([['type', 'asc'], ['name', 'asc']]);
 
         $weeks = [];
@@ -47,8 +50,10 @@ class EventCalendar
             $items = [];
             foreach ($events as $e) {
                 if ($day->between($e->start->copy()->startOfDay(), $e->end->copy()->endOfDay())) {
-                    $edge = $e->start->isSameDay($e->end) ? false : ($day->isSameDay($e->start) || $day->isSameDay($e->end));
-                    $items[] = ['name' => $e->name, 'description' => $e->description, 'type' => $e->type, 'edge' => $edge];
+                    // Só o events.json começa e termina no server save; a agenda mostra a hora no dia do início.
+                    $time = $e->time ?? null;
+                    $edge = $time || $e->start->isSameDay($e->end) ? false : ($day->isSameDay($e->start) || $day->isSameDay($e->end));
+                    $items[] = ['name' => ($time && $day->isSameDay($e->start) ? "{$time} " : '').$e->name, 'description' => $e->description, 'type' => $e->type, 'edge' => $edge];
                 }
             }
             $weeks[intdiv($i, 7)][] = [
@@ -90,6 +95,18 @@ class EventCalendar
                 'end' => $end,
             ];
         })->filter()->values();
+    }
+
+    /** Eventos da agenda da equipe que caem no período. */
+    private static function scheduled(Carbon $from, Carbon $to): Collection
+    {
+        return ScheduledEvent::where('starts_at', '<=', $to)->where('ends_at', '>=', $from)->get()->map(fn (ScheduledEvent $e) => (object) [
+            'name' => $e->title.($e->worldLabel() ? " ({$e->worldLabel()})" : ''),
+            'description' => trim($e->starts_at->format('d/m H:i').' até '.$e->ends_at->format('d/m H:i').'. '.$e->description),
+            'type' => $e->type, 'start' => $e->starts_at,
+            // Acabar à meia-noite é acabar no dia anterior.
+            'end' => $e->ends_at->copy()->subSecond(), 'time' => $e->starts_at->format('H:i'),
+        ])->toBase();
     }
 
     /** Eventos que se repetem (dias da semana ou a cada N dias a partir de uma data). */

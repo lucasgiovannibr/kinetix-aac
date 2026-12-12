@@ -77,7 +77,7 @@ return [
     ],
 
     // Contagem regressiva da barra lateral direita (vazio em OT_COUNTDOWN_AT = esconde o widget).
-    // Calendário de eventos (/events). Os eventos com data vêm do events.json (client.events_json);
+    // Calendário de eventos (/events). Os eventos com data vêm do events.json (client.events_json) e da agenda do painel (/admin/schedule);
     // aqui ficam os que se repetem e o Canary agenda por script. type: special, seasonal, bonus, global, boss, pvp.
     //   ['name' => 'Castle', 'type' => 'pvp', 'weekdays' => [1, 3, 7]]                         (1 = segunda … 7 = domingo)
     //   ['name' => "Gaz'Haragoth", 'type' => 'boss', 'every_days' => 14, 'from' => '2026-12-01']
