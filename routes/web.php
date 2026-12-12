@@ -84,10 +84,13 @@ use App\Http\Middleware\EnsureStaffTwoFactor;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
+// Limite de acessos: `throttle:máximo,minutos,contador`. Sempre dê nome ao contador; sem ele, todas as rotas
+// somam no mesmo (por IP ou conta) e uma bloqueia a outra. Rotas que protegem a mesma coisa dividem o nome
+// de propósito: `account-password` (todas as que conferem a senha da conta logada), `2fa-confirm`, `2fa-email`.
 Route::redirect('/', '/news')->name('home');
 
 // Mesmo web service de /api/login, para clients configurados com o caminho clássico login.php.
-Route::post('/login.php', [ClientLoginController::class, 'handle'])->middleware('throttle:60,1')->name('client.login');
+Route::post('/login.php', [ClientLoginController::class, 'handle'])->middleware('throttle:60,1,client-login')->name('client.login');
 Route::get('/news', [NewsController::class, 'index'])->name('news');
 Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');
 Route::get('/changelog', [ChangelogController::class, 'index'])->name('changelog');
@@ -101,13 +104,13 @@ Route::get('/deaths', [DeathController::class, 'index'])->name('deaths');
 Route::get('/guilds', [GuildController::class, 'index'])->name('guilds');
 Route::middleware('auth')->group(function () {
     Route::get('/guilds/create', [GuildController::class, 'create'])->name('guilds.create');
-    Route::post('/guilds', [GuildController::class, 'store'])->middleware('throttle:6,1')->name('guilds.store');
+    Route::post('/guilds', [GuildController::class, 'store'])->middleware('throttle:6,1,account-password')->name('guilds.store');
     Route::get('/guilds/{name}/applications', [GuildController::class, 'applications'])->name('guilds.applications');
-    Route::post('/guilds/{name}/applications', [GuildController::class, 'apply'])->middleware('throttle:10,1')->name('guilds.apply');
+    Route::post('/guilds/{name}/applications', [GuildController::class, 'apply'])->middleware('throttle:10,1,guild-apply')->name('guilds.apply');
     Route::post('/guilds/{name}/applications/{application}', [GuildController::class, 'decide'])->whereNumber('application')->name('guilds.applications.decide');
     Route::post('/guilds/{name}/applications/toggle', [GuildController::class, 'toggleApplications'])->name('guilds.applications.toggle');
     Route::post('/guilds/{name}/applications/{application}/withdraw', [GuildController::class, 'withdraw'])->whereNumber('application')->name('guilds.applications.withdraw');
-    Route::post('/guilds/{name}/invites', [GuildInviteController::class, 'store'])->middleware('throttle:20,1')->name('guilds.invites.store');
+    Route::post('/guilds/{name}/invites', [GuildInviteController::class, 'store'])->middleware('throttle:20,1,guild-invite')->name('guilds.invites.store');
     Route::delete('/guilds/{name}/invites/{player}', [GuildInviteController::class, 'destroy'])->whereNumber('player')->name('guilds.invites.destroy');
     Route::post('/guilds/{name}/invites/{player}/accept', [GuildInviteController::class, 'accept'])->whereNumber('player')->name('guilds.invites.accept');
     Route::post('/guilds/{name}/invites/{player}/decline', [GuildInviteController::class, 'decline'])->whereNumber('player')->name('guilds.invites.decline');
@@ -119,23 +122,23 @@ Route::middleware('auth')->group(function () {
     Route::post('/guilds/{name}/ranks', [GuildRankController::class, 'store'])->name('guilds.ranks.store');
     Route::delete('/guilds/{name}/ranks/{rank}', [GuildRankController::class, 'destroy'])->whereNumber('rank')->name('guilds.ranks.destroy');
     Route::put('/guilds/{name}/profile', [GuildProfileController::class, 'update'])->name('guilds.profile.update');
-    Route::post('/guilds/{name}/logo', [GuildProfileController::class, 'storeLogo'])->middleware('throttle:10,1')->name('guilds.logo.store');
+    Route::post('/guilds/{name}/logo', [GuildProfileController::class, 'storeLogo'])->middleware('throttle:10,1,guild-logo')->name('guilds.logo.store');
     Route::delete('/guilds/{name}/logo', [GuildProfileController::class, 'destroyLogo'])->name('guilds.logo.destroy');
 });
 Route::get('/guilds/{name}', [GuildController::class, 'show'])->name('guilds.show');
 Route::get('/guilds/{name}/logo', [GuildProfileController::class, 'showLogo'])->name('guilds.logo');
 Route::middleware('auth')->group(function () {
-    Route::post('/guilds/{name}/leader', [GuildLeadershipController::class, 'transfer'])->middleware('throttle:6,1')->name('guilds.leader.transfer');
+    Route::post('/guilds/{name}/leader', [GuildLeadershipController::class, 'transfer'])->middleware('throttle:6,1,account-password')->name('guilds.leader.transfer');
     Route::get('/guilds/{name}/events', [GuildEventController::class, 'index'])->name('guilds.events');
-    Route::delete('/guilds/{name}', [GuildLeadershipController::class, 'dissolve'])->middleware('throttle:6,1')->name('guilds.destroy');
+    Route::delete('/guilds/{name}', [GuildLeadershipController::class, 'dissolve'])->middleware('throttle:6,1,account-password')->name('guilds.destroy');
 });
 Route::get('/guilds/{name}/wars', [GuildWarActionController::class, 'index'])->name('guilds.wars');
 Route::middleware('auth')->group(function () {
-    Route::post('/guilds/{name}/wars', [GuildWarActionController::class, 'store'])->middleware('throttle:10,1')->name('guilds.wars.store');
+    Route::post('/guilds/{name}/wars', [GuildWarActionController::class, 'store'])->middleware('throttle:10,1,guild-war')->name('guilds.wars.store');
     Route::post('/guilds/{name}/wars/{war}/accept', [GuildWarActionController::class, 'accept'])->whereNumber('war')->name('guilds.wars.accept');
     Route::post('/guilds/{name}/wars/{war}/decline', [GuildWarActionController::class, 'decline'])->whereNumber('war')->name('guilds.wars.decline');
     Route::post('/guilds/{name}/wars/{war}/cancel', [GuildWarActionController::class, 'cancel'])->whereNumber('war')->name('guilds.wars.cancel');
-    Route::post('/guilds/{name}/wars/{war}/surrender', [GuildWarActionController::class, 'surrender'])->whereNumber('war')->middleware('throttle:6,1')->name('guilds.wars.surrender');
+    Route::post('/guilds/{name}/wars/{war}/surrender', [GuildWarActionController::class, 'surrender'])->whereNumber('war')->middleware('throttle:6,1,account-password')->name('guilds.wars.surrender');
 });
 Route::get('/guild-wars', [GuildWarController::class, 'index'])->name('guild-wars');
 Route::get('/guild-wars/{war}', [GuildWarController::class, 'show'])->whereNumber('war')->name('guild-wars.show');
@@ -147,15 +150,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/bazaar/my-auctions', [BazaarController::class, 'mine'])->name('bazaar.mine');
     Route::get('/bazaar/bids', [BazaarController::class, 'bids'])->name('bazaar.bids');
     Route::get('/bazaar/watched', [BazaarController::class, 'watched'])->name('bazaar.watched');
-    Route::post('/bazaar/{auction}/watch', [BazaarController::class, 'toggleWatch'])->whereNumber('auction')->middleware('throttle:30,1')->name('bazaar.watch');
+    Route::post('/bazaar/{auction}/watch', [BazaarController::class, 'toggleWatch'])->whereNumber('auction')->middleware('throttle:30,1,bazaar-watch')->name('bazaar.watch');
     Route::get('/bazaar/{auction}/bid', [BazaarController::class, 'confirmBid'])->whereNumber('auction')->name('bazaar.bid');
-    Route::post('/bazaar/{auction}/bid', [BazaarController::class, 'placeBid'])->whereNumber('auction')->middleware(['throttle:20,1', 'not-frozen'])->name('bazaar.bid.store');
+    Route::post('/bazaar/{auction}/bid', [BazaarController::class, 'placeBid'])->whereNumber('auction')->middleware(['throttle:20,1,bazaar-bid', 'not-frozen'])->name('bazaar.bid.store');
 });
 Route::get('/bans', [BanController::class, 'index'])->name('bans');
 Route::get('/polls', [PollController::class, 'index'])->name('polls');
 Route::get('/polls/{poll}', [PollController::class, 'show'])->whereNumber('poll')->name('polls.show');
 Route::get('/polls/options/{option}/image', [PollController::class, 'optionImage'])->whereNumber('option')->name('polls.option-image');
-Route::post('/polls/{poll}', [PollController::class, 'vote'])->whereNumber('poll')->middleware(['auth', 'throttle:10,1'])->name('polls.vote');
+Route::post('/polls/{poll}', [PollController::class, 'vote'])->whereNumber('poll')->middleware(['auth', 'throttle:10,1,poll-vote'])->name('polls.vote');
 Route::get('/worlds', [WorldController::class, 'index'])->name('worlds');
 Route::get('/worlds/{name}', [WorldController::class, 'show'])->name('worlds.show');
 Route::get('/team', [TeamController::class, 'index'])->name('team');
@@ -168,33 +171,33 @@ Route::get('/hints.json', HintsController::class)->name('hints');
 
 // Autenticação (visitantes)
 // Login/vínculo social (OAuth). Funciona logado (vincular) ou não (entrar).
-Route::get('/connections/{provider}', [ConnectionController::class, 'redirect'])->middleware('throttle:20,1')->name('connections.redirect');
-Route::get('/connections/{provider}/callback', [ConnectionController::class, 'callback'])->middleware('throttle:20,1')->name('connections.callback');
+Route::get('/connections/{provider}', [ConnectionController::class, 'redirect'])->middleware('throttle:20,1,connections')->name('connections.redirect');
+Route::get('/connections/{provider}/callback', [ConnectionController::class, 'callback'])->middleware('throttle:20,1,connections')->name('connections.callback');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
-    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:8,1')->name('login.store');
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:8,1,login')->name('login.store');
     Route::get('/login/2fa', [LoginController::class, 'twoFactor'])->name('login.2fa');
-    Route::post('/login/2fa', [LoginController::class, 'twoFactorVerify'])->middleware('throttle:10,1')->name('login.2fa.verify');
+    Route::post('/login/2fa', [LoginController::class, 'twoFactorVerify'])->middleware('throttle:10,1,login-2fa')->name('login.2fa.verify');
 
     Route::get('/register', [RegisterController::class, 'show'])->name('register');
-    Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:6,1')->name('register.store');
+    Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:6,1,register')->name('register.store');
 
     Route::get('/recover', [PasswordResetController::class, 'request'])->name('password.request');
-    Route::post('/recover', [PasswordResetController::class, 'email'])->middleware('throttle:5,1')->name('password.email');
-    Route::post('/recover/key', [RecoveryKeyResetController::class, 'store'])->middleware('throttle:5,1')->name('password.recovery-key');
+    Route::post('/recover', [PasswordResetController::class, 'email'])->middleware('throttle:5,1,recover-email')->name('password.email');
+    Route::post('/recover/key', [RecoveryKeyResetController::class, 'store'])->middleware('throttle:5,1,recover-key')->name('password.recovery-key');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'form'])->name('password.reset');
-    Route::post('/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:5,1')->name('password.update');
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:5,1,reset-password')->name('password.update');
 });
 
 // Recuperação de conta sem login: o visitante acompanha o pedido pelo link secreto (token).
 Route::controller(SupportRecoveryController::class)->group(function () {
     Route::get('/support/recover', 'create')->name('support.recovery');
-    Route::post('/support/recover', 'store')->middleware('throttle:3,60')->name('support.recovery.store');
-    Route::get('/support/ticket/{ticket}/{token}', 'show')->whereNumber('ticket')->middleware('throttle:30,1')->name('support.guest.show');
-    Route::post('/support/ticket/{ticket}/{token}/reply', 'reply')->whereNumber('ticket')->middleware('throttle:10,1')->name('support.guest.reply');
-    Route::post('/support/ticket/{ticket}/{token}/rate', 'rate')->whereNumber('ticket')->middleware('throttle:10,1')->name('support.guest.rate');
-    Route::get('/support/ticket/{ticket}/{token}/attachments/{attachment}', 'attachment')->whereNumber(['ticket', 'attachment'])->middleware('throttle:30,1')->name('support.guest.attachment');
+    Route::post('/support/recover', 'store')->middleware('throttle:3,60,support-recovery')->name('support.recovery.store');
+    Route::get('/support/ticket/{ticket}/{token}', 'show')->whereNumber('ticket')->middleware('throttle:30,1,support-guest-view')->name('support.guest.show');
+    Route::post('/support/ticket/{ticket}/{token}/reply', 'reply')->whereNumber('ticket')->middleware('throttle:10,1,support-guest-write')->name('support.guest.reply');
+    Route::post('/support/ticket/{ticket}/{token}/rate', 'rate')->whereNumber('ticket')->middleware('throttle:10,1,support-guest-write')->name('support.guest.rate');
+    Route::get('/support/ticket/{ticket}/{token}/attachments/{attachment}', 'attachment')->whereNumber(['ticket', 'attachment'])->middleware('throttle:30,1,support-guest-view')->name('support.guest.attachment');
 });
 
 // Área da conta (logados)
@@ -204,43 +207,43 @@ Route::middleware('auth')->group(function () {
     Route::post('/account/profile', [AccountProfileController::class, 'update'])->name('account.profile');
     Route::post('/account/2fa/start', [TwoFactorController::class, 'start'])->name('account.2fa.start');
     Route::post('/account/2fa/cancel', [TwoFactorController::class, 'cancel'])->name('account.2fa.cancel');
-    Route::post('/account/2fa/app/key', [TwoFactorController::class, 'appKey'])->middleware('throttle:6,1')->name('account.2fa.app.key');
-    Route::post('/account/2fa/app/confirm', [TwoFactorController::class, 'appConfirm'])->middleware('throttle:10,1')->name('account.2fa.app.confirm');
-    Route::post('/account/2fa/email/request', [TwoFactorController::class, 'emailRequest'])->middleware('throttle:5,1')->name('account.2fa.email.request');
-    Route::post('/account/2fa/email/confirm', [TwoFactorController::class, 'emailConfirm'])->middleware('throttle:10,1')->name('account.2fa.email.confirm');
-    Route::post('/account/2fa/disable/request', [TwoFactorController::class, 'disableRequest'])->middleware('throttle:5,1')->name('account.2fa.disable.request');
-    Route::post('/account/2fa/disable', [TwoFactorController::class, 'disable'])->middleware('throttle:10,1')->name('account.2fa.disable');
+    Route::post('/account/2fa/app/key', [TwoFactorController::class, 'appKey'])->middleware('throttle:6,1,2fa-recovery-key')->name('account.2fa.app.key');
+    Route::post('/account/2fa/app/confirm', [TwoFactorController::class, 'appConfirm'])->middleware('throttle:10,1,2fa-confirm')->name('account.2fa.app.confirm');
+    Route::post('/account/2fa/email/request', [TwoFactorController::class, 'emailRequest'])->middleware('throttle:5,1,2fa-email')->name('account.2fa.email.request');
+    Route::post('/account/2fa/email/confirm', [TwoFactorController::class, 'emailConfirm'])->middleware('throttle:10,1,2fa-confirm')->name('account.2fa.email.confirm');
+    Route::post('/account/2fa/disable/request', [TwoFactorController::class, 'disableRequest'])->middleware('throttle:5,1,2fa-email')->name('account.2fa.disable.request');
+    Route::post('/account/2fa/disable', [TwoFactorController::class, 'disable'])->middleware('throttle:10,1,account-password')->name('account.2fa.disable');
     Route::get('/account/subscriptions', [AccountServicesController::class, 'subscriptions'])->name('account.subscriptions');
     Route::get('/account/game-code', [AccountServicesController::class, 'gameCode'])->name('account.game-code');
-    Route::post('/account/game-code', [AccountServicesController::class, 'redeem'])->middleware(['throttle:10,1', 'not-frozen'])->name('account.game-code.redeem');
+    Route::post('/account/game-code', [AccountServicesController::class, 'redeem'])->middleware(['throttle:10,1,game-code', 'not-frozen'])->name('account.game-code.redeem');
     Route::get('/account/recovery-key', [AccountServicesController::class, 'recoveryKey'])->name('account.recovery-key');
     Route::post('/account/recovery-key/confirm', [AccountServicesController::class, 'confirmRecoveryKey'])->name('account.recovery-key.confirm');
     Route::get('/account/badges', [AccountExtrasController::class, 'badges'])->name('account.badges');
     Route::post('/account/badges', [AccountExtrasController::class, 'saveBadges'])->name('account.badges.update');
     Route::get('/account/terminate', [AccountExtrasController::class, 'terminate'])->name('account.terminate');
-    Route::post('/account/terminate', [AccountExtrasController::class, 'requestTermination'])->middleware(['throttle:6,1', 'not-frozen'])->name('account.terminate.request');
+    Route::post('/account/terminate', [AccountExtrasController::class, 'requestTermination'])->middleware(['throttle:6,1,account-password', 'not-frozen'])->name('account.terminate.request');
     Route::post('/account/terminate/cancel', [AccountExtrasController::class, 'cancelTermination'])->name('account.terminate.cancel');
     // Segurança da conta
     Route::get('/account/password', [AccountSecurityController::class, 'password'])->name('account.password');
-    Route::post('/account/password', [AccountSecurityController::class, 'updatePassword'])->middleware('throttle:6,1')->name('account.password.update');
+    Route::post('/account/password', [AccountSecurityController::class, 'updatePassword'])->middleware('throttle:6,1,account-password')->name('account.password.update');
     Route::get('/account/email', [AccountSecurityController::class, 'email'])->name('account.email');
-    Route::post('/account/email', [AccountSecurityController::class, 'updateEmail'])->middleware(['throttle:6,1', 'not-frozen'])->name('account.email.update');
+    Route::post('/account/email', [AccountSecurityController::class, 'updateEmail'])->middleware(['throttle:6,1,account-password', 'not-frozen'])->name('account.email.update');
     Route::get('/account/sessions', [AccountSecurityController::class, 'sessions'])->name('account.sessions');
     Route::delete('/account/sessions/others', [AccountSecurityController::class, 'destroyOtherSessions'])->name('account.sessions.others');
     Route::delete('/account/sessions/{id}', [AccountSecurityController::class, 'destroySession'])->name('account.sessions.destroy');
     Route::get('/account/temp-password', [AccountSecurityController::class, 'tempPassword'])->name('account.temp-password');
-    Route::post('/account/temp-password', [AccountSecurityController::class, 'issueTempPassword'])->middleware('throttle:6,1')->name('account.temp-password.issue');
+    Route::post('/account/temp-password', [AccountSecurityController::class, 'issueTempPassword'])->middleware('throttle:6,1,temp-password')->name('account.temp-password.issue');
     Route::delete('/account/temp-password', [AccountSecurityController::class, 'revokeTempPassword'])->name('account.temp-password.revoke');
     Route::get('/account/twitch', [TwitchController::class, 'index'])->name('account.twitch');
-    Route::post('/account/twitch/apply', [TwitchController::class, 'apply'])->middleware('throttle:5,1')->name('account.twitch.apply');
+    Route::post('/account/twitch/apply', [TwitchController::class, 'apply'])->middleware('throttle:5,1,twitch-apply')->name('account.twitch.apply');
     Route::get('/account/tutor', [TutorController::class, 'index'])->name('account.tutor');
-    Route::post('/account/tutor', [TutorController::class, 'apply'])->middleware('throttle:5,1')->name('account.tutor.apply');
+    Route::post('/account/tutor', [TutorController::class, 'apply'])->middleware('throttle:5,1,tutor-apply')->name('account.tutor.apply');
     // Pendências pedidas pela equipe (troca de nome, advertência, 2FA).
     Route::controller(AccountRequirementController::class)->group(function () {
         Route::get('/account/pending', 'index')->name('account.requirements');
         Route::post('/account/pending/{requirement}/acknowledge', 'acknowledge')->whereNumber('requirement')->name('account.requirements.acknowledge');
         Route::get('/account/pending/{requirement}/rename', 'rename')->whereNumber('requirement')->name('account.requirements.rename');
-        Route::post('/account/pending/{requirement}/rename', 'updateName')->whereNumber('requirement')->middleware('throttle:10,1')->name('account.requirements.rename.update');
+        Route::post('/account/pending/{requirement}/rename', 'updateName')->whereNumber('requirement')->middleware('throttle:10,1,character-rename')->name('account.requirements.rename.update');
     });
     Route::get('/account/connections', [ConnectionController::class, 'index'])->name('account.connections');
     Route::delete('/account/connections/{provider}', [ConnectionController::class, 'destroy'])->name('account.connections.destroy');
@@ -249,21 +252,21 @@ Route::middleware('auth')->group(function () {
     Route::post('/account/characters/{player}/main', [AccountController::class, 'setMain'])->whereNumber('player')->name('account.characters.main');
     // Personagens
     Route::get('/account/characters/create', [CharacterController::class, 'create'])->name('account.characters.create');
-    Route::post('/account/characters', [CharacterController::class, 'store'])->middleware('throttle:10,1')->name('account.characters.store');
+    Route::post('/account/characters', [CharacterController::class, 'store'])->middleware('throttle:10,1,character-create')->name('account.characters.store');
     Route::get('/account/characters/{player}/edit', [CharacterController::class, 'edit'])->whereNumber('player')->name('account.characters.edit');
     Route::put('/account/characters/{player}', [CharacterController::class, 'update'])->whereNumber('player')->name('account.characters.update');
     Route::put('/account/characters/{player}/achievements', [CharacterController::class, 'achievements'])->whereNumber('player')->name('account.characters.achievements');
     Route::get('/account/characters/{player}/delete', [CharacterController::class, 'delete'])->whereNumber('player')->name('account.characters.delete');
     Route::post('/account/characters/{player}/delete/cancel', [CharacterController::class, 'cancelDeletion'])->whereNumber('player')->name('account.characters.delete.cancel');
-    Route::delete('/account/characters/{player}', [CharacterController::class, 'destroy'])->whereNumber('player')->middleware(['throttle:6,1', 'not-frozen'])->name('account.characters.destroy');
+    Route::delete('/account/characters/{player}', [CharacterController::class, 'destroy'])->whereNumber('player')->middleware(['throttle:6,1,account-password', 'not-frozen'])->name('account.characters.destroy');
 
     // Tickets de suporte
     Route::get('/support', [TicketController::class, 'index'])->name('support');
     Route::get('/account/tickets', fn () => redirect()->route('support'))->name('account.tickets');
     Route::get('/account/tickets/create', [TicketController::class, 'create'])->name('account.tickets.create');
-    Route::post('/account/tickets', [TicketController::class, 'store'])->middleware('throttle:5,1')->name('account.tickets.store');
+    Route::post('/account/tickets', [TicketController::class, 'store'])->middleware('throttle:5,1,ticket-create')->name('account.tickets.store');
     Route::get('/account/tickets/{ticket}', [TicketController::class, 'show'])->whereNumber('ticket')->name('account.tickets.show');
-    Route::post('/account/tickets/{ticket}/reply', [TicketController::class, 'reply'])->whereNumber('ticket')->middleware('throttle:10,1')->name('account.tickets.reply');
+    Route::post('/account/tickets/{ticket}/reply', [TicketController::class, 'reply'])->whereNumber('ticket')->middleware('throttle:10,1,ticket-reply')->name('account.tickets.reply');
     Route::get('/account/tickets/{ticket}/attachments/{attachment}', [TicketController::class, 'attachment'])->whereNumber(['ticket', 'attachment'])->name('account.tickets.attachment');
     Route::post('/account/tickets/{ticket}/close', [TicketController::class, 'close'])->whereNumber('ticket')->name('account.tickets.close');
     Route::post('/account/tickets/{ticket}/rate', [TicketController::class, 'rate'])->whereNumber('ticket')->name('account.tickets.rate');
@@ -287,12 +290,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/shop/subscriptions/cancel', [ShopController::class, 'cancelSubscription'])->name('shop.subscriptions.cancel');
     Route::get('/shop/orders/{order}', [ShopController::class, 'done'])->whereNumber('order')->name('shop.done');
     Route::get('/shop/{product}', [ShopController::class, 'review'])->name('shop.review');
-    Route::post('/shop/{product}', [ShopController::class, 'checkout'])->middleware(['throttle:10,1', 'not-frozen'])->name('shop.checkout');
+    Route::post('/shop/{product}', [ShopController::class, 'checkout'])->middleware(['throttle:10,1,shop-checkout', 'not-frozen'])->name('shop.checkout');
 });
 Route::post('/stripe/webhook', [ShopController::class, 'webhook'])->name('stripe.webhook');
 
 // Painel da equipe: conta com cargo no site (ot:staff) e verificação em duas etapas ligada.
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', EnsureStaffTwoFactor::class, 'throttle:120,1'])->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', EnsureStaffTwoFactor::class, 'throttle:120,1,admin'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/players', [AdminPlayerController::class, 'index'])->name('players');
     Route::get('/players/{account}', [AdminPlayerController::class, 'show'])->whereNumber('account')->name('players.show');
@@ -319,7 +322,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
     Route::get('/bans', [AdminPunishmentController::class, 'index'])->name('bans');
     Route::controller(AdminSupportActionController::class)->prefix('/players/{account}/support')->whereNumber(['account', 'player'])->name('players.support.')->group(function () {
         Route::post('/sessions', 'endSessions')->name('sessions');
-        Route::post('/password', 'passwordReset')->middleware('throttle:6,1')->name('password');
+        Route::post('/password', 'passwordReset')->middleware('throttle:6,1,admin-password-reset')->name('password');
         Route::post('/two-factor', 'disableTwoFactor')->name('two-factor');
         Route::post('/email', 'changeEmail')->name('email');
         Route::post('/account-deletion', 'cancelAccountDeletion')->name('account-deletion');
@@ -340,7 +343,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
     Route::get('/worlds/health', [AdminWorldHealthController::class, 'index'])->name('worlds');
     Route::middleware('can:staff.manage')->group(function () {
         Route::get('/alerts', [AdminDiscordAlertController::class, 'index'])->name('alerts');
-        Route::post('/alerts/test', [AdminDiscordAlertController::class, 'test'])->middleware('throttle:5,1')->name('alerts.test');
+        Route::post('/alerts/test', [AdminDiscordAlertController::class, 'test'])->middleware('throttle:5,1,admin-alert-test')->name('alerts.test');
     });
     Route::get('/reports', [AdminReportQueueController::class, 'index'])->name('reports');
     Route::get('/reports/case', [AdminReportQueueController::class, 'show'])->name('reports.show');
@@ -417,7 +420,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
         Route::get('/coins', [AdminCoinController::class, 'index'])->name('coins');
         Route::get('/economy', [AdminEconomyController::class, 'index'])->name('economy');
         Route::get('/fraud', [AdminFraudAlertController::class, 'index'])->name('fraud');
-        Route::post('/fraud/scan', [AdminFraudAlertController::class, 'scan'])->middleware('throttle:6,1')->name('fraud.scan');
+        Route::post('/fraud/scan', [AdminFraudAlertController::class, 'scan'])->middleware('throttle:6,1,admin-fraud-scan')->name('fraud.scan');
         Route::post('/fraud/{alert}/close', [AdminFraudAlertController::class, 'close'])->whereNumber('alert')->name('fraud.close');
         Route::get('/coins/export', [AdminCoinController::class, 'export'])->name('coins.export');
         Route::get('/coins/lookup', [AdminCoinController::class, 'lookup'])->middleware('can:coins.manage')->name('coins.lookup');
