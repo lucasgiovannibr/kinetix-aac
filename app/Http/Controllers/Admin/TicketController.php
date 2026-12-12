@@ -11,6 +11,7 @@ use App\Models\StaffMember;
 use App\Models\Ticket;
 use App\Models\TicketAttachment;
 use App\Models\TicketMessage;
+use App\Models\TicketReply;
 use App\Support\AccountHistory;
 use App\Support\AccountLookup;
 use App\Support\DisplayDuration;
@@ -18,7 +19,6 @@ use App\Support\Punishments;
 use App\Support\RecoveryClaim;
 use App\Support\ReportQueue;
 use App\Support\TicketMail;
-use App\Support\TicketReplies;
 use App\Support\Worlds;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -93,7 +93,7 @@ class TicketController extends Controller
             'characters' => DB::connection('canary')->table('players')->where('account_id', $ticket->account_id)->where('deletion', 0)
                 ->orderByDesc('level')->limit(5)->get(['name', 'level', 'vocation']),
             'ticketCount' => $ticket->account_id ? Ticket::of($ticket->account_id)->count() : 1,
-            'replies' => TicketReplies::for($account?->name ?? 'jogador', $ticket->id),
+            'replies' => TicketReply::forTicket($ticket),
             'canViewAccount' => Gate::allows(StaffPermission::PlayersView->value, Worlds::default()),
             'otherTickets' => $ticket->account_id ? Ticket::of($ticket->account_id)->visibleTo($request->user())->whereKeyNot($ticket->id)->latest('id')->limit(5)->get() : collect(),
             'punishments' => $punishments,
@@ -123,6 +123,7 @@ class TicketController extends Controller
         $data = $request->validate([
             'body' => ['required', 'string', 'min:2', 'max:5000'],
             'then' => ['required', Rule::in(['answered', 'closed', 'note'])],
+            'reply_id' => ['nullable', 'integer'],
         ], [], ['body' => 'resposta']);
 
         // Nota interna: fica na conversa só para a equipe e não muda a situação do ticket.
@@ -138,6 +139,9 @@ class TicketController extends Controller
         $ticket->update(['status' => $data['then'], 'last_reply_at' => now(), 'assigned_to' => $ticket->assigned_to ?? $request->user()->id]);
         $this->audit('ticket.reply', $ticket, ['message_id' => $message->id, 'status' => $data['then']]);
         TicketMail::replied($ticket);
+        if ($data['reply_id'] ?? null) {
+            TicketReply::countUse((int) $data['reply_id']);
+        }
 
         return redirect()->route('admin.tickets.show', $ticket)
             ->with('status', $data['then'] === 'closed' ? 'Resposta enviada e ticket fechado.' : 'Resposta enviada.');

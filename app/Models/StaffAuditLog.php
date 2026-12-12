@@ -71,6 +71,9 @@ class StaffAuditLog extends Model
         'issue.update' => 'Problema conhecido editado',
         'issue.resolve' => 'Problema conhecido resolvido',
         'issue.delete' => 'Problema conhecido excluído',
+        'reply.create' => 'Mensagem pronta criada',
+        'reply.update' => 'Mensagem pronta editada',
+        'reply.delete' => 'Mensagem pronta excluída',
         'notice.create' => 'Aviso do site publicado',
         'notice.update' => 'Aviso do site editado',
         'notice.end' => 'Aviso do site encerrado',
@@ -233,7 +236,7 @@ class StaffAuditLog extends Model
         'value' => 'Mudança', 'character' => 'Personagem', 'town' => 'Cidade', 'method' => 'Método', 'sessions' => 'Sessões encerradas',
         'duration' => 'Duração', 'ips' => 'IPs', 'level' => 'Nível', 'review_at' => 'Revisar até', 'frozen_at' => 'Congelada em', 'due_at' => 'Prazo',
         'ticket_id' => 'Ticket', 'reason' => 'Motivo original', 'body' => 'Nota apagada', 'requested_by' => 'Pedido por', 'approval' => 'Nº do pedido',
-        'owner' => 'Dono', 'previous_owner' => 'Dono anterior', 'new_owner' => 'Novo dono', 'cancelled' => 'Desmarcado', 'old_name' => 'Nome anterior', 'new_name' => 'Nome novo', 'text' => 'Texto apagado', 'members' => 'Membros', 'leader' => 'Líder', 'days' => 'Período (dias)',
+        'owner' => 'Dono', 'previous_owner' => 'Dono anterior', 'new_owner' => 'Novo dono', 'cancelled' => 'Desmarcado', 'old_name' => 'Nome anterior', 'new_name' => 'Nome novo', 'text' => 'Texto apagado', 'previous_text' => 'Texto anterior', 'members' => 'Membros', 'leader' => 'Líder', 'days' => 'Período (dias)',
     ];
 
     private static function formatValue(string $key, mixed $value): string

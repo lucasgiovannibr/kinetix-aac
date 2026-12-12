@@ -53,12 +53,30 @@
                 @else
                     <form method="POST" action="{{ route('admin.tickets.reply', $ticket) }}" class="space-y-3">
                         @csrf
+                        <input type="hidden" name="reply_id" id="ticket-reply-id" value="{{ old('reply_id') }}">
                         <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="text-[11px] font-semibold text-muted">Respostas prontas:</span>
-                            @foreach ($replies as $label => $text)
-                                <x-button type="button" variant="secondary" size="sm" data-fill-target="#ticket-reply-body" data-fill-text="{{ $text }}">{{ $label }}</x-button>
+                            <span class="text-[11px] font-semibold text-muted">Mensagens prontas:</span>
+                            @foreach ($replies['shortcuts'] as $reply)
+                                <x-ticket.reply-button :reply="$reply" :text="$reply->textFor($ticket, $account?->name)" target="#ticket-reply-body" />
                             @endforeach
+                            @if ($replies['others']->isNotEmpty())
+                                <x-button type="button" variant="secondary" size="sm" icon="chevron-down" data-toggle-target="#ticket-replies-more"
+                                    aria-controls="ticket-replies-more" aria-expanded="false">Mais {{ $replies['others']->count() }}</x-button>
+                            @endif
+                            <a href="{{ route('admin.ticket-replies') }}" class="rt-link text-[11px]">Editar mensagens</a>
                         </div>
+                        @if ($replies['others']->isNotEmpty())
+                            <div id="ticket-replies-more" class="hidden space-y-2">
+                                @foreach ($replies['others']->groupBy(fn ($reply) => $reply->categoryLabel()) as $category => $group)
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="text-[11px] text-muted">{{ $category }}:</span>
+                                        @foreach ($group as $reply)
+                                            <x-ticket.reply-button :reply="$reply" :text="$reply->textFor($ticket, $account?->name)" target="#ticket-reply-body" />
+                                        @endforeach
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
                         <x-textarea name="body" id="ticket-reply-body" label="Mensagem" rows="7" maxlength="5000" required
                             hint="O jogador vê a resposta assinada como Equipe. Seu nome fica só no painel e no log." />
                         <div class="flex flex-wrap items-end justify-between gap-3">

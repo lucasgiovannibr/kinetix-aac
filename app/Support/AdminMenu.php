@@ -59,6 +59,7 @@ class AdminMenu
         'Suporte' => [
             ['Tickets', 'life-buoy', 'admin.tickets', StaffPermission::TicketsReply, 'tickets'],
             ['Fila de denúncias', 'flag', 'admin.reports', StaffPermission::TicketsReply, 'reports'],
+            ['Mensagens prontas', 'message-square-text', 'admin.ticket-replies', StaffPermission::TicketsReply, null],
             ['Problemas conhecidos', 'triangle-alert', 'admin.known-issues', StaffPermission::TicketsReply, 'issues'],
             ['Desempenho do suporte', 'timer', 'admin.support.performance', StaffPermission::AuditView, null],
             ['Tutores', 'graduation-cap', 'admin.tutors', StaffPermission::PartnersManage, 'tutors'],

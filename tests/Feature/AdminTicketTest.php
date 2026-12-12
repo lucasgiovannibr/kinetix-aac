@@ -190,6 +190,6 @@ class AdminTicketTest extends TestCase
         $ticket = Ticket::factory()->create(['account_id' => $player->id]);
 
         $this->actingAs($this->staff())->get("/admin/tickets/{$ticket->id}")->assertOk()
-            ->assertSee('Respostas prontas')->assertSee('Olá, Bobzinho!', false);
+            ->assertSee('Mensagens prontas')->assertSee('Olá, Bobzinho!', false);
     }
 }

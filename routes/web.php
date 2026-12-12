@@ -38,6 +38,7 @@ use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\SupportActionController as AdminSupportActionController;
 use App\Http\Controllers\Admin\SupportPerformanceController as AdminSupportPerformanceController;
 use App\Http\Controllers\Admin\TicketController as AdminTicketController;
+use App\Http\Controllers\Admin\TicketReplyController;
 use App\Http\Controllers\Admin\TutorController as AdminTutorController;
 use App\Http\Controllers\Admin\WorldHealthController as AdminWorldHealthController;
 use App\Http\Controllers\Api\ClientLoginController;
@@ -445,6 +446,13 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
         Route::post('/notices/{notice}/end', 'end')->whereNumber('notice')->name('notices.end');
         Route::delete('/notices/{notice}', 'destroy')->whereNumber('notice')->name('notices.destroy');
     });
+    Route::middleware('can:tickets.reply')->controller(TicketReplyController::class)->group(function () {
+        Route::get('/ticket-replies', 'index')->name('ticket-replies');
+        Route::post('/ticket-replies', 'store')->name('ticket-replies.store');
+        Route::put('/ticket-replies/{reply}', 'update')->whereNumber('reply')->name('ticket-replies.update');
+        Route::delete('/ticket-replies/{reply}', 'destroy')->whereNumber('reply')->name('ticket-replies.destroy');
+    });
+
     Route::middleware('can:tickets.reply')->controller(AdminKnownIssueController::class)->group(function () {
         Route::get('/known-issues', 'index')->name('known-issues');
         Route::post('/known-issues', 'store')->name('known-issues.store');

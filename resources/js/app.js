@@ -807,11 +807,14 @@ document.addEventListener('click', async (e) => {
 
     // Preencher campo: <button data-fill-target="#campo" data-fill-text="..."> põe o texto no campo
     // (pede confirmação se já houver algo escrito) e deixa o cursor no fim para editar.
+    // Opcional: data-fill-id-target="#escondido" data-fill-id="3" guarda qual texto foi escolhido.
     const fill = e.target.closest('[data-fill-target]');
     if (fill) {
         const field = document.querySelector(fill.dataset.fillTarget);
         if (field && (field.value.trim() === '' || await confirmDialog({ message: 'Substituir o texto que já está escrito?', confirmText: 'Substituir' }))) {
             field.value = fill.dataset.fillText;
+            const idField = fill.dataset.fillIdTarget && document.querySelector(fill.dataset.fillIdTarget);
+            if (idField) idField.value = fill.dataset.fillId;
             field.focus();
             field.setSelectionRange(field.value.length, field.value.length);
             field.dispatchEvent(new Event('input', { bubbles: true }));

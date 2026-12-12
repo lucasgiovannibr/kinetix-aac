@@ -336,6 +336,12 @@
         ]))" />
     </x-panel>
 
+    <x-panel title="Mensagem pronta (x-ticket.reply-button)" icon="message-square-text">
+        <input type="hidden" id="ticket-reply-id">
+        <x-ticket.reply-button :reply="(new \App\Models\TicketReply)->forceFill(['id' => 1, 'title' => 'Saudação'])" text="Olá, Fulano!" target="#ui-ticket-reply" />
+        <x-textarea name="ui_ticket_reply" id="ui-ticket-reply" label="Mensagem" rows="2" />
+    </x-panel>
+
     <x-panel title="Anexos de ticket (x-ticket.attach)" icon="image-plus">
         <x-ticket.attach />
     </x-panel>
