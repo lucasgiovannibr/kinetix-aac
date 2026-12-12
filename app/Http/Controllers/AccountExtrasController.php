@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AccountDeletion;
+use App\Models\AccountEvent;
 use App\Models\Canary\Account;
 use App\Support\AccountBadges;
 use App\Support\Guilds;
@@ -77,13 +78,16 @@ class AccountExtrasController extends Controller
 
         $deleteAt = now()->addDays(max(1, (int) config('ot.account_deletion_days')));
         AccountDeletion::create(['account_id' => $account->id, 'delete_at' => $deleteAt, 'ip' => $request->ip()]);
+        AccountEvent::record($account->id, 'deletion_request', 'Marcada para '.$deleteAt->format('d/m/Y H:i').'.');
 
         return redirect()->route('account.terminate')->with('status', 'Exclusão da conta agendada. Você pode cancelar até a data marcada.');
     }
 
     public function cancelTermination(Request $request)
     {
-        AccountDeletion::where('account_id', $request->user()->id)->delete();
+        if (AccountDeletion::where('account_id', $request->user()->id)->delete()) {
+            AccountEvent::record($request->user()->id, 'deletion_cancel');
+        }
 
         return redirect()->route('account.manage')->with('status', 'A exclusão da conta foi cancelada.');
     }

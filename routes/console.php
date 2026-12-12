@@ -22,3 +22,5 @@ Schedule::command('ot:detect-fraud')->everyFifteenMinutes()->withoutOverlapping(
 Schedule::command('ot:snapshot-worlds')->everyFiveMinutes()->withoutOverlapping();
 // Alertas da equipe no Discord (depois do retrato, para já ver o mundo que caiu).
 Schedule::command('ot:discord-alerts')->everyFiveMinutes()->withoutOverlapping();
+// Histórico das contas: acessos e IPs antigos (prazo em ot.account_events.days).
+Schedule::command('ot:prune-account-events')->dailyAt('04:30')->withoutOverlapping();

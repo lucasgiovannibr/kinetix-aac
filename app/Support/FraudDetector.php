@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\DB;
  * Regras do antifraude. Cada regra olha uma janela recente e cria alertas com FraudAlert::raise() (o mesmo caso
  * nunca vira dois alertas). Limites em config('ot.fraud'). Rode por `ot:detect-fraud` (agendado) ou pelo painel.
  *
+ * As regras de login suspeito ficam em LoginDetector.
+ *
  * Fora do alcance: vendas no market entre contas do mesmo dono (o Canary não grava quem comprou de quem).
  */
 class FraudDetector
@@ -30,7 +32,7 @@ class FraudDetector
             'buy_then_transfer' => self::buyThenTransfer(),
             'staff_adjust' => self::staffAdjustments(),
             'bazaar_shared_ip' => self::bazaarSharedIp(),
-        ];
+        ] + LoginDetector::run();
     }
 
     /** Todo pedido pago com coins tem exatamente um "Loja do site: pedido #N" no extrato, e vice-versa. */

@@ -10,11 +10,13 @@ use App\Models\AccountNote;
 use App\Models\AccountRequirement;
 use App\Models\Canary\Account;
 use App\Models\CharacterDeletion;
+use App\Models\FraudAlert;
 use App\Models\ShopOrder;
 use App\Models\StaffAuditLog;
 use App\Models\Ticket;
 use App\Support\AccountHistory;
 use App\Support\AccountLookup;
+use App\Support\AccountTimeline;
 use App\Support\Bazaar;
 use App\Support\CoinLedger;
 use App\Support\Punishments;
@@ -35,7 +37,7 @@ class PlayerController extends Controller
 {
     /** Abas da ficha da conta. */
     private const TABS = [
-        'overview' => 'Resumo', 'characters' => 'Personagens', 'payments' => 'Pagamentos', 'coins' => 'Coins',
+        'overview' => 'Resumo', 'history' => 'Histórico', 'characters' => 'Personagens', 'payments' => 'Pagamentos', 'coins' => 'Coins',
         'bazaar' => 'Char Bazaar', 'tickets' => 'Tickets', 'requirements' => 'Pendências', 'support' => 'Suporte', 'security' => 'Segurança',
     ];
 
@@ -70,6 +72,7 @@ class PlayerController extends Controller
         $details = AccountLookup::details($account);
 
         $data = match ($tab) {
+            'history' => $this->history($request, $account),
             'payments' => ['payments' => ShopOrder::where('account_id', $account->id)->latest('id')->paginate(20)->withQueryString()],
             'coins' => ['ledger' => CoinLedger::paginate(['account' => $account->id], 25)],
             'bazaar' => $this->bazaar($account),
@@ -103,6 +106,7 @@ class PlayerController extends Controller
             'paid' => Shop::total(ShopOrder::where('account_id', $account->id)->where('status', 'paid')),
             'canAdjustCoins' => $request->user()->can(StaffPermission::CoinsManage->value),
             'canSeePayments' => $request->user()->can(StaffPermission::PaymentsView->value),
+            'loginAlerts' => FraudAlert::open()->whereIn('rule', FraudAlert::LOGIN_RULES)->where('account_id', $account->id)->latest('id')->limit(5)->get(),
             'pinnedNotes' => $tab === 'overview' ? collect() : AccountNote::with('author')->where('account_id', $account->id)->where('pinned', true)->latest('id')->get(),
             'canSupport' => $request->user()->can(StaffPermission::PlayersSupport->value, Worlds::default()) && ! $details['account']['staff'],
             'canModerate' => $request->user()->can(StaffPermission::PlayersBan->value, Worlds::default()),
@@ -113,6 +117,37 @@ class PlayerController extends Controller
             'freezeLevels' => AccountFreeze::LEVELS,
             'reviewDays' => AccountFreeze::REVIEW_DAYS,
         ]);
+    }
+
+    /**
+     * Aba Histórico: tudo o que aconteceu com a conta, filtrado por assunto (?kind=) e por data (?from= e ?to=).
+     *
+     * @return array<string, mixed>
+     */
+    private function history(Request $request, Account $account): array
+    {
+        $kind = array_key_exists($k = (string) $request->query('kind'), AccountTimeline::GROUPS) ? $k : '';
+        $dates = validator($request->query(), ['from' => ['date_format:Y-m-d'], 'to' => ['date_format:Y-m-d']])->valid();
+        $from = $dates['from'] ?? null;
+        $to = $dates['to'] ?? null;
+
+        $timeline = new AccountTimeline($account, $request->user(), $from, $to);
+        $counts = $timeline->counts();
+        $chips = collect(['' => 'Tudo'] + AccountTimeline::GROUPS)->map(fn (string $label, string $key) => [
+            'key' => $key,
+            'label' => $label,
+            'href' => route('admin.players.show', array_filter(['account' => $account->id, 'tab' => 'history', 'kind' => $key, 'from' => $from, 'to' => $to])),
+            'count' => $key === '' ? array_sum($counts) : $counts[$key],
+        ])->values()->all();
+
+        return ['history' => [
+            'items' => $timeline->paginate($kind),
+            'kind' => $kind,
+            'from' => $from,
+            'to' => $to,
+            'chips' => $chips,
+            'retentionDays' => (int) config('ot.account_events.days'),
+        ]];
     }
 
     /**

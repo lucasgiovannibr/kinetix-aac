@@ -77,6 +77,20 @@
         </x-alert>
     @endif
 
+    @if ($loginAlerts->isNotEmpty())
+        <x-alert :type="$loginAlerts->contains('severity', 'danger') ? 'error' : 'warning'" icon="shield-alert" title="Login suspeito nesta conta">
+            <ul class="mt-1 space-y-0.5">
+                @foreach ($loginAlerts as $alert)
+                    <li>{{ $alert->title }} · <x-date :value="$alert->created_at" /></li>
+                @endforeach
+            </ul>
+            <p class="mt-1 text-[11px]">
+                Confira os IPs em <a href="{{ route('admin.players.show', ['account' => $account['id'], 'tab' => 'history', 'kind' => 'access']) }}" class="rt-link">Histórico › Acessos</a>.
+                @can('payments.view')O alerta é encerrado no <a href="{{ route('admin.fraud') }}" class="rt-link">Antifraude</a>.@endcan
+            </p>
+        </x-alert>
+    @endif
+
     @if ($pinnedNotes->isNotEmpty())
         <x-alert type="info" icon="pin" title="Notas fixadas da equipe">
             <div class="mt-1 space-y-1.5">
@@ -233,6 +247,10 @@
                     </x-table>
                 @endif
             </x-admin.card>
+            @break
+
+        @case('history')
+            <x-admin.account-timeline :history="$history" :account-id="$account['id']" />
             @break
 
         @case('payments')

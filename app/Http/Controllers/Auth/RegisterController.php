@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\AccountEvent;
 use App\Models\Canary\Account;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -39,6 +40,7 @@ class RegisterController extends Controller
             'creation' => time(),
         ]);
 
+        AccountEvent::record($account->id, 'register', 'Pelo site.');
         Auth::login($account);
         $request->session()->regenerate();
 

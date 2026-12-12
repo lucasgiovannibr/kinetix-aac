@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\AccountEvent;
 use App\Models\Canary\Account;
 use App\Models\Canary\Player;
 use App\Models\Canary\PlayerOnline;
@@ -154,7 +155,7 @@ class AccountCreationController extends Controller
             return $this->failure(...$error);
         }
 
-        DB::connection('canary')->transaction(function () use ($email, $password, $name, $request) {
+        $accountId = DB::connection('canary')->transaction(function () use ($email, $password, $name, $request) {
             $account = Account::create([
                 'name' => $this->uniqueAccountName($email),
                 'email' => $email,
@@ -162,7 +163,11 @@ class AccountCreationController extends Controller
                 'creation' => time(),
             ]);
             $this->insertPlayer($account->id, $name, $this->isFemale($request));
+
+            return $account->id;
         });
+        AccountEvent::record($accountId, 'register', 'Pelo client do jogo.');
+        AccountEvent::record($accountId, 'character_create', "{$name} (pelo client)");
 
         return response()->json(['Success' => true]);
     }
@@ -188,6 +193,7 @@ class AccountCreationController extends Controller
         }
 
         $this->insertPlayer($account->id, $name, $this->isFemale($request));
+        AccountEvent::record($account->id, 'character_create', "{$name} (pelo client)");
 
         return response()->json(['Success' => true]);
     }

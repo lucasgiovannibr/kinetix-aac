@@ -211,7 +211,8 @@ class StaffAuditLog extends Model
             }
             unset($data['from'], $data['to']);
         } elseif (array_key_exists('from', $data) && array_key_exists('to', $data)) {
-            $data['balance'] = self::formatValue('from', $data['from']).' → '.self::formatValue('to', $data['to']);
+            // Número é saldo de coins; texto é o valor trocado (e-mail, nome de personagem).
+            $data[is_string($data['to']) ? 'value_change' : 'balance'] = self::formatValue('from', $data['from']).' → '.self::formatValue('to', $data['to']);
             unset($data['from'], $data['to']);
         }
 
@@ -229,6 +230,9 @@ class StaffAuditLog extends Model
         'status' => 'Situação', 'type' => 'Tipo', 'published_at' => 'Publicada em', 'amount' => 'Quantidade',
         'coin_type' => 'Tipo de coin', 'balance' => 'Saldo', 'count' => 'Códigos criados', 'max_uses' => 'Usos por código',
         'codes' => 'Códigos', 'coins' => 'Coins creditadas', 'vip' => 'VIP creditado', 'filters' => 'Filtros',
+        'value' => 'Mudança', 'character' => 'Personagem', 'town' => 'Cidade', 'method' => 'Método', 'sessions' => 'Sessões encerradas',
+        'duration' => 'Duração', 'ips' => 'IPs', 'level' => 'Nível', 'review_at' => 'Revisar até', 'frozen_at' => 'Congelada em', 'due_at' => 'Prazo',
+        'ticket_id' => 'Ticket', 'reason' => 'Motivo original', 'body' => 'Nota apagada', 'requested_by' => 'Pedido por', 'approval' => 'Nº do pedido',
         'owner' => 'Dono', 'previous_owner' => 'Dono anterior', 'new_owner' => 'Novo dono', 'cancelled' => 'Desmarcado', 'old_name' => 'Nome anterior', 'new_name' => 'Nome novo', 'text' => 'Texto apagado', 'members' => 'Membros', 'leader' => 'Líder', 'days' => 'Período (dias)',
     ];
 

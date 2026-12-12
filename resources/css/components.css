@@ -527,7 +527,7 @@
     .rt-admin-meta-item strong { color: var(--color-on-dark); }
     /* Selos "soft" sobre o fundo escuro do cabeçalho: cor clara em vez do tom escuro feito para o pergaminho. */
     .rt-admin-head .rt-badge-soft { color: color-mix(in oklab, var(--badge-c) 45%, white); background: color-mix(in oklab, var(--badge-c) 30%, transparent); border: 1px solid color-mix(in oklab, var(--badge-c) 55%, transparent); }
-    .rt-admin-tabs { display: flex; gap: .25rem; margin-top: .75rem; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; border-bottom: 1px solid color-mix(in oklab, var(--color-goldenrod) 45%, transparent); }
+    .rt-admin-tabs { display: flex; gap: .25rem; margin-top: .75rem; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--color-frame) 45%, transparent) transparent; border-bottom: 1px solid color-mix(in oklab, var(--color-goldenrod) 45%, transparent); }
     .rt-admin-tab {
         display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .75rem; white-space: nowrap; font-size: 12px; font-weight: 600;
         color: color-mix(in oklab, var(--color-on-dark) 65%, transparent); border-bottom: 2px solid transparent; margin-bottom: -1px;

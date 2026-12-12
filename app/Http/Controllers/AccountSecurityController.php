@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AccountEvent;
 use App\Models\Canary\Account;
 use App\Models\TempPassword;
+use App\Support\UserAgent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +40,7 @@ class AccountSecurityController extends Controller
 
         $account->password = Account::hashPassword($data['password']);
         $account->save();
+        AccountEvent::record($account->id, 'password_change');
 
         if ($request->boolean('logout_others', true)) {
             $this->endOtherSessions($request);
@@ -73,8 +76,10 @@ class AccountSecurityController extends Controller
             return back()->withInput($request->except('password'))->withErrors(['email' => 'Este já é o e-mail da conta.']);
         }
 
+        $old = $account->email;
         $account->email = $data['email'];
         $account->save();
+        AccountEvent::record($account->id, 'email_change', "{$old} → {$account->email}");
 
         return redirect()->route('account.manage')->with('status', 'E-mail alterado com sucesso.');
     }
@@ -89,7 +94,7 @@ class AccountSecurityController extends Controller
             ->map(fn ($s) => (object) [
                 'id' => $s->id,
                 'ip' => $s->ip_address,
-                'agent' => $this->describeAgent((string) $s->user_agent),
+                'agent' => UserAgent::describe((string) $s->user_agent),
                 'mobile' => (bool) preg_match('/Mobile|Android|iPhone|iPad/i', (string) $s->user_agent),
                 'last' => Carbon::createFromTimestamp($s->last_activity),
                 'current' => $s->id === $current,
@@ -112,6 +117,7 @@ class AccountSecurityController extends Controller
     public function destroyOtherSessions(Request $request)
     {
         $this->endOtherSessions($request);
+        AccountEvent::record($request->user()->id, 'sessions_end');
 
         return back()->with('status', 'Todas as outras sessões foram encerradas.');
     }
@@ -130,6 +136,7 @@ class AccountSecurityController extends Controller
     {
         $data = $request->validate(['hours' => ['required', 'integer', Rule::in(self::TEMP_HOURS)]]);
         $plain = TempPassword::issue($request->user()->id, (int) $data['hours']);
+        AccountEvent::record($request->user()->id, 'temp_password', "Vale por {$data['hours']} h.");
 
         return redirect()->route('account.temp-password')->with('temp_plain', $plain)
             ->with('status', 'Senha temporária gerada. Copie agora: ela não será mostrada de novo.');
@@ -137,7 +144,9 @@ class AccountSecurityController extends Controller
 
     public function revokeTempPassword(Request $request)
     {
-        TempPassword::where('account_id', $request->user()->id)->delete();
+        if (TempPassword::where('account_id', $request->user()->id)->delete()) {
+            AccountEvent::record($request->user()->id, 'temp_password_off');
+        }
 
         return back()->with('status', 'Senha temporária cancelada.');
     }
@@ -150,27 +159,5 @@ class AccountSecurityController extends Controller
         $id = $request->user()->id;
         DB::table(config('session.table', 'sessions'))->where('user_id', $id)->where('id', '!=', $request->session()->getId())->delete();
         DB::connection('canary')->table('account_sessions')->where('account_id', $id)->delete();
-    }
-
-    private function describeAgent(string $ua): string
-    {
-        $browser = match (true) {
-            str_contains($ua, 'Edg/') => 'Edge',
-            str_contains($ua, 'OPR/') => 'Opera',
-            str_contains($ua, 'Firefox/') => 'Firefox',
-            str_contains($ua, 'Chrome/') => 'Chrome',
-            str_contains($ua, 'Safari/') => 'Safari',
-            default => 'Navegador',
-        };
-        $os = match (true) {
-            str_contains($ua, 'Windows') => 'Windows',
-            str_contains($ua, 'Android') => 'Android',
-            str_contains($ua, 'iPhone'), str_contains($ua, 'iPad') => 'iOS',
-            str_contains($ua, 'Mac OS') => 'macOS',
-            str_contains($ua, 'Linux') => 'Linux',
-            default => 'desconhecido',
-        };
-
-        return "{$browser} em {$os}";
     }
 }

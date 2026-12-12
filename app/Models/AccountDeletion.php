@@ -48,6 +48,8 @@ class AccountDeletion extends Model
                     DB::table($table)->where('account_id', $row->account_id)->delete();
                 }
             }
+            // Os detalhes podem ter o e-mail antigo; os IPs saem no prazo normal (ot.account_events.days).
+            AccountEvent::where('account_id', $row->account_id)->update(['detail' => null]);
             if (Schema::hasTable('sessions')) {
                 DB::table('sessions')->where('user_id', $row->account_id)->delete();
             }

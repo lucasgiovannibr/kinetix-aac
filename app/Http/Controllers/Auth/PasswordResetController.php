@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\AccountEvent;
 use App\Models\Canary\Account;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
@@ -42,6 +43,7 @@ class PasswordResetController extends Controller
             function (Account $account, string $password) {
                 $account->password = Account::hashPassword($password);
                 $account->save();
+                AccountEvent::record($account->id, 'password_reset');
             }
         );
 

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\AccountEvent;
 use App\Models\Canary\Account;
 use App\Models\ShopOrder;
 use App\Models\StaffMember;
@@ -56,7 +57,9 @@ class AccountLookup
             ->where(fn ($q) => $q->where('expires_at', '<=', 0)->orWhere('expires_at', '>', $now));
 
         return $db->table('accounts')
-            ->when($ip !== null, fn ($q) => $q->whereIn('accounts.id', fn ($sub) => $sub->from('players')->select('account_id')->where('lastip', $ip)))
+            ->when($ip !== null, fn ($q) => $q->where(fn ($q) => $q
+                ->whereIn('accounts.id', fn ($sub) => $sub->from('players')->select('account_id')->where('lastip', $ip))
+                ->orWhereIn('accounts.id', AccountEvent::where('ip', $term)->distinct()->limit(500)->pluck('account_id'))))
             ->when($term !== '' && $ip === null, fn ($q) => $q->where(fn ($q) => $q
                 ->when(ctype_digit($term), fn ($q) => $q->orWhere('accounts.id', (int) $term))
                 ->orWhere('accounts.name', 'like', $like)

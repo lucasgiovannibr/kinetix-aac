@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\AccountEvent;
 use App\Models\Canary\Account;
 use App\Support\TwoFactor;
 use Illuminate\Database\QueryException;
@@ -40,6 +41,9 @@ class LoginController extends Controller
             : ! hash_equals(Account::hashPassword('x'), Account::hashPassword($data['password']));
 
         if (! $account || ! $valid) {
+            if ($account) {
+                AccountEvent::record($account->id, 'login_failed', 'Senha errada no site.');
+            }
             throw ValidationException::withMessages(['login' => 'Conta ou senha incorretos.']);
         }
 
@@ -86,6 +90,8 @@ class LoginController extends Controller
             return back()->with('status', 'Enviamos um novo código.');
         }
         if (! TwoFactor::check($account, (string) $request->input('code'))) {
+            AccountEvent::record($account->id, 'code_failed', 'No site.');
+
             return back()->withErrors(['code' => 'Código incorreto ou expirado.']);
         }
 

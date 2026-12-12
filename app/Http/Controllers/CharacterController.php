@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AccountEvent;
 use App\Models\Canary\Account;
 use App\Models\Canary\Player;
 use App\Models\CharacterDeletion;
@@ -54,6 +55,7 @@ class CharacterController extends Controller
         }
 
         DB::connection('canary')->transaction(fn () => CharacterCreator::insert($account->id, $name, $data['sex'] === 'female'));
+        AccountEvent::record($account->id, 'character_create', "{$name} (pelo site)");
 
         return redirect()->route('account')->with('status', "Personagem {$name} criado! Entre pelo client para começar a jogar.");
     }
@@ -148,6 +150,7 @@ class CharacterController extends Controller
 
         $deleteAt = now()->addDays(max(0, (int) config('ot.account_creation.deletion_days')));
         CharacterDeletion::create(['player_id' => $character->id, 'account_id' => $account->id, 'delete_at' => $deleteAt]);
+        AccountEvent::record($account->id, 'character_delete', "{$character->name}, marcada para ".$deleteAt->format('d/m/Y H:i').'.');
         if ($deleteAt->isPast() || $deleteAt->isCurrentMinute()) {
             CharacterDeletion::processDue();
         }
@@ -158,7 +161,9 @@ class CharacterController extends Controller
     public function cancelDeletion(Request $request, int $player)
     {
         $character = $this->character($request, $player);
-        CharacterDeletion::where('player_id', $character->id)->where('account_id', $request->user()->id)->delete();
+        if (CharacterDeletion::where('player_id', $character->id)->where('account_id', $request->user()->id)->delete()) {
+            AccountEvent::record($request->user()->id, 'character_delete_cancel', $character->name);
+        }
 
         return redirect()->route('account')->with('status', "A exclusão de {$character->name} foi cancelada.");
     }

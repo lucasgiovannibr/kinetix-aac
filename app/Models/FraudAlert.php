@@ -24,7 +24,17 @@ class FraudAlert extends Model
         'staff_related_adjust' => 'Equipe deu coins para conta ligada a ela',
         'bazaar_shared_ip' => 'Lance no Bazaar do mesmo IP do vendedor',
         'dispute' => 'Pagamento contestado no Stripe',
+        'account_takeover' => 'Conta mexida a partir de uma rede nova',
+        'password_known' => 'Senha certa e código da 2FA errado',
+        'login_stuffing' => 'Um IP tentando entrar em muitas contas',
+        'login_attack' => 'Vários IPs tentando entrar numa conta',
+        'staff_new_network' => 'Equipe entrando de uma rede nova',
+        'new_country' => 'Login de um país novo',
+        'shared_login_ip' => 'Muitas contas no mesmo IP',
     ];
+
+    /** Regras de App\Support\LoginDetector: quem atende a conta também vê estas na ficha dela. */
+    public const LOGIN_RULES = ['account_takeover', 'password_known', 'login_stuffing', 'login_attack', 'staff_new_network', 'new_country', 'shared_login_ip'];
 
     public const SEVERITIES = ['danger' => 'Grave', 'warning' => 'Atenção', 'info' => 'Conferir'];
 

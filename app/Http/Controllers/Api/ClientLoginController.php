@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\AccountEvent;
 use App\Models\AccountFreeze;
 use App\Models\Canary\Account;
 use App\Models\Canary\BoostedBoss;
@@ -90,6 +91,10 @@ class ClientLoginController extends Controller
         }
 
         if (! $account || ! $valid) {
+            if ($account) {
+                AccountEvent::record($account->id, 'login_failed', 'Senha errada no client do jogo.');
+            }
+
             return $this->error(3, 'Account email or password is not correct.');
         }
 
@@ -107,6 +112,8 @@ class ClientLoginController extends Controller
                     : 'Two-factor token required for authentication.');
             }
             if (! TwoFactor::check($account, $token)) {
+                AccountEvent::record($account->id, 'code_failed', 'No client do jogo.');
+
                 return $this->error(6, 'Two-factor token is not correct.');
             }
         }
@@ -121,6 +128,8 @@ class ClientLoginController extends Controller
         if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) && ($ipBan = Punishments::activeIpBan(AccountLookup::ipValue($ip)))) {
             return $this->error(3, 'Seu IP está banido: '.($ipBan->reason ?: 'sem motivo informado').'.');
         }
+
+        AccountEvent::record($account->id, 'game_login');
 
         $players = Player::where('account_id', $account->id)
             ->where('deletion', 0)

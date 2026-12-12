@@ -56,7 +56,7 @@ class TicketLifecycleTest extends TestCase
         ])->assertRedirect();
 
         $file = TicketAttachment::sole();
-        $this->assertSame($ticket->messages()->latest('id')->first()->id, $file->ticket_message_id);
+        $this->assertSame($ticket->messages()->reorder('id', 'desc')->first()->id, $file->ticket_message_id);
         Storage::disk('local')->assertExists($file->path);
         $this->assertSame('open', $ticket->fresh()->status);
 
@@ -166,7 +166,7 @@ class TicketLifecycleTest extends TestCase
         $this->artisan('ot:close-idle-tickets')->assertSuccessful();
 
         $this->assertSame('closed', $idle->fresh()->status);
-        $this->assertStringContainsString('fechado automaticamente', $idle->messages()->latest('id')->first()->body);
+        $this->assertStringContainsString('fechado automaticamente', $idle->messages()->reorder('id', 'desc')->first()->body);
         $this->assertSame('answered', $recent->fresh()->status);
         $this->assertSame('open', $waiting->fresh()->status);
         $this->assertCount(1, $this->sentMails());
@@ -370,7 +370,7 @@ class TicketLifecycleTest extends TestCase
         $this->get($ticket->playerUrl())->assertOk()->assertSee('Guarde o link desta página');
         $this->get("/support/ticket/{$ticket->id}/".Str::random(48))->assertNotFound();
         $this->post(route('support.guest.reply', ['ticket' => $ticket->id, 'token' => $ticket->access_token]), ['body' => 'Mais detalhes.'])->assertRedirect();
-        $this->assertSame('Visitante', $ticket->messages()->latest('id')->first()->author);
+        $this->assertSame('Visitante', $ticket->messages()->reorder('id', 'desc')->first()->author);
 
         // O dono logado não vê o pedido na lista dele.
         $this->actingAs($owner)->get('/support')->assertDontSee('Recuperação de conta');

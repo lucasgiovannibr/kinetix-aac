@@ -63,7 +63,7 @@
                             </td>
                             <td class="max-w-sm whitespace-normal align-top text-[11px]">
                                 @foreach ($alert->details ?? [] as $label => $value)
-                                    <span class="block"><span class="text-muted">{{ $label }}:</span> {{ $value }}</span>
+                                    <span class="block"><span class="text-muted">{{ $label }}:</span> @if ($label === 'IP')<a href="{{ route('admin.players', ['q' => $value]) }}" class="rt-link" data-tooltip="Ver contas com este IP">{{ $value }}</a>@else{{ $value }}@endif</span>
                                 @endforeach
                             </td>
                             <td class="align-top">
@@ -88,7 +88,7 @@
             @if ($alerts->hasPages())
                 <x-pagination :paginator="$alerts" label="alertas" class="mb-2" />
             @endif
-            <p class="text-[11px] text-muted">Alerta não é prova: confira o extrato de coins, os pedidos e os IPs da conta antes de punir. Limites das regras em <code>config/ot.php</code> (fraud).</p>
+            <p class="text-[11px] text-muted">Alerta não é prova: confira o extrato de coins, os pedidos e o histórico de acessos da conta antes de punir. Limites das regras em <code>config/ot.php</code> (fraud).</p>
         </x-slot:footer>
     </x-admin.card>
 @endsection

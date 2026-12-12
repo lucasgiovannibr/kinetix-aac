@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AccountConnection;
+use App\Models\AccountEvent;
 use App\Models\Canary\Account;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -117,6 +118,7 @@ class ConnectionController extends Controller
             return redirect($back)->withErrors(['connection' => 'Esta conta '.ucfirst($provider).' já está vinculada a outra conta do jogo.']);
         }
         AccountConnection::updateOrCreate(['account_id' => $accountId, 'provider' => $provider], ['provider_id' => $id, 'provider_name' => $name]);
+        AccountEvent::record($accountId, 'connection_add', AccountConnection::PROVIDERS[$provider].($name ? ": {$name}" : ''));
 
         return redirect($back)->with('status', AccountConnection::PROVIDERS[$provider].' vinculada.');
     }
@@ -124,7 +126,9 @@ class ConnectionController extends Controller
     public function destroy(Request $request, string $provider)
     {
         $this->provider($provider, requireConfig: false);
-        AccountConnection::where('account_id', $request->user()->id)->where('provider', $provider)->delete();
+        if (AccountConnection::where('account_id', $request->user()->id)->where('provider', $provider)->delete()) {
+            AccountEvent::record($request->user()->id, 'connection_remove', AccountConnection::PROVIDERS[$provider]);
+        }
 
         return back()->with('status', AccountConnection::PROVIDERS[$provider].' desvinculada.');
     }

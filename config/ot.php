@@ -61,6 +61,14 @@ return [
     // Dias entre pedir a exclusão da conta e ela ser concluída (dá para cancelar nesse período).
     'account_deletion_days' => (int) env('OT_ACCOUNT_DELETION_DAYS', 30),
 
+    // Histórico da conta: por quantos dias guardar os acessos (login, IP e navegador). 0 = guardar para sempre.
+    'account_events' => [
+        'days' => (int) env('OT_ACCOUNT_EVENTS_DAYS', 180),
+        // Cabeçalho com o país do visitante. Só preencha se o site estiver atrás de um proxy que o envia (Cloudflare:
+        // CF-IPCountry); sem proxy, o próprio visitante poderia inventar o valor.
+        'country_header' => env('OT_COUNTRY_HEADER'),
+    ],
+
     'links' => [
         'discord' => env('OT_DISCORD_URL', '#'),
         'instagram' => env('OT_INSTAGRAM_URL', '#'),
@@ -226,6 +234,13 @@ return [
         'buy_transfer_share' => (int) env('OT_FRAUD_BUY_TRANSFER_SHARE', 50),
         // Ajuste de coins pela equipe a partir deste valor vira alerta para conferência.
         'staff_adjust_coins' => (int) env('OT_FRAUD_STAFF_ADJUST_COINS', 1000),
+        // Login suspeito (App\Support\LoginDetector): uma rede conta como nova nas primeiras N horas depois do primeiro acesso por ela.
+        'new_network_hours' => (int) env('OT_FRAUD_NEW_NETWORK_HOURS', 24),
+        // Em 24 h: um IP errando o login de N contas, e uma conta recebendo erros de N IPs.
+        'stuffing_accounts' => (int) env('OT_FRAUD_STUFFING_ACCOUNTS', 5),
+        'attack_ips' => (int) env('OT_FRAUD_ATTACK_IPS', 5),
+        // Contas diferentes entrando pelo mesmo IP em 7 dias.
+        'shared_ip_accounts' => (int) env('OT_FRAUD_SHARED_IP_ACCOUNTS', 6),
         // Contestação de pagamento no Stripe congela a economia da conta na hora.
         'freeze_on_dispute' => (bool) env('OT_FRAUD_FREEZE_ON_DISPUTE', true),
     ],

@@ -361,6 +361,13 @@
             :bars="[['label' => '10h', 'value' => 40], ['label' => '11h', 'value' => 85], ['label' => '12h', 'value' => null], ['label' => '13h', 'value' => 120], ['label' => '14h', 'value' => 96], ['label' => '15h', 'value' => 60]]" />
     </x-panel>
 
+    <x-panel title="Histórico da conta (x-admin.account-timeline)" icon="history">
+        <x-admin.account-timeline account-id="1" :history="['kind' => '', 'from' => null, 'to' => null, 'retentionDays' => 180,
+            'chips' => [['key' => '', 'label' => 'Tudo', 'href' => '#', 'count' => 1], ['key' => 'access', 'label' => 'Acessos', 'href' => '#', 'count' => 1]],
+            'items' => new \Illuminate\Pagination\LengthAwarePaginator([(object) ['title' => 'Entrou no site', 'icon' => 'log-in', 'variant' => 'neutral', 'date' => now(), 'by' => null,
+                'detail' => null, 'ip' => '127.0.0.1', 'agent' => 'Chrome em Windows', 'url' => null, 'link' => null]], 1, 30)]" />
+    </x-panel>
+
     <x-panel title="Nota interna e contexto da conta (x-admin.note, x-admin.account-context)" icon="notebook-pen">
         @php
             $demoNote = (new \App\Models\AccountNote)->forceFill(['body' => 'Avisado no ticket #120 sobre linguagem. Próxima vez, banimento.', 'pinned' => true, 'created_at' => now()]);

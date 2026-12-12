@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\AccountEvent;
 use App\Models\Canary\Account;
 use App\Support\RecoveryKey;
 use App\Support\TwoFactor;
@@ -31,6 +32,7 @@ class RecoveryKeyResetController extends Controller
         DB::table('account_recovery_keys')->where('account_id', $account->id)->update(['used_at' => now(), 'reveal' => null, 'updated_at' => now()]);
         // A Recovery Key também remove o 2FA: é o caminho de quem perdeu o celular ou o acesso ao e-mail.
         TwoFactor::disable($account->id);
+        AccountEvent::record($account->id, 'recovery_key', 'A verificação em duas etapas também foi desligada, se estava ativa.');
         if (Schema::hasTable('sessions')) {
             DB::table('sessions')->where('user_id', $account->id)->delete();
         }

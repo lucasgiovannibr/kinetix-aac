@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AccountEvent;
 use App\Models\Canary\Account;
 use App\Support\RecoveryKey;
 use App\Support\Totp;
@@ -60,6 +61,7 @@ class TwoFactorController extends Controller
             return $this->back()->withErrors(['twofa' => 'Código incorreto. Confira o horário do celular e tente de novo.']);
         }
         TwoFactor::enable($request->user()->id, 'app', $secret, $step);
+        AccountEvent::record($request->user()->id, 'two_factor_on', 'Pelo aplicativo autenticador.');
         session()->forget(['2fa_step', '2fa_secret']);
 
         return $this->back('Autenticação por aplicativo ativada.');
@@ -83,6 +85,7 @@ class TwoFactorController extends Controller
             return $this->back()->withErrors(['twofa' => 'Código incorreto ou expirado.']);
         }
         TwoFactor::enable($request->user()->id, 'email');
+        AccountEvent::record($request->user()->id, 'two_factor_on', 'Por código no e-mail.');
         session()->forget('2fa_step');
 
         return $this->back('Autenticação por e-mail ativada.');
@@ -108,6 +111,7 @@ class TwoFactorController extends Controller
             return $this->back()->withErrors(['twofa' => 'Código incorreto ou expirado.']);
         }
         TwoFactor::disable($account->id);
+        AccountEvent::record($account->id, 'two_factor_off');
 
         return $this->back('Autenticação de dois fatores desativada.');
     }
