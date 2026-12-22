@@ -24,6 +24,8 @@ Schedule::command('ot:snapshot-worlds')->everyFiveMinutes()->withoutOverlapping(
 Schedule::command('ot:discord-alerts')->everyFiveMinutes()->withoutOverlapping();
 // Histórico das contas: acessos e IPs antigos (prazo em ot.account_events.days).
 Schedule::command('ot:prune-account-events')->dailyAt('04:30')->withoutOverlapping();
+// Relatórios de erro do client: apaga os antigos (prazo em ot.crash_reports.days).
+Schedule::command('ot:prune-crash-reports')->dailyAt('04:40')->withoutOverlapping();
 // Itens: cópia de quem jogou na última hora (prazo em ot.item_backups.days) e conferência das devoluções da equipe.
 Schedule::command('ot:backup-items')->hourly()->withoutOverlapping();
 Schedule::command('ot:check-item-restores')->everyMinute()->withoutOverlapping();

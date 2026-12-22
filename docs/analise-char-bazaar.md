@@ -14,7 +14,7 @@ Data da análise: 09/12/2026. Referências usadas:
 |---|---|---|
 | Criar o leilão (condições, preço inicial, data de fim, destaques) | Cliente 15.40 → servidor (pacote 0x76) | **Pronto no servidor** |
 | Iniciar, encerrar, cobrar, pagar o vendedor, transferir o personagem, anular | Ciclo do servidor (`processAuctions`), no startup e no server save | **Pronto no servidor** |
-| Cancelar leilão sem lance | Servidor (`/auction cancel <id>`, só GM) | Pronto no servidor; **falta no site para o dono** |
+| Cancelar leilão sem lance | Servidor (`/auction cancel <id>`, só GM) | Pronto no servidor e no site (página do leilão e Meus Leilões; `App\Support\BazaarCancellation`) |
 | Listar leilões, histórico, meus leilões, meus lances, favoritos | Site | **Pronto (versão simples)** em `BazaarController` + `app/Support/Bazaar.php` |
 | **Dar lance** | Site (no Tibia oficial os lances só existem no site) | **Falta. Ninguém grava em `character_auction_bids` hoje.** |
 | Página de detalhes do leilão (abas) | Site | **Falta** |
@@ -142,14 +142,14 @@ RubinOT usa uma API JSON (`/api/bazaar?…`, `/api/bazaar/{id}?view=summary`, `/
 |---|---|---|---|
 | `/bazaar` (`bazaar`) | GET | Leilões Atuais (status 1, `end_at > agora`) | Sim |
 | `/bazaar/history` (`bazaar.history`) | GET | Encerrados nos últimos 30 dias, filtro "Apenas comprados" | Sim (falta o filtro) |
-| `/bazaar/my-auctions` (`bazaar.mine`) | GET | Leilões da conta: prestes a começar, em andamento, finalizados, cancelados | Sim (faltam botões) |
+| `/bazaar/my-auctions` (`bazaar.mine`) | GET | Leilões da conta: prestes a começar, em andamento, finalizados, cancelados | Sim |
 | `/bazaar/bids` (`bazaar.bids`) | GET | Leilões em que a conta deu lance + "Meu Limite de Lance" + vencendo/superado | Sim (falta o estado) |
 | `/bazaar/watched` (`bazaar.watched`) | GET | Favoritos | Sim |
 | `/bazaar/{auction}` (`bazaar.show`) | GET | **Detalhes do leilão** com abas | Não |
 | `/bazaar/{auction}/summary` (`bazaar.summary`) | GET | Fragmento HTML do **Resumo** (modal), carregado por `fetch` | Não |
 | `/bazaar/{auction}/bid` (`bazaar.bid`) | GET | **Confirmar Lance** | Não |
 | `/bazaar/{auction}/bid` (`bazaar.bid.store`) | POST | Grava o lance | Não |
-| `/bazaar/{auction}/cancel` (`bazaar.cancel`) | POST | Abortar/cancelar | Não |
+| `/bazaar/{auction}/cancel` (`bazaar.cancel`) | POST | Cancelar (com ou sem devolução da taxa) | Sim |
 | `/bazaar/{auction}/watch` (`bazaar.watch`) | POST | Favoritar (já existe) | Sim |
 
 Todas as páginas de usuário pedem login (`auth`); a lista e os detalhes são públicos.

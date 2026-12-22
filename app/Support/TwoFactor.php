@@ -24,11 +24,15 @@ class TwoFactor
         ]);
         // Pendência "ativar a 2FA" pedida pela equipe: resolve na hora.
         AccountRequirements::syncTwoFactor($accountId);
+        // A 2FA nova vale para todos: um aparelho confiado antes dela não a pula.
+        TrustedDevices::forgetAll($accountId);
     }
 
     public static function disable(int $accountId): void
     {
         DB::table('account_two_factor')->where('account_id', $accountId)->delete();
+        // Sem 2FA, nenhum aparelho continua "confiável" (Trusted Device do client).
+        TrustedDevices::forgetAll($accountId);
     }
 
     /** Envia um código de 6 dígitos por e-mail (válido por 10 minutos). Reenvio no máximo a cada 60 s. */
@@ -48,6 +52,19 @@ class TwoFactor
         });
 
         return true;
+    }
+
+    /** Há um código por e-mail ainda válido (o client 15.40 o chama de `haspendingcode`). */
+    public static function hasPendingEmailCode(Account $account, string $purpose): bool
+    {
+        return Cache::has("2fa:{$purpose}:{$account->id}");
+    }
+
+    /** Desfaz um envio que falhou, para poder pedir outro sem esperar. */
+    public static function forgetEmailCode(Account $account, string $purpose): void
+    {
+        Cache::forget("2fa:{$purpose}:{$account->id}");
+        Cache::forget("2fa:{$purpose}:{$account->id}:sent");
     }
 
     /** Confere o código enviado por e-mail. Depois de 5 erros o código deixa de valer. */

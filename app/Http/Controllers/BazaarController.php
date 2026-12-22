@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\BazaarWatch;
 use App\Support\Bazaar;
 use App\Support\BazaarBidding;
+use App\Support\BazaarCancellation;
 use App\Support\BazaarCharacterDetails;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -128,6 +129,8 @@ class BazaarController extends Controller
             'showAll' => $request->boolean('all'),
             'sort' => $sort, 'sortDir' => $sortDir,
             'myLimit' => $myLimit, 'isOwner' => $account !== null && (int) $a->seller_account_id === $account,
+            'canCancel' => $account !== null && (int) $a->seller_account_id === $account && BazaarCancellation::allowed($a),
+            'cancelRefunds' => BazaarCancellation::refundsFee($a),
             'isNew' => (int) $a->start_at > time() - 86400,
         ]);
     }
@@ -182,6 +185,20 @@ class BazaarController extends Controller
         return redirect()->route('bazaar.bids')->with('status', $result['leading']
             ? "Lance registrado! Você está vencendo o leilão de {$result['name']}. Lance atual: {$price} coins."
             : "Lance registrado, mas outro jogador tem um limite maior no leilão de {$result['name']}. Lance atual: {$price} coins.");
+    }
+
+    /** Cancela um leilão da própria conta (antes de começar, ou em andamento sem lances). */
+    public function cancel(Request $request, int $auction)
+    {
+        try {
+            $result = BazaarCancellation::cancel($auction, $request->user()->id);
+        } catch (ValidationException $e) {
+            return redirect()->route('bazaar.show', $auction)->withErrors($e->errors());
+        }
+
+        return redirect()->route('bazaar.mine')->with('status', "Leilão de {$result['name']} cancelado. ".($result['refunded'] > 0
+            ? "A taxa de {$result['refunded']} coins foi devolvida."
+            : 'A taxa não é devolvida depois que o leilão começa.'));
     }
 
     public function toggleWatch(Request $request, int $auction)

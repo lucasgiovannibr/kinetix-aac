@@ -152,7 +152,7 @@ class BazaarBidding
     }
 
     /** Mesmo registro que o servidor faz (recordCoins): aparece no histórico da loja do jogador. */
-    private static function record(Connection $db, int $accountId, int $amount, string $description): void
+    public static function record(Connection $db, int $accountId, int $amount, string $description): void
     {
         $db->table('coins_transactions')->insert([
             'account_id' => $accountId, 'type' => $amount < 0 ? 2 : 1, 'coin_type' => 3, 'amount' => abs($amount), 'description' => $description,

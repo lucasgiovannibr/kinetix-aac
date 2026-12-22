@@ -28,6 +28,7 @@ class AccountTimelineTest extends TestCase
 
         config([
             'ot.admin.require_two_factor' => false, 'ot.client.canary_config' => null,
+            'ot.client.login_confirmation_days' => 0, // contas de um ano que nunca jogaram; coberto em ClientLoginTest
             'ot.worlds.list' => [['id' => 1, 'slug' => 'auroria', 'name' => 'Auroria']],
         ]);
         $this->target = $this->account('target');

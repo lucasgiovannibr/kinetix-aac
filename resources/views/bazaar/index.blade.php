@@ -212,6 +212,10 @@
                         @endif
                     </div>
 
+                    @if ($tab === 'mine' && \App\Support\BazaarCancellation::allowed($a))
+                        <x-bazaar.cancel :auction="$a" class="mt-2 flex justify-end" />
+                    @endif
+
                     @if ($a->highlights)
                         <ul class="mt-2 space-y-1 border-t border-line pt-2 text-[11px]">
                             @foreach ($a->highlights as $h)

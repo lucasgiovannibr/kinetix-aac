@@ -13,6 +13,20 @@ return [
         // Deve ser igual ao `authType` do config.lua do Canary: 'session' (recomendado) ou 'password'.
         'auth_type' => env('OT_AUTH_TYPE', 'session'),
         'session_ttl' => 86400,
+        // Validade do sessionkey quando o client pede `stayloggedin` ("Stay Logged In for Session").
+        'session_ttl_stay_logged' => (int) env('OT_SESSION_TTL_STAY_LOGGED', 7 * 86400),
+
+        // "Device Verification Code Required": código por e-mail ao entrar por uma rede nova (contas sem 2FA).
+        // Só com atividade suspeita na conta. Desligado por padrão: o oficial não publica o que conta como suspeito.
+        'device_verification' => (bool) env('OT_DEVICE_VERIFICATION', false),
+
+        // "Login Confirmation": dias sem login no jogo para pedir o código por e-mail (contas sem 2FA). Oficial: 12
+        // meses. 0 = desligado (use se o site ainda não envia e-mails).
+        'login_confirmation_days' => (int) env('OT_LOGIN_CONFIRMATION_DAYS', 365),
+
+        // "Welcome back!" (returnernotification/isreturner): dias sem entrar para a conta contar como "returner".
+        // Deve ser igual ao `inactiveDays` de returner.lua, no datapack do Canary, que dá o prêmio. 0 = desligado.
+        'returner_inactive_days' => (int) env('OT_RETURNER_INACTIVE_DAYS', 180),
 
         // Dados do mundo enviados ao client (ip/porta de JOGO, não a do site).
         'world_name' => env('OT_WORLD_NAME', 'OTServBR-Global'),
@@ -60,6 +74,11 @@ return [
 
     // Dias entre pedir a exclusão da conta e ela ser concluída (dá para cancelar nesse período).
     'account_deletion_days' => (int) env('OT_ACCOUNT_DELETION_DAYS', 30),
+
+    // Relatórios de erro do client: por quantos dias guardar. 0 = guardar para sempre.
+    'crash_reports' => [
+        'days' => (int) env('OT_CRASH_REPORTS_DAYS', 90),
+    ],
 
     // Histórico da conta: por quantos dias guardar os acessos (login, IP e navegador). 0 = guardar para sempre.
     'account_events' => [

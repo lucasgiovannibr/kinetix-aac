@@ -22,6 +22,9 @@ class LoginDetector
     /** Janela olhada pelas regras de rede nova e país novo. */
     private const LOOKBACK_DAYS = 7;
 
+    /** Tentativas recusadas em 24 h que tornam a conta suspeita para o código de aparelho novo. */
+    private const SUSPICIOUS_FAILURES = 3;
+
     /** Mudanças que entregam a conta a quem entrou: evento => gravidade. */
     private const SENSITIVE = [
         'email_change' => 'danger', 'two_factor_off' => 'danger', 'recovery_key' => 'danger',
@@ -160,6 +163,28 @@ class LoginDetector
                 return self::raise('shared_login_ip', "ip:{$row->ip}:".now()->format('o-W'), null, 'info', "{$row->accounts} contas entraram pelo mesmo IP em ".self::LOOKBACK_DAYS.' dias',
                     ['IP' => $row->ip, 'Contas' => Account::whereIn('id', $ids)->orderBy('name')->pluck('name')->implode(', ').($row->accounts > $ids->count() ? '…' : '')]);
             });
+    }
+
+    /**
+     * "Device Verification Code Required" do login do client 15.40. O texto oficial fala em atividade suspeita na
+     * conta e em aparelho desconhecido: aqui, um alerta de login em aberto ou várias senhas erradas em 24 h, e uma
+     * rede em que a conta nunca tinha entrado. ASSUMED(15.40): o oficial não publica o que conta como suspeito; por
+     * isso fica desligado por padrão (ot.client.device_verification).
+     */
+    public static function needsDeviceVerification(int $accountId, ?string $ip): bool
+    {
+        if (! config('ot.client.device_verification')) {
+            return false;
+        }
+
+        return self::isNewNetwork($accountId, $ip, now()) && self::isSuspicious($accountId);
+    }
+
+    private static function isSuspicious(int $accountId): bool
+    {
+        return FraudAlert::where('account_id', $accountId)->where('status', 'open')->whereIn('rule', FraudAlert::LOGIN_RULES)->exists()
+            || AccountEvent::whereIn('type', AccountEvent::FAILED)->where('account_id', $accountId)
+                ->where('created_at', '>=', now()->subDay())->count() >= self::SUSPICIOUS_FAILURES;
     }
 
     // ------------------------------------------------------------ apoio

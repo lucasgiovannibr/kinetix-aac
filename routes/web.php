@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\BusinessReportController as AdminBusinessReportCo
 use App\Http\Controllers\Admin\ChangelogController as AdminChangelogController;
 use App\Http\Controllers\Admin\CoinApprovalController as AdminCoinApprovalController;
 use App\Http\Controllers\Admin\CoinController as AdminCoinController;
+use App\Http\Controllers\Admin\CrashReportController as AdminCrashReportController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DiscordAlertController as AdminDiscordAlertController;
 use App\Http\Controllers\Admin\EconomyController as AdminEconomyController;
@@ -151,6 +152,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/bazaar/bids', [BazaarController::class, 'bids'])->name('bazaar.bids');
     Route::get('/bazaar/watched', [BazaarController::class, 'watched'])->name('bazaar.watched');
     Route::post('/bazaar/{auction}/watch', [BazaarController::class, 'toggleWatch'])->whereNumber('auction')->middleware('throttle:30,1,bazaar-watch')->name('bazaar.watch');
+    Route::post('/bazaar/{auction}/cancel', [BazaarController::class, 'cancel'])->whereNumber('auction')->middleware(['throttle:10,1,bazaar-cancel', 'not-frozen'])->name('bazaar.cancel');
     Route::get('/bazaar/{auction}/bid', [BazaarController::class, 'confirmBid'])->whereNumber('auction')->name('bazaar.bid');
     Route::post('/bazaar/{auction}/bid', [BazaarController::class, 'placeBid'])->whereNumber('auction')->middleware(['throttle:20,1,bazaar-bid', 'not-frozen'])->name('bazaar.bid.store');
 });
@@ -479,6 +481,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:admin.access', 
         Route::put('/known-issues/{issue}', 'update')->whereNumber('issue')->name('known-issues.update');
         Route::post('/known-issues/{issue}/resolve', 'resolve')->whereNumber('issue')->name('known-issues.resolve');
         Route::delete('/known-issues/{issue}', 'destroy')->whereNumber('issue')->name('known-issues.destroy');
+    });
+    Route::middleware('can:tickets.reply')->controller(AdminCrashReportController::class)->group(function () {
+        Route::get('/crash-reports', 'index')->name('crash-reports');
+        Route::get('/crash-reports/{report}', 'show')->whereNumber('report')->name('crash-reports.show');
+        Route::delete('/crash-reports/{report}', 'destroy')->whereNumber('report')->name('crash-reports.destroy');
     });
     Route::get('/audit', [AuditLogController::class, 'index'])->middleware('can:audit.view')->name('audit');
     Route::get('/support/performance', [AdminSupportPerformanceController::class, 'index'])->middleware('can:audit.view')->name('support.performance');

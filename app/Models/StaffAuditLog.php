@@ -75,6 +75,7 @@ class StaffAuditLog extends Model
         'issue.update' => 'Problema conhecido editado',
         'issue.resolve' => 'Problema conhecido resolvido',
         'issue.delete' => 'Problema conhecido excluído',
+        'crash.delete' => 'Relatório de erro do client excluído',
         'reply.create' => 'Mensagem pronta criada',
         'reply.update' => 'Mensagem pronta editada',
         'reply.delete' => 'Mensagem pronta excluída',
@@ -160,7 +161,7 @@ class StaffAuditLog extends Model
     public const GROUPS = [
         'staff' => 'Equipe', 'account' => 'Contas', 'players' => 'Jogadores', 'items' => 'Itens', 'coins' => 'Coins', 'order' => 'Pagamentos', 'audit' => 'Auditoria',
         'code' => 'Códigos', 'ticket' => 'Tickets', 'news' => 'Notícias', 'changelog' => 'Changelog', 'poll' => 'Enquetes',
-        'partner' => 'Parceiros', 'requirement' => 'Pendências', 'fraud' => 'Antifraude', 'report' => 'Denúncias', 'note' => 'Notas internas', 'notice' => 'Avisos do site', 'schedule' => 'Agenda', 'reply' => 'Mensagens prontas', 'names' => 'Nomes proibidos', 'house' => 'Casas', 'guild' => 'Guildas', 'business' => 'Relatórios do negócio',
+        'partner' => 'Parceiros', 'requirement' => 'Pendências', 'fraud' => 'Antifraude', 'report' => 'Denúncias', 'crash' => 'Erros do client', 'note' => 'Notas internas', 'notice' => 'Avisos do site', 'schedule' => 'Agenda', 'reply' => 'Mensagens prontas', 'names' => 'Nomes proibidos', 'house' => 'Casas', 'guild' => 'Guildas', 'business' => 'Relatórios do negócio',
     ];
 
     /** Ações que mexem em dinheiro, acesso ou punição: aparecem destacadas no log. */

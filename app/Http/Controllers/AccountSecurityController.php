@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AccountEvent;
 use App\Models\Canary\Account;
 use App\Models\TempPassword;
+use App\Support\TrustedDevices;
 use App\Support\UserAgent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -41,6 +42,8 @@ class AccountSecurityController extends Controller
         $account->password = Account::hashPassword($data['password']);
         $account->save();
         AccountEvent::record($account->id, 'password_change');
+        // Senha nova: nenhum aparelho continua "confiável" (Trusted Device do client).
+        TrustedDevices::forgetAll($account->id);
 
         if ($request->boolean('logout_others', true)) {
             $this->endOtherSessions($request);

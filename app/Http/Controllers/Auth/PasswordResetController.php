@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\AccountEvent;
 use App\Models\Canary\Account;
+use App\Support\TrustedDevices;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 
@@ -44,6 +45,8 @@ class PasswordResetController extends Controller
                 $account->password = Account::hashPassword($password);
                 $account->save();
                 AccountEvent::record($account->id, 'password_reset');
+                // Senha nova: nenhum aparelho continua "confiável" (Trusted Device do client).
+                TrustedDevices::forgetAll($account->id);
             }
         );
 

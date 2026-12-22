@@ -82,9 +82,10 @@ class CharacterCreator
 
     /**
      * Personagem novo: copia o modelo "Rook Sample" do schema.sql do Canary (nível, vida, skills, cidade),
-     * com o outfit de cidadão do sexo escolhido. Posição 0 = templo da cidade.
+     * com o outfit de cidadão do sexo escolhido. Posição 0 = templo da cidade. Com $tutorial, o client toca o
+     * tutorial antes da primeira entrada (o servidor zera `istutorial` nessa entrada).
      */
-    public static function insert(int $accountId, string $name, bool $female): int
+    public static function insert(int $accountId, string $name, bool $female, bool $tutorial = false): int
     {
         $sample = (array) (DB::connection('canary')->table('players')
             ->where('name', config('ot.account_creation.sample_character'))->first() ?? []);
@@ -114,6 +115,7 @@ class CharacterCreator
             'posy' => 0,
             'posz' => 0,
             'conditions' => '',
+            'istutorial' => $tutorial ? 1 : 0,
         ]);
     }
 }

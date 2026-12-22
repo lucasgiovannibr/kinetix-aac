@@ -78,6 +78,13 @@
                 </div>
             @endif
 
+            @if ($canCancel)
+                <div class="bz-hero-row flex flex-wrap items-center justify-end gap-2">
+                    <span class="mr-auto text-[11px] text-muted">{{ $cancelRefunds ? 'O leilão ainda não começou: ao cancelar, a taxa é devolvida.' : 'Sem lances até agora: você pode cancelar, mas a taxa não é devolvida.' }}</span>
+                    <x-bazaar.cancel :auction="$a" />
+                </div>
+            @endif
+
             @if ($a->highlights)
                 <ul class="bz-hero-row space-y-1">
                     @foreach ($a->highlights as $h)

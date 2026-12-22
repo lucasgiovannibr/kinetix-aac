@@ -44,7 +44,7 @@ Status de `guild_wars`: `0` convite · `1` ativa · `2` recusada · `3` cancelad
 2. **A guilda fica em memória enquanto houver membro online** (`Game::addGuild`), com nome, ranks e `balance`. Some da memória quando o último membro sai, e aí o jogo **grava `balance`** de volta.
    - Renomear rank com membros online: quem está online continua vendo o nome antigo até a guilda descarregar.
    - **O site nunca pode alterar `guilds.balance`** com a guilda carregada: o jogo sobrescreve depois.
-3. **MOTD não chega ao jogo.** `IOGuild::loadGuild` lê só `name` e `balance`; o canal da guilda mostra o MOTD só se alguém chamar `guild:setMotd()`. Para o MOTD do site aparecer no jogo é preciso um patch pequeno no `loadGuild` (ler `motd`).
+3. **MOTD (atualizado em 18/12/2026):** `IOGuild::loadGuild` passou a ler `motd` quando a guilda é carregada. No jogo, líder e vice-líder editam a mensagem pelo menu "Edit guild message" da aba da guilda (pacotes 0x9B/0xAE/0x9C do cliente 15.40); o servidor corta em 255 caracteres, grava em `guilds.motd` (`IOGuild::saveGuildMotd`) e reenvia ao canal. Mudança feita pelo site com a guilda já carregada só chega ao jogo pelo `guild_motd.lua` (no próximo login de um membro) ou quando a guilda descarrega e carrega de novo. O jogo também **grava `motd`**: o que o site mostrar é o último texto salvo por qualquer dos dois.
 4. **Guerra (kills):** no `onDeath` (`data/scripts/creaturescripts/player/death.lua`), se vítima e matador estão em guildas diferentes com guerra `status = 1`, grava em `guildwar_kills`, avisa o placar no canal das duas guildas e, se algum lado chegou em `frags_limit`, encerra (`status 4`) e anuncia "X has just won the war against Y".
    - **`frags_limit = 0` encerra a guerra na primeira morte** (`kills >= 0`). O site precisa exigir limite ≥ 1.
    - A guerra só vale para quem logar **depois** de ela começar (a lista de guerras é carregada no login).
@@ -199,7 +199,7 @@ Cada controller com Form Request para validação, `data-confirm` nos botões de
 1. ✅ **`server_initialization.lua`** (feito): trocar a limpeza para não apagar convites válidos nem o histórico:
    `DELETE FROM guild_wars WHERE status = 0 AND started + 72*3600 <= agora` (e manter `2`/`3`, ou apagá-los só depois de N dias).
 2. ✅ **`death.lua` → `endGuildWarIfLimitReached`** (feito): só encerrar se `fragsLimit > 0` (proteção extra além da validação do site).
-3. ✅ **MOTD no jogo:** em vez de mudar `IOGuild::loadGuild` (exigiria recompilar), o script de login `guild_motd.lua` copia `guilds.motd` para a guilda em memória.
+3. ✅ **MOTD no jogo:** primeiro feito pelo script de login `guild_motd.lua` (copia `guilds.motd` para a guilda em memória). Em 18/12/2026 o Canary passou a ler `motd` em `IOGuild::loadGuild` e a gravá-lo quando a mensagem é editada no jogo; o script ficou para pegar mudança do site com a guilda carregada.
 4. *(Opcional, taxa de guerra)*: cobrar `payment` dentro do jogo (Lua no aceite ou no login do líder), nunca pelo site.
 
 ---

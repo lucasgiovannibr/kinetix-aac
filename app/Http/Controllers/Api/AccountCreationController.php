@@ -162,7 +162,8 @@ class AccountCreationController extends Controller
                 'password' => Account::hashPassword($password),
                 'creation' => time(),
             ]);
-            $this->insertPlayer($account->id, $name, $this->isFemale($request));
+            // O pedido oficial da conta nova não leva PlayTutorial; o primeiro personagem joga o tutorial.
+            $this->insertPlayer($account->id, $name, $this->isFemale($request), $request->boolean('PlayTutorial', true));
 
             return $account->id;
         });
@@ -192,7 +193,7 @@ class AccountCreationController extends Controller
             return $this->failure(70, "You cannot create more than {$max} characters on this account.");
         }
 
-        $this->insertPlayer($account->id, $name, $this->isFemale($request));
+        $this->insertPlayer($account->id, $name, $this->isFemale($request), $request->boolean('PlayTutorial'));
         AccountEvent::record($account->id, 'character_create', "{$name} (pelo client)");
 
         return response()->json(['Success' => true]);
@@ -318,9 +319,9 @@ class AccountCreationController extends Controller
         return strtolower((string) $request->input('CharacterSex', 'male')) === 'female';
     }
 
-    private function insertPlayer(int $accountId, string $name, bool $female): void
+    private function insertPlayer(int $accountId, string $name, bool $female, bool $tutorial): void
     {
-        CharacterCreator::insert($accountId, $name, $female);
+        CharacterCreator::insert($accountId, $name, $female, $tutorial);
     }
 
     private function accountFromSession(string $key): ?Account

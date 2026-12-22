@@ -120,7 +120,13 @@ class AccountCreationTest extends TestCase
         $this->assertSame(410, (int) $player->cap);
 
         $this->postJson('/api/login', ['type' => 'login', 'email' => 'novo@example.com', 'password' => 'Abcdefgh12'])
-            ->assertOk()->assertJsonPath('playdata.characters.0.name', 'Clafolfus Caride');
+            ->assertOk()->assertJsonPath('playdata.characters.0.name', 'Clafolfus Caride')
+            ->assertJsonPath('playdata.characters.0.tutorial', true);
+
+        // depois da primeira entrada no jogo o tutorial não volta
+        DB::connection('canary')->table('players')->where('name', 'Clafolfus Caride')->update(['lastlogin' => time()]);
+        $this->postJson('/api/login', ['type' => 'login', 'email' => 'novo@example.com', 'password' => 'Abcdefgh12'])
+            ->assertJsonPath('playdata.characters.0.tutorial', false);
     }
 
     public function test_create_account_refuses_bad_data_without_creating_anything(): void
@@ -150,6 +156,10 @@ class AccountCreationTest extends TestCase
         ];
         $this->service($body)->assertJsonPath('Success', true);
         $this->assertSame(128, (int) DB::connection('canary')->table('players')->where('name', 'Novo Heroi')->value('looktype'));
+
+        $this->assertSame(0, (int) DB::connection('canary')->table('players')->where('name', 'Novo Heroi')->value('istutorial'));
+        $this->service(['CharacterName' => 'Outro Heroi', 'PlayTutorial' => true] + $body)->assertJsonPath('Success', true);
+        $this->assertSame(1, (int) DB::connection('canary')->table('players')->where('name', 'Outro Heroi')->value('istutorial'));
 
         $this->service(['SessionKey' => 'invalida'] + $body)->assertJsonPath('Success', false)->assertJsonPath('errorCode', 5);
     }
